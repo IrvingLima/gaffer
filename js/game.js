@@ -19,15 +19,18 @@ function expireMsgs(){cleanMsgs();if(S.dd&&S.dd.open&&S.dd.t!==S.t)S.dd.open=fal
 /* Los países de año natural arrancan en la pretemporada de SU liga: el mundo avanza hasta dos semanas antes */
 function startTarget(cid){const c=S.clubs[cid];if(!c||!calOf(c.cc))return 0;const lg=S.leagues[c.lg];return lg.sched.length?lg.sched[0].t-14:0;}
 function prepareStart(cid){const tg=startTarget(cid);const u=S.user;S.user=null;let g=0;while(S.t<tg&&g++<500){S.t++;dayTick();}S.user=u;return g;}
-function advance(mode){
+function advance(mode,opt){
+  opt=opt||{};
   if(S.pend)return 'pend';
   const seen=S.inbox.length?S.inbox[0].id:0;let days=0,reason='';
-  const limit=mode==='match'?420:7;
+  const limit=mode==='day'?1:mode==='days'?opt.n:mode==='week'?7:420;
   const startY=seasonKey();
   while(days<limit){
     S.t++;days++;dayTick();expireMsgs();
     if(S.pend){reason='match';break;}
     if(seasonKey()!==startY){reason='season';break;}
+    if(opt.ui&&S.user!=null&&S.inbox.some(m=>m.id>seen&&!m.done&&(DECISIONS.includes(m.ty)||m.ty==='loan'))){reason='msg';break;}
+    if(opt.ui&&S.user!=null){const w=winInfo(userClub().cc,S.t);if(w.open&&w.left===2){reason='window';break;}}
     if(S.user==null&&mode==='match'&&S.inbox.some(m=>m.id>seen&&m.ty==='jobOffer'&&!m.done)){reason='job';break;}
     if(S.user!=null&&mode==='match'&&S.inbox.some(m=>m.id>seen&&!m.done&&blocks(m))){reason='msg';break;}
   }

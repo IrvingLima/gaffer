@@ -173,9 +173,10 @@ function applyLite(M,neutral){
     if(isU)L.bench.filter(p=>p.h&&p.age<=21).slice(0,3).forEach(p=>{p.ap++;p.lp=S.t;});
   });
   M.goals.forEach(g=>{const p=S.players[g.pid];if(p)p.gc=(p.gc||0)+1;});
+  matchBook(M,false);
   M.inj.forEach(id=>{const p=S.players[id];if(p)p.inj=injuryWeeks(p,p.club===S.user);});
   [...M.H.xi,...M.A.xi].forEach(x=>{delete x.p._hurt;});
-  if(!neutral){const hc=S.clubs[M.hid],gate=attendance(hc)*hc.price;hc.budget+=gate;if(M.hid===S.user){S.ledger.unshift({t:S.t,k:'gate',v:gate,txt:'Taquilla (copa) vs '+S.clubs[M.aid].name});S.ledger.length=Math.min(S.ledger.length,60);}}
+  if(!neutral&&!(M.hid===S.user&&S.clubs[M.hid].incRef)){const hc=S.clubs[M.hid],gate=attendance(hc)*hc.price;hc.budget+=gate;if(M.hid===S.user){S.ledger.unshift({t:S.t,k:'gate',v:gate,txt:'Taquilla (copa) vs '+S.clubs[M.aid].name});S.ledger.length=Math.min(S.ledger.length,60);}}
 }
 function tournDay(){
   const evs=S.ev&&S.ev[S.t];if(!evs)return;
@@ -185,7 +186,7 @@ function commitTournMatch(M){
   const p=S.pend,T=S.tn[p.tid];if(!p||!T)return;
   if(p.g!=null){settleGroup(T,T.groups[p.g],M);applyLite(M,false);}
   else{const rd=T.rounds[p.r],tie=rd.ties[p.i];resolveTie(T,rd,tie,p.leg,M);applyLite(M,rd.neutral);}
-  recordStats(M);
+  recordStats(M);matchBonus(M);
   const my=M.hid===S.user?M.hg:M.ag,op=M.hid===S.user?M.ag:M.hg,c=userClub();
   if(my>op)c.rep=Math.min(95,c.rep+0.5);
   S.lastRes={h:M.hid,a:M.aid,hg:M.hg,ag:M.ag,t:S.t,sum:matchSummary(M),comp:T.nm};

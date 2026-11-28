@@ -18,7 +18,7 @@ function pickAssist(xi,scorer){
   for(const x of list){t-=(W[x.slot]||1)*Math.max(30,x.p.ovr);if(t<=0)return x.p.id;}
   return list[list.length-1].p.id;
 }
-const newStats=()=>({pj:0,g:0,a:0,sh:0,yc:0,cs:0,rt:0,mvp:0});
+const newStats=()=>({pj:0,g:0,a:0,sh:0,yc:0,rc:0,cs:0,rt:0,mvp:0});
 /* apunta un partido oficial de tu club */
 function recordStats(M){
   const home=M.hid===S.user;if(!home&&M.aid!==S.user)return;
@@ -30,7 +30,7 @@ function recordStats(M){
     s.g+=M.goals.filter(g=>g.pid===p.id&&g.home===home).length;
     s.a+=M.goals.filter(g=>g.ast===p.id&&g.home===home).length;
     s.sh+=mine.filter(e=>e.t==='goal'||e.t==='save'||e.t==='miss').length;
-    s.yc+=mine.filter(e=>e.t==='card').length;
+    s.yc+=mine.filter(e=>e.t==='card'&&!e.red).length;s.rc=(s.rc||0)+mine.filter(e=>e.t==='card'&&e.red).length;
     if(x.slot==='GK'&&ga===0)s.cs++;
     if(best&&best.x===x)s.mvp++;
   });

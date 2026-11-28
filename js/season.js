@@ -83,9 +83,10 @@ function endSeason(){
     const mine=p.club===S.user||p.where==='acad'||p.where==='loan';
     /* en clubes se progresa semana a semana; al cerrar la temporada el salto es el mismo para todos */
     if(p.age<=23){p.ovr=Math.min(p.pot,p.ovr+(p.club!=null&&p.where==='first'?0:mine?ri(0,1):ri(0,2)));}
-    else if(p.age<=29){p.ovr=clamp(p.ovr+ri(-1,1),38,Math.max(p.pot,p.ovr)+1);}
+    else if(p.age<=29){p.ovr=clamp(p.ovr+ri((p.sg||0)>0?0:-1,1),38,Math.max(p.pot,p.ovr)+1);}
     else if(p.age<=32)p.ovr=Math.max(38,p.ovr-ri(0,2));
     else p.ovr=Math.max(38,p.ovr-ri(1,3));
+    if(p.age>=24&&p.age<=31&&p.where==='first'&&(p.ap||0)<8&&Math.random()<0.35)p.ovr=Math.max(38,p.ovr-1);
     p.pot=Math.max(p.ovr,Math.min(p.pot,p.ovr+potHead(p.age)));
     const d=p.ovr-b;if(d)p.a=p.a.map(x=>clamp(x+d+ri(-1,1),18,98));
     if(p.age>=35&&Math.random()<(p.age-34)*0.22&&p.where!=='acad')retired.push(p);
@@ -115,6 +116,7 @@ function endSeason(){
   S.free=S.free.filter(id=>{const p=S.players[id];return p&&p.where==='free'&&p.age<36;});
   if(S.free.length>900){S.free.sort((a,b)=>S.players[b].ovr-S.players[a].ovr);S.free.slice(900).forEach(id=>{S.players[id].where='retired';S.players[id].club=null;});S.free=S.free.slice(0,900);}
     // 5. nueva temporada
+  S.clubs.forEach(c=>{if(!calOf(c.cc)){c.lastT=0;c.firstT=0;}});
   S.Y=Y+1;
   S.leagues.forEach(lg=>{if(calOf(lg.cc))return;resetTables(lg);lg.sched=genSched(lg,S.Y);lg.rd=0;});
   Object.values(S.players).forEach(p=>{if(p.where==='retired')return;p.fit=100;p.inj=0;p.ovr0=p.ovr;p.lp=-9;if(p.club!=null&&S.clubs[p.club]&&calOf(S.clubs[p.club].cc))return;closeStats(p);p.g=0;p.ap=0;p.ym=0;p.yg=0;});
@@ -127,7 +129,7 @@ function endSeason(){
   // 5b. economía: los ingresos de la IA se reajustan a su masa salarial; sin números rojos ni acumulación infinita
   S.clubs.forEach(c=>{
     const W=wageBill(c);
-    if(c.id===S.user){c.sp=Math.round(c.sp*(1.02+(sum.user&&sum.user.rankOk?0.03:0)));c.tv=Math.round(c.tv*1.02);return;}
+    if(c.id===S.user){if(!c.incRef){c.sp=Math.round(c.sp*1.02);c.tv=Math.round(c.tv*1.02);}return;}
     const gateW=c.cap*clamp(0.42+c.rep/160,0.2,1)*c.price0*0.5,R=W*1.3,rest=Math.max(R-gateW,R*0.4);
     c.tv=Math.round(rest*0.5);c.sp=Math.round(rest*0.5);c.staffC=Math.round(W*0.04);c.wageCap=Math.round(W*1.12);
     if(c.budget<0)c.budget=0;
@@ -146,7 +148,9 @@ function endSeason(){
     S.ac.list.concat(S.ac.loans).forEach(id=>{S.players[id].known=true;});
     returnLoans(sum);graduates(sum);genIntake();S.staff.hired=S.staff.hired.filter(s=>{s.ce--;if(s.ce<=0){sum.staffLeft=(sum.staffLeft||[]).concat(s.nm);inbox({ty:'info',title:`Contrato terminado: ${s.nm}`,body:`${s.nm} (${STAFF_ROLES[s.role].nm}, nivel ${s.ab}) deja el club al acabar su contrato. Sin sustituto ese puesto rinde a nivel 3: contrata en Club → Staff.`});news(`${s.nm} (${STAFF_ROLES[s.role].nm}) deja el club.`,'n');return false;}return true;});
     refreshStaffMarket();
-    uc.wageCap=Math.round(wageBill(uc)*1.3);
+    /* lo que liberas vendiendo sigue siendo tuyo: el límite nunca baja al cambiar de temporada */
+    uc.wageCap=Math.max(uc.wageCap,Math.round(wageBill(uc)*1.2));
+    seasonEconomy(uc,sum);
     if(ucCal){inbox({ty:'season',title:'Cierre del año deportivo',body:'Con el 30 de junio vencen contratos y se renueva la cantera. Tu liga sigue en juego.'});}
     else{genObjectives();
     inbox({ty:'season',title:`Resumen de la temporada ${sum.label}`,body:`Has terminado ${sum.user.pos}º en ${sum.user.lg}. Objetivo: ${sum.user.rankOk?'cumplido':'fallado'}.`});
@@ -243,6 +247,7 @@ function startCareer(cid,mgrName,opts){
   S.clubs[cid].wageCap=Math.round(wageBill(S.clubs[cid])*1.3);
   if(S.clubs[cid].phil==='fichajes'){S.clubs[cid].budget=Math.round(S.clubs[cid].budget*1.15/1e4)*1e4;S.clubs[cid].wageCap=Math.round(S.clubs[cid].wageCap*1.1);}
   if(opts&&opts.budget!=null)S.clubs[cid].budget=opts.budget;
+  initEconomy(S.clubs[cid]);
   S.news=[];
   news(`Bienvenido a ${S.clubs[cid].name}. Temporada ${userSeasonLabel()}.`,'j');
   save();

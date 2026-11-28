@@ -41,7 +41,7 @@ function scoutCard(pid){
     <div class="grow" style="min-width:0"><b class="ellip">${esc(p.name)}</b><div class="sub">${flag(p.nat,11)} ${p.age} años · pot. ${showPot(p)}</div><div class="sub ellip">${esc(clubLabel(p))}</div></div><div class="mc-price"><b>${free&&!pool?'Libre':EUR(estFee(p))}</b><span>${EUR(estWage(p))}/sem</span></div></div>
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="chip ${g.cls}">${g.l}</span><span class="sub grow">${g.why}</span></div>
     <div class="row nw" style="gap:8px;margin-top:6px"><span class="sub">Conocimiento</span><div class="wbar grow" style="flex:1"><i style="width:${k}%"></i></div><span class="sub">${k}%</span></div>
-    <div class="row" style="gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn xs ${S.short.includes(p.id)?'on':''}" data-act="short" data-id="${p.id}">${ic('star','sm')} Seguir en lista</button>${k<100?`<button class="btn xs" data-act="followm" data-id="${p.id}">Informe completo</button>`:''}<button class="btn xs pri" data-act="offer" data-id="${p.id}">Fichar</button></div></article>`;
+    <div class="row" style="gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn xs ${S.short.includes(p.id)?'on':''}" data-act="short" data-id="${p.id}">${ic('star','sm')} Seguir en lista</button>${k<100?`<button class="btn xs" data-act="followm" data-id="${p.id}">Informe completo</button>`:''}${canSignNow(p)?`<button class="btn xs pri" data-act="offer" data-id="${p.id}">Fichar</button>`:'<span class="chip">Fuera de ventana</span>'}</div></article>`;
 }
 function scoutReportsHTML(){
   const D=S.scout.deliv||[];

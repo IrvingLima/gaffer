@@ -160,6 +160,7 @@ function applyResult(lg,M){
   if(hg>ag){th.w++;ta.l++;th.pts+=3;}else if(hg<ag){ta.w++;th.l++;ta.pts+=3;}else{th.d++;ta.d++;th.pts++;ta.pts++;}
   [[hid,hg,ag],[aid,ag,hg]].forEach(([id,my,op])=>{const c=S.clubs[id];c.form5=(c.form5||[]).concat(my>op?'W':my<op?'L':'D').slice(-6);});
   M.goals.forEach(g=>{const p=S.players[g.pid];if(p)p.g++;});
+  matchBook(M,true);
   [[M.H,hid],[M.A,aid]].forEach(([L,cid])=>{
     const c=S.clubs[cid],ids=new Set(L.xi.map(x=>x.p.id)),isU=cid===S.user;
     const mult=((c.ins&&c.ins.press)?1.35:(c.ins&&c.ins.low)?0.82:1)*((c.ins&&c.ins.tempo==='fast')?1.1:1)*(1-sAb(cid,'fit')*0.015);
@@ -171,8 +172,8 @@ function applyResult(lg,M){
   M.inj.forEach(id=>{const p=S.players[id];if(p){p.inj=injuryWeeks(p,p.club===S.user);}});
   [...M.H.xi,...M.A.xi].forEach(x=>{delete x.p._hurt;});
   // taquilla para el local
-  const hc=S.clubs[hid],gate=attendance(hc)*hc.price;hc.budget+=gate;
-  if(hid===S.user)S.ledger.unshift({t:S.t,k:'gate',v:gate,txt:'Taquilla vs '+S.clubs[aid].name});
+  const hc=S.clubs[hid],gate=hid===S.user&&hc.incRef?0:attendance(hc)*hc.price;hc.budget+=gate;
+  if(hid===S.user&&gate)S.ledger.unshift({t:S.t,k:'gate',v:gate,txt:'Taquilla vs '+S.clubs[aid].name});
   S.ledger.length=Math.min(S.ledger.length,60);
 }
 function quickSim(lg,h,a){const M=newMatch(h,a,false);runMinutes(M,90);applyResult(lg,M);return M;}
@@ -192,7 +193,7 @@ function leagueVerdict(lg){
 }
 function commitUserMatch(M){
   const p=S.pend;if(!p)return;const lg=S.leagues[p.lg];
-  applyResult(lg,M);recordStats(M);
+  applyResult(lg,M);recordStats(M);matchBonus(M);
   {const r=lg.sched[lg.rd];if(r&&r.m.some(([h,a])=>h===M.hid&&a===M.aid))r.m.forEach(([h,a])=>{if(h!==S.user&&a!==S.user)quickSim(lg,h,a);});}
   lg.rd++;S.pend=null;
   const my=M.hid===S.user?M.hg:M.ag,op=M.hid===S.user?M.ag:M.hg,c=userClub();
@@ -254,7 +255,7 @@ function weeklyTick(){
   S.clubs.forEach(c=>{
     const W=wageBill(c);let staff=c.staffC;
     if(c.id===S.user){staff=S.staff.hired.reduce((s,x)=>s+x.w,0)+academyCost();}
-    const inc=c.tv+c.sp;c.budget+=inc-W-staff;
+    const inc=c.tv+c.sp+(c.id===S.user&&c.incRef?gateWeek(c):0);c.budget+=inc-W-staff;
     c.players.forEach(id=>{const p=S.players[id];if(!p)return;
       if(p.inj>0)p.inj--;
       let rec=6+sAb(c.id,'fit')*0.4;

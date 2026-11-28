@@ -80,7 +80,9 @@ function mkPlayer(pos,target,ageMin,ageMax,nat,clubId,opt){
   return addRole(p);
 }
 const staffAbSafe=role=>{const s=S&&S.staff&&S.staff.hired.find(x=>x.role===role);return s?s.ab:3;};
-const idleDays=p=>Math.max(0,S.t-(p.lp>0?p.lp:dayOf(S.Y,7,1)));
+/* días que lleva fuera respecto al último partido de su equipo (los parones no cuentan) */
+const idleDays=p=>{const c=p.club!=null?S.clubs[p.club]:null,L=c&&c.lastT;if(!L)return 0;return Math.max(0,L-(p.lp>0?p.lp:(c.firstT||L)));};
+const playsLately=p=>{const c=p.club!=null?S.clubs[p.club]:null;return p.lp>0&&(!c||!c.lastT||c.lastT-p.lp<=10);};
 const rateOf=p=>(TRAITS[p.tr]||['',1])[1];
 const traitOf=p=>(TRAITS[p.tr]||['',1])[0];
 const sname=p=>{const parts=p.name.split(' ');return parts.length>1?parts.slice(1).join(' '):p.name;};

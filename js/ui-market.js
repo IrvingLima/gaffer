@@ -19,7 +19,7 @@ function reachOf(p){
   const okFee=fee<=c.budget,okWage=wageBill(c)+w<=wageLimit(c);
   return okFee&&okWage?3:okFee?2:okWage?1:0;
 }
-const canPrecontract=p=>{const c=userClub();return !!(p.club!=null&&p.club!==S.user&&p.where==='first'&&p.ce<=S.Y&&S.t>=dayOf(yOf(S.t),1,1)&&S.t<dayOf(S.Y+1,6,30)&&!p.pre&&c.players.length<27);};
+const canPrecontract=p=>{const c=userClub();return !!(p.club!=null&&p.club!==S.user&&p.where==='first'&&p.ce<=S.Y&&S.t>=dayOf(S.Y+1,1,1)&&S.t<dayOf(S.Y+1,6,30)&&!p.pre&&c.players.length<27);};
 const spGroupOf=k=>SPG[k];
 function marketPool(F){
   const q=F.q.trim().toLowerCase(),out=[],c=userClub();

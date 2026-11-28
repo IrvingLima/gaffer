@@ -1,6 +1,6 @@
 "use strict";
 /* ================= staff, ojeo, traspasos ================= */
-const staffK=()=>{const c=userClub();return c?Math.max(7,wageBill(c)*0.06/420):12;};
+const staffK=()=>{const c=userClub();return c?Math.max(3,wageBill(c)*0.05/1500):6;};
 function genStaff(role,ab,home){
   const nat=pickNat(userClub()?userClub().cc:'ES'),s={id:S.uid++,nm:genName(nat),nat,age:ri(30,62),role,ab:clamp(ab,1,20),ce:ri(1,3)};
   if(role==='scout'){

@@ -113,7 +113,8 @@ function runMinutes(M,to){
       if(M.keyOn&&(M.keyCount||0)<6&&m-(M.keyLast==null?-99:M.keyLast)>=8&&xg>=0.15&&((home&&hu)||(!home&&au&&xg>=0.26))){M.keyCount=(M.keyCount||0)+1;M.keyLast=m;M.keyPending={m,home,q,xg,sh:sh.id,mine:(home&&hu)||(!home&&au)};return;}
       shotOutcome(M,m,home,sh,xg,q,O,null);
     }
-    if(M.detail&&Math.random()<0.012){const home=Math.random()<0.5,x=pick((home?M.H:M.A).xi);M.ev.push({m,t:'card',home,pid:x.p.id,txt:`Tarjeta amarilla para ${sname(x.p)}.`});}
+    if(Math.random()<0.038){const home=Math.random()<0.5,XIc=(home?M.H:M.A).xi,x=pick(XIc),red=Math.random()<0.055;(M.cards=M.cards||[]).push({pid:x.p.id,home,red});
+      if(M.detail)M.ev.push({m,t:'card',red,home,pid:x.p.id,txt:red?`Tarjeta roja para ${sname(x.p)}.`:`Tarjeta amarilla para ${sname(x.p)}.`});}
     const fitC=(hu?staffAb('fit'):au?0:0);
     if(Math.random()<0.0042){
       const home=Math.random()<0.5,x=pick((home?M.H:M.A).xi),isU=(home?hu:au);

@@ -11,8 +11,8 @@ function moraleClub(c,mine){
   pl.forEach(p=>{
     if(p.mo==null)p.mo=70;
     let d=0;const why=[];
-    const played=p.lp>0&&S.t-p.lp<=10;
-    if(played){d+=1.4;why.push(['up','Es titular y juega']);}
+    const played=playsLately(p),onBreak=!c.lastT||S.t-c.lastT>16;
+    if(onBreak){}else if(played){d+=1.4;why.push(['up','Es titular y juega']);}
     else if(!played&&p.ovr>=cut&&!p.inj){d-=2.2;why.push(['dn','Merece jugar más y no lo hace']);}
     else if(!played&&p.age<=21){d-=0.8;why.push(['dn','Quiere minutos para crecer']);}
     if(res>0){d+=0.5*res;why.push(['up','Buenos resultados del equipo']);}else if(res<0){d+=0.5*res;why.push(['dn','Malos resultados del equipo']);}

@@ -12,6 +12,7 @@ function renderModal(){
   else if(m.type==='settings')html=mSettings();
   else if(m.type==='trophy')html=mTrophy();
   else if(m.type==='help')html=mHelp();
+  else if(m.type==='advance')html=mAdvance();
   else if(m.type==='loan')html=mLoan(m.pid);
   else if(m.type==='mission')html=mMission(m);
   else if(m.type==='follow')html=mFollow(m.pid);

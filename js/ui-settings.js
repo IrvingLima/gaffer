@@ -13,6 +13,9 @@ function mSettings(){
    ${c?'<button class="btn" data-act="setclub">Editar nombre, colores y escudo del club</button>':''}
    <h3 class="seth">Pantalla</h3>
    ${setSeg('Tema','settheme',[['dark','Oscuro'],['light','Claro']],isDark()?'dark':'light')}
+   <h3 class="seth">Avance del tiempo</h3>
+   ${setSeg('Botón principal','setadv',[['auto','Automático'],['day','1 día'],['event','Aviso'],['match','Partido']],pref('adv','auto'))}
+   <p class="sub">Automático: día a día con el mercado abierto y hasta el partido cuando está cerrado.</p>
    <h3 class="seth">Partidos</h3>
    ${setSeg('Velocidad al empezar','setspeed',[['0.5','0.5×'],['1','1×'],['2','2×'],['4','4×']],pref('speed','1'))}
    ${setSeg('Parar en el descanso','setht',onoff,pref('htpause','1'))}

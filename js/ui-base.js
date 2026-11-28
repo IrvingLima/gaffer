@@ -65,13 +65,13 @@ function evolBlock(p){
   const pts=vals.map((v,i)=>[vals.length<2?W/2:6+i*(W-12)/(vals.length-1),H-6-(v-lo)/Math.max(1,hi-lo)*(H-12)]);
   const line=pts.length>1?`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2"/>`:`<line x1="6" x2="${W-6}" y1="${H/2}" y2="${H/2}" stroke="var(--line2)" stroke-width="2" stroke-dasharray="4 4"/>`;
   const dots=pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i===pts.length-1?3.6:2.4}" fill="${i===pts.length-1?'var(--acc)':'var(--s1)'}" stroke="var(--acc)" stroke-width="1.5"/>`).join('');
-  const sd=p.ovr-p.ovr0,grows=p.age<=24&&p.ovr<p.pot,played=p.lp>0&&S.t-p.lp<=10;
+  const sd=p.ovr-p.ovr0,grows=p.age<=24&&p.ovr<p.pot,played=playsLately(p);
   const note=p.age>=30?'Por edad, su nivel tiende a bajar poco a poco.':grows?(played?'Está jugando: crece a ritmo normal.':(p.where==='acad'?'Aún no suma minutos competitivos: su crecimiento va más lento.':'No está jugando: su crecimiento se frena. Dale minutos.')):(p.age>=27?'Está en su techo: rinde cerca de su nivel máximo.':'Ha tocado su potencial.');
   return `<div class="evol"><div class="row spread" style="margin-bottom:4px"><b>Evolución</b><span class="sub">Inicio de temporada ${p.ovr0} → ahora <b>${p.ovr}</b> ${sd?`<span class="dl ${sd>0?'up':'dn'}">${sd>0?'▲':'▼'}${Math.abs(sd)}</span>`:'<span class="sub">(sin cambios)</span>'}</span></div>
    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${line}${dots}</svg>
    <div class="sub" style="margin:6px 0">${note}</div>
    <div class="ev-row"><span>Partidos esta temporada</span><b>${p.ap||0}${p.g?` · ${p.g} gol${p.g===1?'':'es'}`:''}</b></div>
-   <div class="ev-row"><span>Último partido</span><b>${p.lp>0?'hace '+Math.max(0,S.t-p.lp)+' días':'—'}</b></div>
+   <div class="ev-row"><span>Último partido</span><b>${p.lp>0?fmtD(p.lp):'Aún no ha jugado esta temporada'}</b></div>
    ${chg.slice(-4).reverse().map(x=>`<div class="ev-row"><span>${fmtD(x[0])}</span><b class="${x[1]>0?'good':x[1]<0?'bad':''}">${x[1]?`${x[1]>0?'+':''}${x[1]} nivel`:''}${x[2]?` ${x[2]>0?'+':''}${x[2]} potencial`:''}</b></div>${x[3]?`<div class="sub why-row">${esc(x[3])}</div>`:''}`).join('')}</div>`;
 }
 function roleBlock(p){

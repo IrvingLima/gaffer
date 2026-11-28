@@ -31,10 +31,10 @@ function marketArt(){
 }
 let _pc=null;
 function presetCounts(){
-  const c=userClub(),key=Math.floor(S.t/7)+'|'+Math.round(c.budget/1e4)+'|'+wageBill(c)+'|'+S.user;
+  const c=userClub(),key=S.t+'|'+Math.round(c.budget/1e4)+'|'+wageBill(c)+'|'+S.user;
   if(_pc&&_pc.k===key)return _pc.v;
   const v={reach:0,gems:0,exp:0,vets:0,cheap:0,ALL:0},room=wageLimit(c)-wageBill(c);
-  S.clubs.forEach(cl=>{if(cl.id===S.user)return;cl.players.forEach(id=>{const p=S.players[id];if(!p)return;
+  S.clubs.forEach(cl=>{if(cl.id===S.user)return;cl.players.forEach(id=>{const p=S.players[id];if(!p||!canSignNow(p))return;
     v.ALL++;const fee=estFee(p),aff=fee<=c.budget;
     if(aff){v.cheap++;if(midOvr(p)>=c.skill-2&&estWage(p)<=room)v.reach++;if(p.age<=22&&midPot(p)-midOvr(p)>=8&&midPot(p)>=c.skill+4)v.gems++;if(p.age>=29&&midOvr(p)>=c.skill-8)v.vets++;}
     if(p.ce<=S.Y)v.exp++;});});
@@ -74,11 +74,11 @@ function marketSearchHTML(){
   const F=UI.f.mk,c=userClub(),res=visiblePlayers(),room=wageLimit(c)-wageBill(c),w=winInfo(c.cc,S.t),cnt=presetCounts(),na=activeFilters(F);
   const view=F.view||'cards';
   return `<div class="mkhero">${marketArt()}<div class="mkhero-in"><div class="lbl">Mercado mundial</div><h2>Fichajes</h2>
-    <div class="sub">${cnt.ALL.toLocaleString('es')} jugadores en ${LEAGUES.length} ligas · ofertas a cualquiera</div></div></div>
+    <div class="sub">${cnt.ALL.toLocaleString('es')} jugadores que puedes fichar hoy</div></div></div>
    <div class="mkstats"><div class="mks">${ic('wallet')}<div><div class="lbl">Presupuesto</div><b>${EUR(c.budget)}</b></div></div>
     <div class="mks">${ic('coin')}<div><div class="lbl">Margen salarial</div><b class="${room<0?'bad':''}">${EUR(room)}/sem</b></div></div>
     <div class="mks">${ic('users')}<div><div class="lbl">Plantilla</div><b>${c.players.length}/27</b></div></div>
-    <div class="mks">${ic('clock')}<div><div class="lbl">Ventana</div><b class="${w.open?'good':'bad'}">${w.open?'Abierta · '+w.left+' d':'Cierra · abre en '+w.left+' d'}</b></div></div></div>
+    <div class="mks">${ic('clock')}<div><div class="lbl">Ventana</div><b class="${w.open?'good':'bad'}">${w.open?'Abierta · '+w.left+' d':'Cerrada · abre en '+w.left+' d'}</b></div></div></div>
    <div class="presets" role="group" aria-label="Atajos">${PRESETS.map(([k,i,t,d])=>`<button class="ptile ${F.preset===k?'on':''}" data-act="mkpreset" data-v="${k}">${ic(i)}<b>${t}</b><span>${k==='ALL'?cnt.ALL.toLocaleString('es'):(cnt[k]||0).toLocaleString('es')}</span></button>`).join('')}</div>
    <div class="panel"><div class="mkbar"><button class="btn sm ${F.fopen?'on':''}" data-act="mkfilters">${ic('filter','sm')} Filtros${na?` (${na})`:''}</button><span class="sub">${res.length.toLocaleString('es')} resultados</span><span class="grow"></span>
      <div class="seg"><button class="${view==='cards'?'on':''}" data-act="mkview" data-v="cards" aria-label="Tarjetas">${ic('grid','sm')}</button><button class="${view==='list'?'on':''}" data-act="mkview" data-v="list" aria-label="Lista">${ic('list','sm')}</button></div></div>

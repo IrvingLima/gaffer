@@ -19,7 +19,7 @@ Abre **`index.html`** con doble clic en cualquier navegador (también en móvil)
 - **Create-a-Club** con filosofía (cantera / fichajes / equilibrada) que cambia objetivos y presupuesto, y rival histórico (derbi).
 
 ## Estructura
-`index.html` · `sw.js` y `manifest.webmanifest` (app instalable; al publicar, sube `V` en `sw.js` a la misma versión que `?v=` de `index.html`) · `icons/` · `css/style.css` · `js/`: datos (`data`, `data2`, `data3`, `names`), motor (`core`, `identity`, `roles`, `sim`, `world`, `tourn`, `season`, `user1-3`, `manager`, `game`) e interfaz (`flags`, `ui-base`, `ui-views`, `ui-market`, `ui-map`, `ui-decide`, `ui-neg`, `ui-actions`, `ui-match`, `ui-stats`, `ui-hub`, `ui-deal`, `ui-settings`, `ui-extra`) · `playtest/` (rondas de pruebas CANTERA) · `v2_backup/`, `v3_backup_js/`.
+`index.html` · `sw.js` y `manifest.webmanifest` (app instalable; al publicar, sube `V` en `sw.js` a la misma versión que `?v=` de `index.html`) · `icons/` · `css/style.css` · `js/`: datos (`data`, `data2`, `data3`, `names`), motor (`core`, `identity`, `roles`, `sim`, `world`, `tourn`, `season`, `user1-3`, `manager`, `game`) e interfaz (`flags`, `ui-base`, `ui-views`, `ui-market`, `ui-map`, `ui-decide`, `ui-neg`, `ui-actions`, `ui-match`, `ui-stats`, `ui-hub`, `ui-deal`, `ui-settings`, `ui-extra`, `ui-season`, `career2`) · `playtest/` (rondas de pruebas CANTERA) · `v2_backup/`, `v3_backup_js/`.
 
 ## Pruebas (manual del agente playtester)
 `node playtest/cantera.js ronda-N [fast|soak|pt24|all]` ejecuta los escenarios PT-xx con semillas reproducibles y `node playtest/informe.js ronda-N` genera el paquete de entrega. Los usuarios son **simulados**: sirven para detectar fallos, no sustituyen a jugadores reales.
@@ -67,3 +67,9 @@ Exportar/importar partida a archivo `.gaffer`; potencial dinámico en el primer 
 - Decisiones de contrato que no reaparecen; crecimiento juvenil proporcional a mentor, plan y minutos; cesiones con porcentajes reales y compensación.
 - Economía: reventa limitada, patrocinio proporcional, estimación del analista basada en el precio pedido.
 - Pantalla de campeón, presión baja/normal/alta, aviso al saltar al final, ayuda «Cómo se juega» y correcciones de textos y datos.
+
+## Novedades v4.54
+- Avance del tiempo a tu ritmo (1 día, 3 días, semana, hasta aviso, partido o fecha) que se detiene ante ofertas y decisiones (`js/ui-season.js`).
+- Progreso por rendimiento y estadísticas de liga; los minutos se comparan con los partidos de tu equipo (`js/career2.js`).
+- Economía: balance semanal positivo con taquilla incluida, primas, dotación por temporada y reparto entre fichajes y salarios.
+- El mercado solo muestra a quien puedes fichar; pre-contratos desde enero; ofertas por tus mejores jugadores.
