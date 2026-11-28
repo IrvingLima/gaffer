@@ -5,7 +5,7 @@ const dots=(n,max)=>'●'.repeat(Math.max(0,n))+'○'.repeat(Math.max(0,max-n));
 function openOffer(pid){
   const p=S.players[pid],free=p.where==='free',est=approxValue(p),wEst=Math.max(300,Math.round(wageOf({...p,ovr:midOvr(p),pot:Math.max(midOvr(p),midPot(p))})*1.05/100)*100);
   S.neg=S.neg||{};
-  UI.offer={fee:free?0:Math.max(50000,Math.round(est*0.95/1e4)*1e4),wage:wEst,years:3,sellOn:0,bonus:0,sign:0,dest:'first',mode:'buy',lfee:Math.max(10000,Math.round(est*0.08/1e4)*1e4),opt:Math.round(est*1.1/1e5)*1e5,res:null};
+  UI.offer={fee:free?0:Math.min(Math.max(0,userClub().budget),Math.max(10000,Math.round(estFee(p)/1000)*1000)),wage:wEst,years:3,sellOn:0,bonus:0,sign:0,dest:'first',mode:'buy',lfee:Math.max(10000,Math.round(est*0.08/1e4)*1e4),opt:Math.round(est*1.1/1e5)*1e5,res:null};
   const n=negGet(pid);
   if(free&&n.stage==='club'&&!n.dead){const r=negClub(pid,{fee:0,sellOn:0,bonus:0},'first');UI.offer.res=r;}
   if(n.stage==='player')UI.offer.wage=Math.max(UI.offer.wage,wageAsk(p).w);

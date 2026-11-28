@@ -20,6 +20,7 @@ function mSettings(){
    <h3 class="seth">Información</h3>
    ${setSeg('Medias exactas de todos los jugadores','setexact',onoff,S.opt&&S.opt.exact?'1':'0')}
    <p class="sub">Si está en No, los jugadores poco ojeados se muestran con un rango.</p>
+   <button class="btn" data-act="help">Cómo se juega</button>
    <h3 class="seth">Guardado</h3>
    <p class="sub">La partida se guarda sola en este dispositivo (ranura ${(S.slot||0)+1}).</p>
    <div class="setbtns"><button class="btn" data-act="setsave">Guardar ahora</button><button class="btn" data-act="setexport">Exportar a un archivo</button><button class="btn" data-act="setmenu">Salir al menú principal</button></div>`,'settings');

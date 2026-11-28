@@ -62,6 +62,8 @@ scoutWeek=function(){
         if(!m.found.includes(p.id)){m.found.push(p.id);m.pending.push(p.id);}
       }
     }
+    /* sigue observando a los que ya encontró y a tu lista corta de ese país: su informe se va completando */
+    m.found.concat(S.short||[]).slice(-60).forEach(i=>{const p=S.players[i];if(p&&match.includes(p)&&(S.know[i]||0)>=35&&(S.know[i]||0)<100&&Math.random()<0.4)raiseK(p,s,4+kn*0.3);});
     if(m.found.length>120)m.found=m.found.slice(-120);
     const done=!!m.dur&&m.wk>=m.dur;
     if(done||m.wk%m.every===0||(m.wk===1&&!match.length)){

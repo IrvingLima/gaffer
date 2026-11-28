@@ -1,13 +1,13 @@
 "use strict";
 /* ================= staff, ojeo, traspasos ================= */
-const staffK=()=>{const c=userClub();return c?Math.max(8,wageBill(c)*0.06/420):12;};
+const staffK=()=>{const c=userClub();return c?Math.max(7,wageBill(c)*0.06/420):12;};
 function genStaff(role,ab,home){
   const nat=pickNat(userClub()?userClub().cc:'ES'),s={id:S.uid++,nm:genName(nat),nat,age:ri(30,62),role,ab:clamp(ab,1,20),ce:ri(1,3)};
   if(role==='scout'){
     s.ja=clamp(ab+ri(-3,3),1,20);s.jp=clamp(ab+ri(-3,3),1,20);s.ad=clamp(ab+ri(-4,4),1,20);s.ab=Math.round((s.ja+s.jp)/2);
     s.kn={};NATS.forEach(n=>{s.kn[n[0]]=n[0]===nat?18:NAT[n[0]].reg===NAT[nat].reg?clamp(Math.round(10+gauss()*3),3,17):clamp(Math.round(3+gauss()*2),1,9);});
   }
-  s.w=Math.max(300,Math.round(staffK()*s.ab*s.ab*(s.ab>=14?1.35:1)/10)*10);
+  s.w=Math.round((120+staffK()*s.ab*s.ab*(s.ab>=14?1.35:1))/10)*10;
   return s;
 }
 function initClubForUser(switched){
@@ -151,7 +151,8 @@ function doSigning(p,o){
   moveTo(p,S.user,o.fee);
   p.src=wasFree?'free':null;
   p.w=o.wage;p.ce=S.Y+o.years-1;p.h=0;p.since=S.t;
-  if(pc&&(o.sellOn||0)>0)p.so={cid:pc.id,pct:o.sellOn};
+  p.so=pc&&(o.sellOn||0)>0?{cid:pc.id,pct:o.sellOn}:null;
+  p.paid=o.fee||0;p.paidOvr=p.ovr;p.paidAt=S.t;
   if(bonus)c.budget-=0;
   if(S.short.includes(p.id))S.short=S.short.filter(i=>i!==p.id);
   S.know[p.id]=100;
@@ -159,10 +160,17 @@ function doSigning(p,o){
 }
 const lockDays=p=>(p.since!=null&&!p.h)?Math.max(0,84-(S.t-p.since)):0;
 const contractF=p=>p.ce<=S.Y?0.55:p.ce===S.Y+1?0.85:1;
+/* durante un año, nadie paga mucho más de lo que acabas de pagar salvo que el jugador haya subido de nivel */
+function resaleCap(p){
+  if(p.paidAt==null||S.t-p.paidAt>365)return Infinity;
+  const grown=Math.max(0,p.ovr-(p.paidOvr||p.ovr));
+  const base=p.paid>0?p.paid:valueOf(p)*0.4;
+  return Math.round(base*(1.05+0.1*grown)/1000)*1000;
+}
 function sellPrice(p){
   // un agente libre recién fichado no se revende con beneficio: los intermediarios y el mercado se llevan su parte
   const base=(p.where==='acad'?0.9:0.5)*((p.src==='free'&&S.t-(p.since||0)<365)?0.4:1);
-  return Math.round(valueOf(p)*base*contractF(p)*(p.inj?0.8:1)*(p.mv||1)/1000)*1000;
+  return Math.min(resaleCap(p),Math.round(valueOf(p)*base*contractF(p)*(p.inj?0.8:1)*(p.mv||1)/1000)*1000);
 }
 function sellPlayer(pid,fee){
   const c=userClub(),p=S.players[pid];if(!p||!c.players.includes(pid))return 'Ese jugador no es tuyo.';
@@ -192,7 +200,7 @@ function renewPlayer(pid,wage,years){
   const p=S.players[pid],ask=renewAsk(p),c=userClub();
   if(wage<ask*0.97)return `Pide al menos ${EXACT(ask)}/sem para renovar.`;
   if(wageBill(c)-p.w+wage>wageLimit(c)*1.04)return 'Supera el límite salarial de la directiva.';
-  p.w=wage;p.ce=Math.max(p.ce,S.Y)+years;p.remind=0;cleanMsgs();news(`${p.name} renueva hasta ${S.Y+years-1+1}.`,'n');return null;
+  p.w=wage;p.ce=Math.max(p.ce,S.Y)+years;p.remind=0;delete p.letGo;cleanMsgs();news(`${p.name} renueva hasta ${p.ce+1}.`,'n');return null;
 }
 function releasePlayer(pid){
   const c=userClub(),p=S.players[pid];if(!p||!c.players.includes(pid))return 'Ese jugador no es tuyo.';

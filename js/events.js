@@ -39,14 +39,14 @@ function sponsorPickOffer(){
   const c=userClub();if(!c)return;S.spk=S.spk||{};const k=userYear();if(S.spk[k])return;
   const first=leagueOf(c.id).sched[0];if(!first||first.t-S.t>45)return;
   S.spk[k]=true;
-  const w=Math.max(40000,Math.round(c.sp*0.18/1e3)*1e3);
-  inbox({ty:'sponsorpick',title:'Elige tu patrocinador de la temporada',body:`A) ${EUR(w*1.0)}/sem fijos y sin bonus. B) ${EUR(Math.round(w*0.8/1e3)*1e3)}/sem y bono de ${EUR(Math.round(w*20/1e4)*1e4)} si cumples el objetivo de liga. C) ${EUR(Math.round(w*0.65/1e3)*1e3)}/sem y bono de ${EUR(Math.round(w*34/1e4)*1e4)} si llegas lejos en copa y das minutos a la cantera.`,exp:S.t+14,
+  const w=Math.max(500,Math.round((c.sp-(S.spAdd||0))*0.18/100)*100);
+  inbox({ty:'sponsorpick',title:'Elige tu patrocinador de la temporada',body:`A) ${EXACT(w*1.0)}/sem fijos y sin bonus. B) ${EXACT(Math.round(w*0.8/1e3)*1e3)}/sem y bono de ${EXACT(Math.round(w*20/1e4)*1e4)} si cumples el objetivo de liga. C) ${EXACT(Math.round(w*0.65/1e3)*1e3)}/sem y bono de ${EXACT(Math.round(w*34/1e4)*1e4)} si llegas lejos en copa y das minutos a la cantera.`,exp:S.t+14,
     ch:[{k:'A',l:'A · dinero seguro'},{k:'B',l:'B · bono de liga'},{k:'C',l:'C · bono copa y cantera'}],sw:w});
 }
 function sponsorPick(m,key){
   const c=userClub(),w=m.sw,add=key==='A'?w:key==='B'?Math.round(w*0.8/1e3)*1e3:Math.round(w*0.65/1e3)*1e3;
-  c.sp+=add;S.spBonus={Y:userYear(),key,amt:key==='B'?Math.round(w*20/1e4)*1e4:key==='C'?Math.round(w*34/1e4)*1e4:0,add};
-  return `Patrocinador ${key} firmado: +${EUR(add)}/sem${S.spBonus.amt?` y bono de ${EUR(S.spBonus.amt)} si cumples`:''}.`;
+  c.sp+=add-(S.spAdd||0);S.spAdd=add;S.spBonus={Y:userYear(),key,amt:key==='B'?Math.round(w*20/1e4)*1e4:key==='C'?Math.round(w*34/1e4)*1e4:0,add};
+  return `Patrocinador ${key} firmado: ${EXACT(add)}/sem${S.spBonus.amt?` y bono de ${EXACT(S.spBonus.amt)} si cumples`:''}.`;
 }
 function sponsorBonusEnd(uc,sum){
   const b=S.spBonus;if(!b||!b.amt||b.paid)return;S.spBonus=null;
@@ -86,7 +86,7 @@ const isAway=p=>!!(p.away&&p.away>=S.t);
 const DD_HOURS=['10:00','12:00','14:00','16:00','18:00','20:00','22:00','23:59'];
 function ddOpen(){
   const c=userClub();if(!c)return null;
-  S.dd={cc:c.cc,step:0,log:[],signed:[],sold:[],failed:[],opps:[],open:true,Y:userYear()};
+  S.dd={cc:c.cc,t:S.t,step:0,log:[],signed:[],sold:[],failed:[],opps:[],open:true,Y:userYear()};
   ddGen();return S.dd;
 }
 function ddGen(){

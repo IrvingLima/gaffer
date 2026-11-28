@@ -93,10 +93,11 @@ function marketFreeHTML(){
   const q=F.q.trim().toLowerCase();
   list=list.filter(p=>(F.pos==='ALL'||p.pos===F.pos)&&(F.sp==='ALL'||p.sp===F.sp||(p.alt||[]).includes(F.sp))&&p.age<=F.maxAge&&midOvr(p)>=F.minOvr&&(!q||p.name.toLowerCase().includes(q)));
   const key={ovr:p=>midOvr(p),pot:p=>midPot(p),age:p=>-p.age,wage:p=>estWage(p),growth:p=>midPot(p)-midOvr(p)}[F.sort]||(p=>midOvr(p));
-  list.sort((a,b)=>(key(b)-key(a))*F.dir);
+  if(F.afford){const c=userClub(),room=wageLimit(c)-wageBill(c);list=list.filter(p=>estWage(p)<=room);}
+  list.sort((a,b)=>(key(b)-key(a))*F.dir*(F.sort==='wage'?-1:1));
   const stars=list.filter(p=>p.fc==='star').length,gems=list.filter(p=>p.fc==='gem').length;
   return `<div class="mkhero">${marketArt()}<div class="mkhero-in"><div class="lbl">Sin traspaso</div><h2>Agentes libres</h2><div class="sub">${list.length} disponibles · ${stars} estrellas · ${gems} promesas liberadas</div></div></div>
-   <div class="panel"><div class="mkgrid"><input id="fa_q" type="search" aria-label="Buscar" placeholder="Nombre…" value="${esc(F.q)}">
+   <div class="panel"><label class="chk" style="margin-bottom:8px"><input type="checkbox" data-act="faafford" ${F.afford?'checked':''}> Solo los que caben en mi límite salarial</label><div class="mkgrid"><input id="fa_q" type="search" aria-label="Buscar" placeholder="Nombre…" value="${esc(F.q)}">
     <select id="fa_sp" aria-label="Posición">${spOptions(F.sp)}</select>
     <select id="fa_age" aria-label="Edad máxima">${[[40,'Cualquier edad'],[21,'≤ 21 años'],[25,'≤ 25 años'],[30,'≤ 30 años']].map(([v,l])=>`<option value="${v}" ${F.maxAge===v?'selected':''}>${l}</option>`).join('')}</select>
     <select id="fa_min" aria-label="Nivel mínimo">${[[0,'Cualquier nivel'],[55,'≥ 55'],[62,'≥ 62'],[68,'≥ 68'],[74,'≥ 74']].map(([v,l])=>`<option value="${v}" ${F.minOvr===v?'selected':''}>${l}</option>`).join('')}</select>

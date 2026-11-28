@@ -67,6 +67,6 @@ function flagSVG(cc){
 function flag(cc,h){
   const k=cc+'|'+(h||14);if(_flagCache[k])return _flagCache[k];
   const body=flagSVG(cc),hh=h||14,w=Math.round(hh*1.5);
-  const out=body?`<svg class="flag" width="${w}" height="${hh}" viewBox="0 0 30 20" role="img" aria-label="${(typeof NAT!=='undefined'&&NAT[cc]?NAT[cc].nm:cc)}" preserveAspectRatio="none">${body}<rect width="30" height="20" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1"/></svg>`:`<span class="flag-x">${cc}</span>`;
+  const out=body?`<svg class="flag" width="${w}" height="${hh}" viewBox="0 0 30 20" role="img" aria-label="${(typeof NAT!=='undefined'&&NAT[cc]?NAT[cc].nm:cc)}" preserveAspectRatio="none">${body}<rect width="30" height="20" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1"/></svg>`:`<svg class="flag" width="${w}" height="${hh}" viewBox="0 0 30 20" role="img" aria-label="${(typeof NAT!=='undefined'&&NAT[cc]?NAT[cc].nm:cc)}"><rect width="30" height="20" fill="hsl(${(cc.charCodeAt(0)*37+cc.charCodeAt(1)*11)%360} 55% 38%)"/><rect y="13" width="30" height="7" fill="hsl(${(cc.charCodeAt(1)*53)%360} 50% 62%)"/><circle cx="15" cy="8" r="4" fill="rgba(255,255,255,.85)"/></svg>`;
   return _flagCache[k]=out;
 }

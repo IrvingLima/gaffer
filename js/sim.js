@@ -34,6 +34,8 @@ function lineup(cid,useOut){
   const cand=pl.filter(p=>!used.has(p.id)&&p.lock!=='rest');
   if(freeIdx.length&&cand.length){
     const cost=freeIdx.map(i=>cand.map(p=>{const grp=grpOf(i);if((grp==='GK')!==(p.pos==='GK'))return 1e6;return -(sc(p)-posPen(p,SL[i])+psBonus(p,grp));}));
+    /* el reparto exige al menos tantos candidatos como huecos: se rellena con columnas imposibles */
+    cost.forEach(r=>{while(r.length<freeIdx.length)r.push(2e6);});
     const asg=hungarian(cost);
     freeIdx.forEach((i,k)=>{const j=asg[k];if(j>=0&&cost[k][j]<1e5){slots[i]=cand[j];used.add(cand[j].id);}});
   }
@@ -48,9 +50,12 @@ function lineup(cid,useOut){
 /* compara todos los sistemas con tu plantilla: fuerza total y cuántos juegan en su posición natural */
 function formationReport(cid){
   const c=S.clubs[cid],bak=c.form,res=[];
+  /* se comparan los sistemas con la plantilla fresca: la recomendación no cambia de un día a otro */
+  const saved=c.players.map(i=>{const p=S.players[i];if(!p)return null;const v=[p,p.fit,p.mo,p.inj,p.away];p.fit=100;p.mo=70;if(p.inj<=2)p.inj=0;p.away=0;return v;});
   Object.keys(FORMS).forEach(fk=>{c.form=fk;const L=lineup(cid),nat=L.xi.filter(x=>x.pen===0).length,near=L.xi.filter(x=>x.pen>0&&x.pen<=1.5).length,r=ratings(cid,L,false);
     res.push({fk,score:L.xi.reduce((s,x)=>s+x.e,0)/11,nat,near,off:L.xi.filter(x=>x.pen>=4).length,att:r.att,mid:r.mid,def:r.def});});
-  c.form=bak;return res.sort((a,b)=>b.score-a.score);
+  c.form=bak;saved.forEach(v=>{if(v){const [p,f,m,i,a]=v;p.fit=f;p.mo=m;p.inj=i;p.away=a;if(m===undefined)delete p.mo;if(a===undefined)delete p.away;}});
+  return res.sort((a,b)=>(b.score+b.nat*0.35)-(a.score+a.nat*0.35));
 }
 function ratings(cid,L,home,mod){
   const c=S.clubs[cid],isU=cid===S.user;
@@ -61,7 +66,7 @@ function ratings(cid,L,home,mod){
   if(tc==='attack'){r.att+=4.5;r.def-=6.5;}
   if(tc==='defense'){r.att-=4.5;r.def+=3.5;}
   const ins=(mod&&mod.ins)||c.ins||{};
-  if(ins.press){r.att+=1;r.mid+=1.5;r.def+=0.5;}
+  if(ins.press){r.att+=1;r.mid+=1.5;r.def+=0.5;}else if(ins.low){r.att-=1;r.mid-=1;r.def+=1.5;}
   if(ins.line==='high'){r.mid+=1.2;r.def-=1.2;}
   if(ins.line==='deep'){r.def+=1.5;r.att-=2;}
   if(ins.width==='wide'){r.att+=1;r.mid-=1.2;}
@@ -77,6 +82,11 @@ function weightedShooter(xi){
   let t=ws.reduce((a,b)=>a+b,0),r=Math.random()*t;
   for(let i=0;i<xi.length;i++){r-=ws[i];if(r<=0)return xi[i].p;}
   return xi[xi.length-1].p;
+}
+/* calidad de una ocasión: la media depende de tu ataque frente a su defensa; cada jugada es distinta */
+function chanceXG(q){
+  const base=(0.4+0.2*q)*(0.23+0.3*(q-0.5)),r=Math.random(),f=r<0.55?rnd(0.25,0.65):r<0.88?rnd(0.9,1.5):rnd(2,3.3);
+  return clamp(base*f/0.955*0.93,0.02,0.65);
 }
 /* ----- estado de partido (se puede pausar al descanso) ----- */
 function newMatch(hid,aid,detail){
@@ -98,7 +108,7 @@ function runMinutes(M,to){
     const rate=0.235*((hi.tempo==='fast'?1.12:hi.tempo==='slow'?0.9:1)+(ai.tempo==='fast'?1.12:ai.tempo==='slow'?0.9:1))/2;
     if(Math.random()<rate){
       const home=Math.random()<ph,T=home?M.hr:M.ar,O=home?M.ar:M.hr,XI=home?M.H.xi:M.A.xi;
-      const q=1/(1+Math.exp(-(T.att-O.def)/14)),sh=weightedShooter(XI),xg=clamp(0.05+0.25*q,0.03,0.5);
+      const q=1/(1+Math.exp(-(T.att-O.def)/14)),sh=weightedShooter(XI),xg=chanceXG(q);
       // modo «momentos clave»: las ocasiones de peso se detienen para que decidas
       if(M.keyOn&&(M.keyCount||0)<6&&m-(M.keyLast==null?-99:M.keyLast)>=8&&xg>=0.15&&((home&&hu)||(!home&&au&&xg>=0.26))){M.keyCount=(M.keyCount||0)+1;M.keyLast=m;M.keyPending={m,home,q,xg,sh:sh.id,mine:(home&&hu)||(!home&&au)};return;}
       shotOutcome(M,m,home,sh,xg,q,O,null);
@@ -114,17 +124,19 @@ function runMinutes(M,to){
 }
 /* resultado de una ocasión; mod = {on: prob. de ir a puerta ×, g: prob. de gol ×} cuando decide el jugador */
 function shotOutcome(M,m,home,sh,xg,q,O,mod){
+  xg=+xg.toFixed(2);
   if(home){M.hs++;M.hx+=xg;}else{M.as++;M.ax+=xg;}
   let kind='miss';
   const on=mod?mod.on:1,gm=mod?mod.g:1;
-  if(Math.random()<(0.4+0.2*q)*on){
+  /* el portero rival mueve la probabilidad alrededor del xG de la jugada */
+  const pGoal=clamp(xg*(1-(O.gk-76)*0.011)*gm*on,0.01,0.8),pOn=clamp(Math.max((0.4+0.2*q)*on,pGoal+0.12),0.05,0.92);
+  if(Math.random()<pOn){
     if(home)M.hsot++;else M.asot++;
-    const pg=clamp((0.23+0.3*(q-0.5)-(O.gk-65)*0.003)*gm,0.05,0.6);
-    if(Math.random()<pg){kind='goal';if(home)M.hg++;else M.ag++;M.goals.push({pid:sh.id,home,m,ast:pickAssist(((home?M.H:M.A)||{xi:[]}).xi,sh.id)});}
+    if(Math.random()<clamp(pGoal/pOn,0,1)){kind='goal';if(home)M.hg++;else M.ag++;M.goals.push({pid:sh.id,home,m,ast:pickAssist(((home?M.H:M.A)||{xi:[]}).xi,sh.id)});}
     else kind='save';
   }
   if(M.detail||kind==='goal')M.ev.push({m,t:kind,home,pid:sh.id,xg:+xg.toFixed(2),key:!!mod,
-    txt:kind==='goal'?`¡Gol de ${sh.name}! (${M.hg}-${M.ag})`:kind==='save'?`El portero detiene el remate de ${sname(sh)}.`:pick([`${sname(sh)} dispara desviado.`,`${sname(sh)} la manda por encima del larguero.`,`Ocasión clara perdida por ${sname(sh)}.`])});
+    txt:kind==='goal'?`¡Gol de ${sh.name}! (${M.hg}-${M.ag}) · xG ${xg.toFixed(2)}`:kind==='save'?`El portero detiene el remate de ${sname(sh)}.`:pick([`${sname(sh)} dispara desviado.`,`${sname(sh)} la manda por encima del larguero.`,`Ocasión clara perdida por ${sname(sh)}.`])});
   return kind;
 }
 /* opciones del momento clave, con su pista contextual (todas valen lo mismo «de media»: cambia el riesgo) */
@@ -147,7 +159,7 @@ function resolveKey(M,choice){
   const home=k.home,O=home?M.ar:M.hr,sh=(home?M.H:M.A).xi.find(x=>x.p.id===k.sh).p,info=keyOptions({...M,keyPending:k});
   const o=info.opts.find(x=>x.k===choice)||info.opts[0];
   const kind=shotOutcome(M,k.m,home,sh,k.xg,k.q,O,{on:o.on,g:o.g});
-  (M.keyLog=M.keyLog||[]).push({m:k.m,mine:k.mine,choice:o.l,res:kind,who:sh.name,xg:+k.xg.toFixed(2)});
+  (M.keyLog=M.keyLog||[]).push({auto:choice==null,m:k.m,mine:k.mine,choice:o.l,res:kind,who:sh.name,xg:+k.xg.toFixed(2)});
   return kind;
 }
 /* simula hasta el minuto `to` resolviendo solos los momentos clave (modo automático) */
@@ -158,12 +170,12 @@ function matchSummary(M){
   const pos=Math.round(M.pw/Math.max(1,M.m)*100);
   const me=M.hid===S.user,my=me?M.hg:M.ag,op=me?M.ag:M.hg,mx=me?M.hx:M.ax,ox=me?M.ax:M.hx,msh=me?M.hs:M.as,mst=me?M.hsot:M.asot,mp=me?pos:100-pos;
   let why;
-  if(my>op&&mx>=ox)why=`Victoria merecida: generaste más peligro (xG ${mx.toFixed(1)} vs ${ox.toFixed(1)}).`;
-  else if(my>op)why=`Ganaste con algo de fortuna: el rival creó más (xG ${ox.toFixed(1)} vs ${mx.toFixed(1)}).`;
-  else if(my<op&&mx>ox+0.4)why=`Perdiste pese a dominar (xG ${mx.toFixed(1)} vs ${ox.toFixed(1)}): ${mst} tiros a puerta y solo ${my} gol${my===1?'':'es'}. Mala suerte y acierto del portero rival.`;
-  else if(my<op)why=`Derrota justa: el rival generó más (xG ${ox.toFixed(1)} vs ${mx.toFixed(1)})${mp<45?' y dominó la posesión':''}.`;
-  else if(mx>ox+0.5)why=`Empate injusto: merecías más (xG ${mx.toFixed(1)} vs ${ox.toFixed(1)}).`;
-  else if(ox>mx+0.5)why=`Empate valioso: el rival tuvo más peligro (xG ${ox.toFixed(1)} vs ${mx.toFixed(1)}).`;
-  else why=`Partido equilibrado (xG ${mx.toFixed(1)} vs ${ox.toFixed(1)}).`;
+  if(my>op&&mx>=ox)why=`Victoria merecida: generaste más peligro (tu xG ${mx.toFixed(1)}, rival ${ox.toFixed(1)}).`;
+  else if(my>op)why=`Ganaste con algo de fortuna: el rival creó más (xG rival ${ox.toFixed(1)}, tuyo ${mx.toFixed(1)}).`;
+  else if(my<op&&mx>ox+0.4)why=`Perdiste pese a dominar (tu xG ${mx.toFixed(1)}, rival ${ox.toFixed(1)}): ${mst} tiros a puerta y solo ${my} gol${my===1?'':'es'}. Mala suerte y acierto del portero rival.`;
+  else if(my<op)why=`Derrota justa: el rival generó más (xG rival ${ox.toFixed(1)}, tuyo ${mx.toFixed(1)})${mp<45?' y dominó la posesión':''}.`;
+  else if(mx>ox+0.5)why=`Empate injusto: merecías más (tu xG ${mx.toFixed(1)}, rival ${ox.toFixed(1)}).`;
+  else if(ox>mx+0.5)why=`Empate valioso: el rival tuvo más peligro (xG rival ${ox.toFixed(1)}, tuyo ${mx.toFixed(1)}).`;
+  else why=`Partido equilibrado (tu xG ${mx.toFixed(1)}, rival ${ox.toFixed(1)}).`;
   return {pos,why,my,op};
 }

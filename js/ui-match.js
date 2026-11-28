@@ -89,7 +89,11 @@ function simToHT(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-act]');if(!b||!UI.ms||!UI.m||UI.m.type!=='match')return;const a=b.dataset.act;
-  if(a==='mskip'){simToEnd();e.stopImmediatePropagation();e.preventDefault();return;}
+  if(a==='mskip'||a==='mskipyes'){const M=UI.ms.M;
+    if(a==='mskip'&&M.keyOn&&!UI.ms.done&&(M.keyCount||0)<6){clearInterval(UI.mt);UI.mt=null;UI.ms.paused=true;
+      $('#mPanel').innerHTML=`<div class="panel" style="margin-top:12px"><div class="hd"><h2>¿Ir al final?</h2></div><p class="sub">Las ocasiones clave que queden las decidirá tu asistente con la opción segura. En el resumen aparecerán como «asistente».</p><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn" data-act="mpause">Seguir jugando</button><button class="btn pri" data-act="mskipyes">Simular hasta el final</button></div></div>`;}
+    else simToEnd();
+    e.stopImmediatePropagation();e.preventDefault();return;}
   if(a==='mtoht'){simToHT();e.stopImmediatePropagation();e.preventDefault();return;}
   if(a==='mpause'){const ms=UI.ms;if(ms.done)return;if(ms.paused){ms.paused=false;b.textContent='⏸';$('#mPanel').innerHTML='';startTimer();}else if(!ms.paused){ms.paused=true;clearInterval(UI.mt);UI.mt=null;b.textContent='▶';}e.stopImmediatePropagation();e.preventDefault();return;}
 },true);
@@ -101,6 +105,7 @@ document.addEventListener('change',e=>{
 function showKey(){
   const ms=UI.ms,M=ms.M;if(!M.keyPending)return;
   const k=M.keyPending,info=keyOptions(M);
+  if(ms.tab&&ms.tab!=='live'){const tb=document.querySelector('.mtabs [data-v="live"]');if(tb)tb.click();}
   $('#mMin').textContent=`Min ${M.m}'`;$('#mScore').textContent=`${M.hg}-${M.ag}`;updatePulse();
   $('#mPanel').innerHTML=`<div class="panel keycard" style="margin-top:12px"><div class="hd"><h2>Momento clave · min ${k.m}'</h2><span class="chip ${info.kind==='att'?'good':'bad'}">${info.kind==='att'?'Tu ocasión':'Ocasión rival'}</span></div>
    <p style="margin:6px 0 10px">${esc(info.txt)}</p>
@@ -111,11 +116,11 @@ function keyHTML(M){
   const sum=[];const me=M.hid===S.user;
   const evs=M.ev.filter(e=>e.t==='goal'||(e.xg||0)>=0.2).map(e=>({e,w:(e.t==='goal'?1:0)+(e.xg||0)})).sort((a,b)=>b.w-a.w).slice(0,3).sort((a,b)=>a.e.m-b.e.m);
   const log=M.keyLog||[];
-  let h=`<div class="lbl" style="margin-top:12px">Los momentos que decidieron el partido</div>`;
+  let h=chancesHTML(M)+`<div class="lbl" style="margin-top:12px">Los momentos que decidieron el partido</div>`;
   h+=evs.length?evs.map(({e})=>`<div class="ev ${e.t==='goal'?'goal':''}"><span class="m">${e.m}'</span><span>${esc(e.txt)} <span class="mute">(xG ${e.xg})${e.key?' · lo jugaste tú':''}</span></span></div>`).join(''):'<div class="sub">Sin ocasiones claras.</div>';
   if(log.length){
-    const mine=log.filter(x=>x.mine),goals=mine.filter(x=>x.res==='goal').length;
-    h+=`<div class="lbl" style="margin-top:10px">Tus decisiones (${log.length} momento${log.length===1?'':'s'} jugado${log.length===1?'':'s'})</div>`+log.map(x=>`<div class="kv"><span>${x.m}' · ${esc(x.who)} · ${esc(x.choice)}</span><b class="${x.res==='goal'?(x.mine?'good':'bad'):''}">${x.res==='goal'?'Gol':x.res==='save'?'Parada':'Fuera'}</b></div>`).join('')+`<div class="sub">El resto del partido se simuló. Tus ocasiones jugadas dieron ${goals} gol${goals===1?'':'es'}.</div>`;
+    const mine=log.filter(x=>x.mine&&!x.auto),goals=mine.filter(x=>x.res==='goal').length,autoN=log.filter(x=>x.auto).length;
+    h+=`<div class="lbl" style="margin-top:10px">Momentos clave: ${log.length-autoN} decididos por ti${autoN?` · ${autoN} por el asistente`:''}</div>`+log.map(x=>`<div class="kv"><span>${x.m}' · ${esc(x.who)} · ${esc(x.choice)}${x.auto?' <span class="chip">asistente</span>':''}</span><b class="${x.res==='goal'?(x.mine?'good':'bad'):''}">${x.res==='goal'?'Gol':x.res==='save'?'Parada':'Fuera'}</b></div>`).join('')+`<div class="sub">El resto del partido se simuló. Tus ocasiones jugadas dieron ${goals} gol${goals===1?'':'es'}.</div>`;
   }else h+=`<div class="sub" style="margin-top:6px">Partido sin momentos jugados: todo simulado.</div>`;
   return h;
 }
@@ -137,3 +142,10 @@ const _renderHT=renderHT;
 renderHT=function(){_renderHT();fillSubs();const p=$('#mPause');if(p)p.textContent='▶';};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ht_out')fillSubs();});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-act="htgo"]')){const p=document.getElementById('mPause');if(p)p.textContent='⏸';}},true);
+/* todas las ocasiones del partido: su xG suma exactamente el del marcador */
+function chancesHTML(M){
+  const sh=M.ev.filter(e=>(e.t==='goal'||e.t==='save'||e.t==='miss')&&e.xg!=null);if(!sh.length)return '';
+  const name=h=>{const c=M.tc?(h?M.tc.h:M.tc.a):S.clubs[h?M.hid:M.aid];return c.short||c.name;};
+  const col=h=>{const l=sh.filter(e=>e.home===h);return `<div><div class="lbl">${esc(name(h))} · ${l.length} tiros · xG ${(h?M.hx:M.ax).toFixed(2)}</div>${l.map(e=>`<div class="chn ${e.t==='goal'?'goal':''}"><span>${e.m}'</span><span class="ellip">${esc(S.players[e.pid]?sname(S.players[e.pid]):'')}</span><span>${e.t==='goal'?'Gol':e.t==='save'?'Parada':'Fuera'}</span><b>${e.xg.toFixed(2)}</b></div>`).join('')||'<div class="sub">Sin tiros.</div>'}</div>`;};
+  return `<details class="chances"><summary>Todas las ocasiones · cada una con su xG</summary><p class="sub">El xG es la probabilidad de gol de cada tiro (0,10 = 1 de cada 10). La suma de los tiros de cada equipo es su xG total.</p><div class="chgrid">${col(true)}${col(false)}</div></details>`;
+}

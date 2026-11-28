@@ -34,17 +34,19 @@ function dealSummary(pid){
   const sw=O.swap!=null?S.players[O.swap]:null,swV=sw?Math.round(valueOf(sw)*0.85/1000)*1000:0,cl=free?0:Math.round(clauseValue(p,{sellOn:O.sellOn,bonus:O.bonus})),eff=O.fee+cl+swV,est=estFee(p),r=est?eff/est:1;
   const label=r>=1.08?['Muy generosa','good']:r>=0.98?['En línea con lo que piden','good']:r>=0.9?['Cerca, puede haber contraoferta','warn']:r>=0.75?['Baja','warn']:['Muy baja: se pueden ofender','bad'];
   return `<div class="dsum"><div class="lbl">Tu oferta</div>${dRow('En efectivo',EXACT(O.fee))}${O.sellOn?dRow(`Venta futura ${O.sellOn}% (valorada)`,EXACT(Math.round((O.sellOn/100)*valueOf(p)*0.8))):''}${O.bonus?dRow('Bono por 20 partidos (valorado)',EXACT(Math.round(O.bonus*0.7))):''}${sw?dRow(`Canje: ${esc(sname(sw))}`,EXACT(swV)):''}${dRow('Valor total de la oferta',EXACT(eff))}
-   <div class="offmeter ${label[1]}"><div class="row spread"><span class="sub">Estimación del analista: ≈ ${EXACT(est)}</span><b>${Math.round(r*100)}%</b></div><div class="wbar"><i style="width:${Math.min(100,Math.round(r/1.25*100))}%"></i><span style="left:80%"></span></div><div class="sub">${label[0]}</div></div>
+   <div class="offmeter ${label[1]}"><div class="row spread"><span class="sub">Estimación del analista: ≈ ${EXACT(est)}${estMargin(p)?` (±${Math.round(estMargin(p)*100)} %)`:''}</span><b>${Math.round(r*100)}%</b></div><div class="wbar"><i style="width:${Math.min(100,Math.round(r/1.25*100))}%"></i><span style="left:80%"></span></div><div class="sub">${label[0]}</div></div>
    ${dRow('Presupuesto tras pagar',EXACT(c.budget-O.fee),c.budget-O.fee<0?'bad':'good')}</div>`;
 }
 function dealRefresh(){
   if(!UI.m)return;
+  if(UI.m.type==='offer'&&UI.offer){const c=userClub(),n=negGet(UI.m.pid),b=document.querySelector('.dfoot [data-act="negclub"]');
+    if(b&&n.stage==='club'){const over=UI.offer.fee>c.budget;b.disabled=over;b.textContent=over?`Te faltan ${EXACT(UI.offer.fee-c.budget)}`:'Enviar oferta';}}
   if(UI.m.type==='offer'){const a=document.getElementById('dsum');if(a)a.innerHTML=dealSummary(UI.m.pid);const w=document.getElementById('wmeter');if(w)w.innerHTML=wageMeter(UI.offer.wage);updAnalyst();}
   if(UI.m.type==='renew'){const w=document.getElementById('rnmeter');if(w)w.innerHTML=wageMeter(UI.renewO.wage,S.players[UI.m.pid].w);}
   const g=document.getElementById('cnbtn');if(g&&UI.m.type==='counter')g.textContent='Contraofertar '+EXACT(UI.cnt.fee);
 }
 function playerHead(p){
-  const cl=p.club!=null?S.clubs[p.club]:null,t=tierOf(midOvr(p)),xi=lineup(S.user).xi.filter(x=>x.slot===p.pos&&x.p.id>0).sort((a,b)=>a.p.ovr-b.p.ovr)[0];
+  const cl=p.club!=null?S.clubs[p.club]:null,t=tierOf(midOvr(p)),XI=lineup(S.user).xi.filter(x=>x.p.id>0),same=XI.filter(x=>x.spos===p.sp),xi=(same.length?same:XI.filter(x=>x.slot===p.pos)).sort((a,b)=>a.p.ovr-b.p.ovr)[0];
   const d=xi?midOvr(p)-xi.p.ovr:null;
   return `<div class="dhead2"><div class="mc-ovr ${t} ${seen(p).e1===0?'':'rg'}"><b>${showOvr(p)}</b><small>${p.sp?SPL[p.sp]:POSL[p.pos]}</small></div>
    <div class="grow" style="min-width:0"><b class="ellip">${esc(p.name)}</b><div class="sub">${flag(p.nat,11)} ${NAT[p.nat].nm} · ${p.age} años · pot. ${showPot(p)}</div><div class="mc-club">${cl?crest(cl,18):''}<span class="ellip">${p.where==='free'?'Agente libre':esc(clubLabel(p))}</span></div></div></div>

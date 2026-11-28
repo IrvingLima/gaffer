@@ -48,7 +48,7 @@ function negClub(pid,t,dest){
   }
   if(p.where==='free'){n.stage='player';n.patience=NEG_PATIENCE;res.state='accept';res.msg=`${p.name} es agente libre: pasamos a hablar con su agente.`;negLog(n,'club',res.msg);return res;}
   const ask2=Math.round(A.fee*n.askMult/1000)*1000;
-  if(eff>=ask2*0.999)return clubAccepts(n,p,pc,t,sw,res);
+  if(eff>=ask2*0.999||eff>=ask*0.999)return clubAccepts(n,p,pc,t,sw,res);
   const ratio=eff/ask2;
   if(ratio>=0.92){
     const cv=clauseValue(p,t),plain=Math.round(ask2/1000)*1000;
@@ -183,7 +183,7 @@ function counterIncoming(mid,fee){
   const p=S.players[m.pid];m.rounds=(m.rounds||0)+1;
   if(fee<=m.fee){return {state:'accept',msg:`Aceptan: ${EXACT(m.fee)}.`,fee:m.fee};}
   if(fee<=m.max)return {state:'accept',msg:`${S.clubs[m.cid].name} acepta pagar ${EXACT(fee)}.`,fee};
-  if(m.rounds<2&&fee<=m.max*1.12){const cf=Math.round((m.max)/1e4)*1e4;m.fee=Math.max(m.fee,Math.round(m.max*0.96/1e4)*1e4);return {state:'counter',msg:`Podemos llegar a ${EXACT(cf)} y no más.`,fee:cf};}
+  if(m.rounds<3&&fee<=m.max*1.3){const cf=Math.round((m.max)/1e4)*1e4;m.fee=Math.max(m.fee,Math.round(m.max*0.96/1e4)*1e4);return {state:'counter',msg:`Podemos llegar a ${EXACT(cf)} y no más.`,fee:cf};}
   m.done=true;return {state:'withdrawn',msg:`${S.clubs[m.cid].name} retira su oferta: pides demasiado.`};
 }
 function acceptIncoming(mid,fee){

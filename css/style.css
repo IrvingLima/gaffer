@@ -482,3 +482,11 @@ select{padding-right:8px}input[type=range]{width:100%;accent-color:var(--acc);he
 .mbox #mPanel .seg{display:flex;width:100%}.mbox #mPanel .seg button{flex:1;padding:0 4px}.mbox #mPanel select{flex:1 1 100%;width:100%}.mbox #mPanel [data-act="htsub"]{width:100%;min-height:44px}.mbox #mPanel [data-act="htgo"]{width:100%;min-height:48px}.mbox #mPanel .row:last-child{position:sticky;bottom:0;background:var(--s1);padding-top:6px}.mbox #mPanel:not(:empty)+#mt-live{display:none}
 /* ---- en pantallas estrechas ningún selector se corta ---- */
 @media(max-width:699px){.seg{flex-wrap:wrap}.seg>button{flex:1 1 auto}.seg.tiers{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:1px;background:var(--line2)}.seg.tiers>button{background:var(--s2);border:0;white-space:normal;line-height:1.2;padding:6px 8px;min-height:48px}.seg.tiers>button.on{background:var(--acc)}}
+.chances{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0 10px}.chances>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding-bottom:10px}.chn{display:grid;grid-template-columns:34px minmax(0,1fr) 52px 40px;gap:6px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}.chn b{text-align:right}.chn.goal{color:var(--acc);font-weight:600}
+/* ---- celebracion ---- */
+.trophy{position:relative;display:grid;justify-items:center;text-align:center;gap:8px;overflow:hidden;padding:6px 0}.trophy h3{font-family:var(--display);font-size:28px;margin:4px 0;text-transform:uppercase}.tcup{width:120px;height:120px;color:#f2c200;animation:tpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.tlines{width:100%;text-align:left}.trophy .btn{width:100%;min-height:48px;position:relative}
+.confetti{position:absolute;inset:0;pointer-events:none}.confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:tfall 2.6s linear infinite}
+@keyframes tfall{to{transform:translateY(560px) rotate(520deg)}}@keyframes tpop{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}.tcup{animation:none}}
+.trophy{grid-template-columns:minmax(0,1fr)}.trophy h3{max-width:100%;overflow-wrap:anywhere}

@@ -64,14 +64,21 @@ function createCont(id,qual){
     if(!best||clash<best.clash)best={g,clash};if(clash===0)break;
   }
   const FX=[[[0,3],[1,2]],[[3,2],[0,1]],[[1,3],[2,0]],[[3,0],[2,1]],[[2,3],[1,0]],[[3,1],[0,2]]];
-  const set=leagueDateSet(null,1),GD=[[9,15],[9,29],[10,20],[11,3],[11,24],[12,8]];
-  const gdates=GD.map(([mo,dd])=>freeDate(dayOf(S.Y,mo,dd),def.dow,set));
+  const set=leagueDateSet(Object.keys(def.q),1),GD=[[9,15],[9,29],[10,20],[11,3],[11,24],[12,8]];
+  /* cada fecha es posterior a la anterior (al menos 6 días) y, si no cabe en el día habitual, se usa uno cercano */
+  let prev=0;const cap=dayOf(S.Y+1,6,20);
+  const slot=(t,dow,latest)=>{
+    t=Math.max(t,prev+6);
+    for(let w=0;w<8;w++)for(const off of [0,1,-1,2,-2]){const d=nearestDow(t,dow)+off+w*7;if(d>prev+5&&d<=latest&&!set.has(d)){prev=d;return d;}}
+    const d=Math.max(prev+6,Math.min(t,latest));prev=d;return d;
+  };
+  const gdates=GD.map(([mo,dd])=>slot(dayOf(S.Y,mo,dd),def.dow,cap));
   T.gdates=gdates;
   best.g.forEach(ids=>{const tab={};ids.forEach(i=>{tab[i]={p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};});T.groups.push({ids,tab,fx:FX.map(md=>md.map(([a,b])=>[ids[a],ids[b]]))});});
   gdates.forEach((t,md)=>regEv(t,{tid:id,type:'gd',md}));
   const K=[['Octavos de final',2,[[2,16],[3,2]]],['Cuartos de final',2,[[3,16],[4,6]]],['Semifinales',2,[[4,20],[4,27]]],['Final',1,[[5,30]]]];
   K.forEach(([nm,legs,ds],r)=>{
-    const dates=ds.map(([mo,dd],i)=>freeDate(dayOf(S.Y+1,mo,dd),r===3?6:def.dow,set));
+    const left=[6,4,2,0][r];const dates=ds.map(([mo,dd],i)=>slot(dayOf(S.Y+1,mo,dd),r===3?6:def.dow,cap-Math.max(0,left-i)*7));
     T.rounds.push({nm,m:[16,8,4,2][r],after:[8,4,2,1][r],legs,dates,ties:null,done:false,neutral:r===3});
     dates.forEach((t,leg)=>regEv(t,{tid:id,type:'ko',r,leg}));
   });
@@ -98,7 +105,10 @@ function tryFinishGroup(T,md){
 }
 function runGroup(T,md){
   T.groups.forEach((G,gi)=>{G.fx[md].forEach(([h,a],i)=>{
-    if(S.user!=null&&(h===S.user||a===S.user)&&!S.pend){S.pend={kind:'tn',tid:T.id,g:gi,md,i,h,a,t:S.t,nm:T.nm,rn:`Grupo ${'ABCDEFGH'[gi]} · jornada ${md+1}`};return;}
+    if(G.tab[h].p>md)return;
+    if(S.user!=null&&(h===S.user||a===S.user)){
+      if(!S.pend)S.pend={kind:'tn',tid:T.id,g:gi,md,i,h,a,t:S.t,nm:T.nm,rn:`Grupo ${'ABCDEFGH'[gi]} · jornada ${md+1}`};else regEv(S.t+1,{tid:T.id,type:'gd',md});
+      return;}
     const M=newMatch(h,a,false);runMinutes(M,90);settleGroup(T,G,M);applyLite(M,false);
   });});
   if(!(S.pend&&S.pend.tid===T.id))tryFinishGroup(T,md);
@@ -129,7 +139,9 @@ function runKO(T,r,leg){
   rd.ties.forEach((tie,i)=>{
     if(tie.bye||tie.legs[leg])return;
     const h=leg===0?tie.a:tie.b,a=leg===0?tie.b:tie.a;
-    if(S.user!=null&&(h===S.user||a===S.user)&&!S.pend){S.pend={kind:'tn',tid:T.id,r,leg,i,h,a,t:S.t,nm:T.nm,rn:rd.nm+(rd.legs===2?(leg===0?' (ida)':' (vuelta)'):'')};return;}
+    if(S.user!=null&&(h===S.user||a===S.user)){
+      if(!S.pend)S.pend={kind:'tn',tid:T.id,r,leg,i,h,a,t:S.t,nm:T.nm,rn:rd.nm+(rd.legs===2?(leg===0?' (ida)':' (vuelta)'):'')};else regEv(S.t+1,{tid:T.id,type:'ko',r,leg});
+      return;}
     const M=newMatch(h,a,false);runMinutes(M,90);resolveTie(T,rd,tie,leg,M);applyLite(M,rd.neutral);
   });
   if(!(S.pend&&S.pend.tid===T.id))tryFinishRound(T,r,leg);
@@ -137,6 +149,7 @@ function runKO(T,r,leg){
 function tryFinishRound(T,r,leg){
   const rd=T.rounds[r];if(!rd||leg<rd.legs-1||rd.done)return;
   if(rd.ties.some(t=>!t.bye&&t.w==null))return;
+  if(rd.done)return;
   rd.done=true;
   const losers=rd.ties.filter(t=>!t.bye).map(t=>t.w===t.a?t.b:t.a);
   losers.forEach(id=>{T.out[id]=rd.m;});
@@ -149,7 +162,7 @@ function tryFinishRound(T,r,leg){
 function crown(T){
   const c=S.clubs[T.champion];c.budget+=Math.round((c.tv+c.sp)*(T.kind==='cup'?3:T.id==='CL'?10:5));
   S.hist.tn=S.hist.tn||[];S.hist.tn.push({Y:T.Y,id:T.id,nm:T.nm,champ:c.name,cid:c.id,cal:T.kind==='cup'&&calOf(T.cc)});
-  if(T.champion===S.user){S.mgr.trophies=(S.mgr.trophies||0)+1;c.rep=Math.min(95,c.rep+(T.kind==='cup'?2:4));c.board=Math.min(100,c.board+(T.kind==='cup'?5:8));S.mgr.rep=Math.min(98,S.mgr.rep+(T.kind==='cup'?2:4));
+  if(T.champion===S.user){(S.celebrate=S.celebrate||[]).push({champ:true,nm:'la '+T.nm,txt:'Tu club levanta el trofeo. La directiva está encantada.'});S.mgr.trophies=(S.mgr.trophies||0)+1;c.rep=Math.min(95,c.rep+(T.kind==='cup'?2:4));c.board=Math.min(100,c.board+(T.kind==='cup'?5:8));S.mgr.rep=Math.min(98,S.mgr.rep+(T.kind==='cup'?2:4));
     inbox({ty:'info',title:`¡Campeón de la ${T.nm}!`,body:`Tu club levanta la ${T.nm}. La directiva está encantada.`});}
   news(`${c.name} gana la ${T.nm} ${seasonLabel(T.Y,T.kind==='cup'&&calOf(T.cc))}.`,'c');
 }

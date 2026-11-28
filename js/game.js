@@ -14,7 +14,7 @@ function cleanMsgs(){
     if((m.ty==='contract'&&(gone||p.ce>S.Y))||((m.ty==='offer'||m.ty==='minutes'||m.ty==='unhappy')&&gone))m.done=true;
   });
 }
-function expireMsgs(){cleanMsgs();S.inbox.forEach(m=>{if(!m.done&&m.exp&&S.t>m.exp){m.done=true;m.expired=true;}});}
+function expireMsgs(){cleanMsgs();if(S.dd&&S.dd.open&&S.dd.t!==S.t)S.dd.open=false;S.inbox.forEach(m=>{if(!m.done&&m.exp&&S.t>m.exp){m.done=true;m.expired=true;}});}
 /* mode: 'week' avanza hasta 7 días; 'match' hasta el próximo partido o evento importante */
 /* Los países de año natural arrancan en la pretemporada de SU liga: el mundo avanza hasta dos semanas antes */
 function startTarget(cid){const c=S.clubs[cid];if(!c||!calOf(c.cc))return 0;const lg=S.leagues[c.lg];return lg.sched.length?lg.sched[0].t-14:0;}

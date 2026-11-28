@@ -96,7 +96,7 @@ document.addEventListener('click',e=>{
   if(a==='tostart'){
     const c=userClub(),p=S.players[+b.dataset.id],L=lineup(c.id),grp=p.pos;
     let best=null,bl=1e9;
-    L.xi.forEach(x=>{if(x.p.id<0)return;if((x.slot==='GK')!==(p.pos==='GK'))return;const pen=posPen(p,x.spos);if(pen>3.5)return;const loss=x.e-(eff(p)-pen);if(loss<bl){bl=loss;best=x;}});
+    L.xi.forEach(x=>{if(x.p.id<0)return;if(x.slot!==p.pos)return;const pen=posPen(p,x.spos);const loss=x.e-(eff(p)-pen);if(loss<bl){bl=loss;best=x;}});
     if(!best){toast('No hay un hueco razonable para él ahora mismo.');}
     else{fixSlot(best.idx,p.id);save();render();toast(`${p.name} entra de titular como ${SPL[best.spos]}.`);}
     e.stopImmediatePropagation();e.preventDefault();return;}

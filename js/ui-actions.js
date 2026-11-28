@@ -1,6 +1,7 @@
 "use strict";
 /* ================= modales ================= */
 function renderModal(){
+  if(typeof dealRefresh==='function')setTimeout(()=>{if(UI.m&&UI.m.type==='offer')dealRefresh();},0);
   const m=UI.m,root=$('#modalRoot');if(!m){root.innerHTML='';return;}
   let html='';
   if(m.type==='player')html=mPlayer(m.pid);
@@ -9,6 +10,8 @@ function renderModal(){
   else if(m.type==='slotpick')html=mSlotPick(m.i);
   else if(m.type==='renew')html=mRenew(m.pid);
   else if(m.type==='settings')html=mSettings();
+  else if(m.type==='trophy')html=mTrophy();
+  else if(m.type==='help')html=mHelp();
   else if(m.type==='loan')html=mLoan(m.pid);
   else if(m.type==='mission')html=mMission(m);
   else if(m.type==='follow')html=mFollow(m.pid);
@@ -50,7 +53,7 @@ function mRenew(pid){
    <div id="ofres">${O.msg?`<div class="msg">${esc(O.msg)}</div>`:''}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="rnsend">Proponer</button></div>`,'narrow');
 }
 function mLoan(pid){
-  const p=S.players[pid],opts=loanOptions(p).slice(0,14),role=UI.loanRole||'rotacion';
+  const p=S.players[pid],opts=loanOptions(p),role=UI.loanRole||'rotacion';
   return modalShell('Ceder a '+p.name,`<p class="sub">Elige destino y minutos pactados. Crecerá más cuanto más juegue. Recibirás un informe mensual y podrás repatriarlo.</p>
   <div class="seg" style="margin-bottom:10px">${[['titular','Titular'],['rotacion','Rotación'],['minutos','Minutos']].map(([k,l])=>`<button class="${role===k?'on':''}" data-act="lrole" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="scroll"><table><tr><th>Club</th><th>Liga</th><th class="n">Minutos esperados</th><th></th></tr>${opts.map(o=>`<tr><td>${clubTag(o.c.id,20)}</td><td>${LG_BY_CC[o.c.cc].nm} ${o.c.tier}ª</td><td class="n"><span class="${o.exp>=0.7?'good':o.exp>=0.4?'':'warn'}">${Math.round(o.exp*100)}%</span></td><td class="n"><button class="btn xs pri" data-act="loando" data-id="${pid}" data-v="${o.c.id}">Ceder</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Ningún club acepta cederle por ahora (nivel insuficiente).</td></tr>'}</table></div>`,'wide');
@@ -160,7 +163,7 @@ function renderHT(){
   $('#mPanel').innerHTML=`<div class="panel" style="margin-top:12px"><div class="hd"><h2>Descanso</h2><span class="sub">${M.subs[side]}/3 cambios</span></div>
    <div class="stats3"><div class="l">${Math.round(me?pos:100-pos)}%</div><div class="c">Posesión</div><div class="r">${Math.round(me?100-pos:pos)}%</div><div class="l">${xg.toFixed(2)}</div><div class="c">xG</div><div class="r">${oxg.toFixed(2)}</div><div class="l">${sh} (${so})</div><div class="c">Tiros (a puerta)</div><div class="r">${me?M.as:M.hs} (${me?M.asot:M.hsot})</div></div>
    <div class="lbl">Mentalidad</div><div class="seg" style="margin:6px 0 10px">${[['defense','Defensiva'],['balance','Equilibrada'],['attack','Ofensiva']].map(([k,l])=>`<button class="${tac===k?'on':''}" data-act="httac" data-v="${k}">${l}</button>`).join('')}</div>
-   <div class="row" style="margin-bottom:10px"><button class="btn sm ${ins.press?'on':''}" data-act="htpress">Presión alta ${ins.press?'ON':'OFF'}</button><button class="btn sm ${ins.tempo==='fast'?'on':''}" data-act="httempo">Ritmo alto ${ins.tempo==='fast'?'ON':'OFF'}</button></div>
+   <div class="row" style="margin-bottom:10px"><div class="seg">${[['low','Presión baja'],['','Normal'],['high','Alta']].map(([k,l])=>`<button class="${(ins.press?'high':ins.low?'low':'')===k?'on':''}" data-act="htpress" data-v="${k}">${l}</button>`).join('')}</div><button class="btn sm ${ins.tempo==='fast'?'on':''}" data-act="httempo">Ritmo alto ${ins.tempo==='fast'?'ON':'OFF'}</button></div>
    <div class="lbl">Cambio</div><div class="row" style="margin:6px 0"><select id="ht_out" aria-label="Sale">${L.xi.filter(x=>x.slot!=='GK').sort((a,b)=>a.p.fit-b.p.fit).map(x=>`<option value="${x.p.id}">Sale: ${esc(sname(x.p))} (${x.slot==='DEF'?'DEF':x.slot==='MID'?'MED':'DEL'} · cond. ${Math.round(x.p.fit)}%)</option>`).join('')}</select>
    <select id="ht_in" aria-label="Entra">${L.bench.map(b=>`<option value="${b.id}">Entra: ${esc(sname(b))} (${POSL[b.pos]} ${b.ovr})</option>`).join('')}</select><button class="btn sm pri" data-act="htsub" ${M.subs[side]>=3||!L.bench.length?'disabled':''}>Cambiar</button></div>
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" data-act="htgo">Segunda parte ${ic('arrow','sm')}</button></div></div>`;
@@ -189,7 +192,7 @@ function startSetupDefaults(){UI.setup={step:'country',cc:null,tier:1,idx:-1,mgr
 function afterAdvance(r){
   if(typeof scoutUnread==='function'){const n=scoutUnread();if(n>(UI.scN||0))toast(n===1?'Tienes un informe de ojeo nuevo.':`Tienes ${n} informes de ojeo nuevos.`);UI.scN=n;}
   if(r==='season'){UI.m={type:'summary'};}
-  else if(r==='msg')toast('Tienes decisiones pendientes.');
+  else if(r==='msg'){toast('Antes de seguir, resuelve estas decisiones.');UI.m={type:'inbox'};}
   else if(r==='job')toast('Tienes una oferta de trabajo.');
   save();render();
 }
@@ -204,7 +207,7 @@ document.addEventListener('click',e=>{
   if(a==='menu'){UI.menu=true;render();return;}
   if(a==='backstart'){UI.menu=true;S=null;render();return;}
   if(a==='continue'){const sl=+v;if(S&&S.slot===sl&&(S.user!=null||S.mgr)){UI.menu=false;render();return;}
-    toast('Cargando carrera…');loadSaveAsync(sl).then(ok=>{if(ok){UI.menu=false;UI.tab='home';render();}else toast('No se pudo cargar la partida guardada.');});return;}
+    toast('Cargando carrera…');loadSaveAsync(sl).then(ok=>{if(ok){UI.menu=false;UI.tab='home';render();}else toast('No se pudo cargar la partida guardada'+(SAVE_ERR?': '+SAVE_ERR:'.'));});return;}
   if(a==='newworld'){const sl=v!=null?+v:Math.max(0,firstFreeSlot());const occupied=!!slotsMeta().list[sl];
     const go=()=>{toast('Generando el mundo…');setTimeout(()=>{genWorld();S.slot=sl;S.mres=[];startSetupDefaults();UI.menu=false;render();},60);};
     if(occupied){ask('Esa ranura ya tiene una carrera: se sustituirá cuando guardes de nuevo. ¿Continuar?',go,'Sustituir');}else go();return;}
@@ -248,7 +251,7 @@ document.addEventListener('click',e=>{
     runMinutes(M,90);if(needsDeciderUI(M)){runMinutes(M,120);}$('#mFeed').innerHTML=M.ev.slice().reverse().map(evLine).join('');UI.ms.etChk=true;endMatchUI();return;}
   if(a==='mend'){closeModal();return;}
   if(a==='httac'){const ms=UI.ms;ms.M.mod[ms.side].tactic=v;ms.M.recalc();renderHT();return;}
-  if(a==='htpress'||a==='httempo'){const ms=UI.ms,mod=ms.M.mod[ms.side],base=Object.assign({},userClub().ins||{},mod.ins||{});if(a==='htpress')base.press=!base.press;else base.tempo=base.tempo==='fast'?'normal':'fast';mod.ins=base;ms.M.recalc();renderHT();return;}
+  if(a==='htpress'||a==='httempo'){const ms=UI.ms,mod=ms.M.mod[ms.side],base=Object.assign({},userClub().ins||{},mod.ins||{});if(a==='htpress'){base.press=t.dataset.v==='high';base.low=t.dataset.v==='low';}else base.tempo=base.tempo==='fast'?'normal':'fast';mod.ins=base;ms.M.recalc();renderHT();return;}
   if(a==='htsub'){const ms=UI.ms,M=ms.M,L=ms.side==='h'?M.H:M.A,outId=+$('#ht_out').value,inId=+$('#ht_in').value;
     const slot=L.xi.find(x=>x.p.id===outId),b=L.bench.find(x=>x.id===inId);if(slot&&b){L.bench=L.bench.filter(x=>x.id!==inId);L.bench.push(slot.p);slot.p=b;slot.e=eff(b)-(b.pos===slot.slot?0:14);M.subs[ms.side]++;M.recalc();M.ev.push({m:M.m,t:'sub',home:ms.side==='h',txt:`Cambio: entra ${sname(b)} por ${sname(S.players[outId])}.`});feedAdd(M.ev[M.ev.length-1]);}renderHT();return;}
   if(a==='htgo'){const ms=UI.ms;ms.paused=false;$('#mPanel').innerHTML='';startTimer();return;}
@@ -257,7 +260,7 @@ document.addEventListener('click',e=>{
   if(a==='player'){openModal({type:'player',pid:id});return;}
   if(a==='clubview'){openModal({type:'clubview',cid:id});return;}
   if(a==='renew'){const p=S.players[id];UI.renewO={wage:renewAsk(p),years:2,msg:''};openModal({type:'renew',pid:id});return;}
-  if(a==='rnsend'){const p=S.players[UI.m.pid],O=UI.renewO,err=renewPlayer(p.id,O.wage,O.years);if(err){O.msg=err;renderModal();return;}save();UI.m=null;$('#modalRoot').innerHTML='';render();toast(`${p.name} renueva.`);return;}
+  if(a==='rnsend'){const p=S.players[UI.m.pid],O=UI.renewO,err=renewPlayer(p.id,O.wage,O.years);if(err){O.msg=err;renderModal();toast(err);return;}save();UI.m=null;$('#modalRoot').innerHTML='';render();toast(`${p.name} renueva.`);return;}
   if(a==='short'){toggleShort(id);save();render();return;}
   if(a==='lock'){const p=S.players[id];p.lock=!p.lock?'start':p.lock==='start'?'rest':null;save();render();return;}
   if(a==='tl'){const p=S.players[id];p.tl=!p.tl;toast(p.tl?`${p.name} en la lista de traspasos.`:'Retirado de la lista de traspasos.');save();render();return;}
@@ -285,7 +288,7 @@ document.addEventListener('click',e=>{
   if(a==='form'){c.form=v;save();render();return;}
   if(a==='formout'){c.formOut=v||null;save();render();return;}
   if(a==='tactic'){c.tactic=v;save();render();return;}
-  if(a==='ins'){c.ins=c.ins||{};const g=t.dataset.g;if(g==='press')c.ins.press=!!v;else c.ins[g]=v;save();render();return;}
+  if(a==='ins'){c.ins=c.ins||{};const g=t.dataset.g;if(g==='press'){c.ins.press=v==='high';c.ins.low=v==='low';}else c.ins[g]=v;save();render();return;}
   if(a==='train'){c.train=v;save();render();return;}
   /* --- ojeo --- */
   if(a==='nat'){UI.sel.nat=v;render();return;}
@@ -334,7 +337,7 @@ document.addEventListener('change',e=>{
   const F=UI.f.mk;
   if(false){}
   else if(id==='lgsel'){UI.f.lg=+t.value;render();}
-  else if(id==='id_suf'){const c=userClub();c.suf=t.value||c.suf;c.name=c.city+' '+c.suf;save();render();}
+  else if(id==='id_suf'){const c=userClub();c.suf=t.value||c.suf;c.name=clubNameOf(c.city,c.suf);save();render();}
   else if(id==='id_short'){const c=userClub(),v=t.value.toUpperCase().replace(/[^A-ZÑÇ0-9]/g,'').slice(0,4);if(v.length<2){t.value=c.short;toast('Usa de 2 a 4 letras o números.');}else{c.short=v;c.shortCustom=true;save();render();}}
   else if(id==='id_stad'){userClub().stad=t.value||userClub().stad;save();}
   else if(id==='ms_nat'||id==='ms_sc'){syncMis();renderModal();}

@@ -5,9 +5,12 @@ UI.f.fa={pos:'ALL',sp:'ALL',sort:'ovr',dir:1,maxAge:40,minOvr:0,q:'',lim:40};
 
 const contractCf=p=>p.ce<=S.Y?0.55:p.ce===S.Y+1?0.85:1;
 /* precio orientativo (lo que el vendedor pedirá, sin cláusulas) */
+/* error de la estimación: hasta ±15 % si apenas lo conoces, 0 cuando lo has ojeado a fondo */
+const estMargin=p=>{const k=S.know[p.id]!==undefined?S.know[p.id]:kOf(p);return Math.max(0,Math.round((100-k)*0.15))/100;};
+const estNoise=p=>estMargin(p)*(((p.id*37)%13)-6)/6;
 function estFee(p){
   if(p.where==='free')return 0;
-  return Math.round(approxValue(p)*contractCf(p)*dif().ask/1000)*1000;
+  return Math.round(askOf(p).fee*(1+estNoise(p))/1000)*1000;
 }
 function estWage(p){return Math.round(wageOf({...p,ovr:midOvr(p),pot:Math.max(midOvr(p),midPot(p))})*(p.where==='free'?1.25:1.05)/100)*100;}
 /* 3 = alcanzable, 2 = el salario no cabe, 1 = no llega el presupuesto, 0 = ninguno */

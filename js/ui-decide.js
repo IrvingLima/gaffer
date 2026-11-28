@@ -29,8 +29,10 @@ function objGuide(kind){
       li(inj?`Tienes <b>${inj}</b> lesionado${inj>1?'s':''}: amplía el banquillo.`:'Plantilla sana: rota a los cansados para mantener la condición.'),
       li(`Los mejores de tu liga rondan ${Math.max(...top)} de nivel; tú tienes ${c.skill}.`)];
   }else if(kind==='youth'){
+    const cand=c.players.map(i=>S.players[i]).filter(p=>p.h&&p.ap<5).sort((a,b)=>b.ap-a.ap).slice(0,3),up=S.ac.list.map(i=>S.players[i]).sort((a,b)=>b.ovr-a.ovr).slice(0,2);
+    const hint=(cand.length?'Ya ascendidos: '+cand.map(p=>`${sname(p)} (le faltan ${5-p.ap})`).join(', ')+'. ':'')+(up.length?'Los más preparados de la cantera: '+up.map(p=>`${sname(p)} (${p.ovr})`).join(', ')+'.':'');
     const ready=S.ac.list.map(i=>S.players[i]).filter(p=>p.ovr>=45).length;
-    steps=[li(`Tienes <b>${ready}</b> canteranos con nivel ≥ 45. Ábrelos en ${btn('Cantera','acad:squad')} y pulsa <b>Ascender</b>.`),
+    steps=[li(esc(hint)),li(`Tienes <b>${ready}</b> canteranos con nivel ≥ 45. Ábrelos en ${btn('Cantera','acad:squad')} y pulsa <b>Ascender</b>.`),
       li('Cuenta cuando juega 5+ partidos con el primer equipo: márcalo como «Titular» en su ficha o úsalo en copa y partidos fáciles.'),
       li('Los que aún no estén listos, cédelos con minutos pactados para que sigan creciendo.')];
   }else if(kind==='cup'){

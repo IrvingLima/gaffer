@@ -9,6 +9,8 @@ const $=s=>document.querySelector(s);
 const hsh=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);};
 const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
 const EUR=n=>{const a=Math.abs(n),s=a>=1e9?(a/1e9).toFixed(2)+'MM':a>=1e6?(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?Math.round(a/1e3)+'k':String(Math.round(a));return (n<0?'-':'')+'€'+s;};
+/* sin repetir la ciudad si el nombre ya la lleva («Cantera FC» en «Cantera City») */
+const clubNameOf=(city,suf)=>{const a=strip(String(city)).toLowerCase().trim(),b=strip(String(suf)).toLowerCase().trim();return !a||b.includes(a)||b.split(' ')[0]===a.split(' ')[0]?String(suf):city+' '+suf;};
 const EXACT=v=>((v||0)<0?'-':'')+'€'+Math.round(Math.abs(v||0)).toLocaleString('de-DE');
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
@@ -78,6 +80,7 @@ function mkPlayer(pos,target,ageMin,ageMax,nat,clubId,opt){
   return addRole(p);
 }
 const staffAbSafe=role=>{const s=S&&S.staff&&S.staff.hired.find(x=>x.role===role);return s?s.ab:3;};
+const idleDays=p=>Math.max(0,S.t-(p.lp>0?p.lp:dayOf(S.Y,7,1)));
 const rateOf=p=>(TRAITS[p.tr]||['',1])[1];
 const traitOf=p=>(TRAITS[p.tr]||['',1])[0];
 const sname=p=>{const parts=p.name.split(' ');return parts.length>1?parts.slice(1).join(' '):p.name;};
@@ -141,32 +144,69 @@ function save(){
 }
 async function flushSave(){
   if(!S||!S.mgr||typeof indexedDB==='undefined')return; /* un mundo sin carrera empezada no ocupa ranura */
+  const W=S,sl=W.slot||0,meta=metaFor(); /* se capturan antes de esperar: la partida activa puede cambiar */
   try{
-    const db=await idbOpen(),sl=S.slot||0;
-    await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(S,'slot:'+sl);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});
-    const j=slotsMeta();j.last=sl;j.list[sl]=metaFor();writeSlotsMeta(j);SAVE_ERR=null;
-  }catch(e){SAVE_ERR=e.message;}
+    await idbPut('slot:'+sl,W);
+    const j=slotsMeta();j.last=sl;j.list[sl]=meta;writeSlotsMeta(j);SAVE_ERR=null;
+  }catch(e){
+    SAVE_ERR=e&&e.message||'error al guardar';
+    /* segundo intento, comprimido */
+    try{await idbPut('slot:'+sl,await packWorld(W));const j=slotsMeta();j.last=sl;j.list[sl]=meta;writeSlotsMeta(j);SAVE_ERR=null;}
+    catch(e2){SAVE_ERR=e2&&e2.message||SAVE_ERR;if(typeof toast==='function')toast('No se pudo guardar la partida: '+SAVE_ERR+'. Exporta una copia desde Ajustes.');return;}
+  }
+  /* copia de seguridad comprimida: al cambiar de temporada y cada pocas semanas */
+  const key=sl+':'+W.Y,last=_bak[key];
+  if(last==null||W.t-last>=35){_bak[key]=W.t;try{await idbPut('bak:'+sl,await packWorld(W));}catch(e){}}
+}
+const _bak={};
+async function idbRun(mode,fn){
+  for(let i=0;;i++){
+    try{const db=await idbOpen();return await new Promise((res,rej)=>{const tx=db.transaction('kv',mode),r=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error);});}
+    catch(e){_db=null;if(i>=1)throw e;} /* la conexión puede haberse cerrado: se reabre y se reintenta */
+  }
+}
+const idbPut=(k,v)=>idbRun('readwrite',s=>s.put(v,k));
+const idbGet=k=>idbRun('readonly',s=>s.get(k));
+async function packWorld(w){
+  const text=JSON.stringify(w);
+  if(typeof CompressionStream==='undefined')return {pack:'json',text};
+  return {pack:'gz',buf:await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()};
+}
+async function unpackWorld(d){
+  if(!d||!d.pack)return d;
+  if(d.pack==='json')return JSON.parse(d.text);
+  return JSON.parse(await new Response(new Blob([d.buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
 const worldOk=s=>!!(s&&s.leagues&&LEAGUES.every(L=>s.leagues.some(l=>l.cc===L.cc)));
 async function loadSaveAsync(slot){
   try{
     const j=slotsMeta(),sl=slot==null?j.last:slot;
     if(typeof indexedDB==='undefined'){const r=localStorage.getItem(SAVE_KEY+'.'+sl)||(sl===0?localStorage.getItem(SAVE_KEY):null);if(r){const s=JSON.parse(r);if(s&&s.v===4&&worldOk(s)){s.slot=sl;S=s;applyIdentity();return true;}}return false;}
-    const db=await idbOpen();
-    const get=k=>new Promise((res,rej)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
-    let data=await get('slot:'+sl);
-    if(!data&&sl===0)data=await get('save');
-    if(data&&data.v===4&&worldOk(data)){data.slot=sl;S=data;applyIdentity();return true;}
+    /* se prueba la partida y, si estuviera dañada o ilegible, su copia de seguridad */
+    const keys=['slot:'+sl,'bak:'+sl];if(sl===0)keys.push('save');
+    let why='no hay datos en la ranura';
+    for(const k of keys){
+      try{
+        const data=await unpackWorld(await idbGet(k));
+        if(!data)continue;
+        if(data.v!==4||!worldOk(data)){why='los datos no corresponden a esta versión';continue;}
+        const prev=S;data.slot=sl;S=data;
+        try{applyIdentity();}catch(e){S=prev;why=e.message;continue;}
+        SAVE_ERR=null;if(k.startsWith('bak')&&typeof toast==='function')toast('La partida principal estaba dañada: se ha cargado la copia de seguridad.');
+        return true;
+      }catch(e){why=e&&e.message||'no se pudo leer';}
+    }
+    SAVE_ERR=why;
   }catch(e){SAVE_ERR=e.message;}
   return false;
 }
 async function deleteSlot(sl){
-  try{if(typeof indexedDB!=='undefined'){const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete('slot:'+sl);if(sl===0)tx.objectStore('kv').delete('save');tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
+  try{if(typeof indexedDB!=='undefined'){const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete('slot:'+sl);tx.objectStore('kv').delete('bak:'+sl);if(sl===0)tx.objectStore('kv').delete('save');tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
     else localStorage.removeItem(SAVE_KEY+'.'+sl);}catch(e){}
   const j=slotsMeta();j.list[sl]=null;if(j.last===sl){const k=j.list.findIndex(x=>x);j.last=k<0?0:k;}writeSlotsMeta(j);
 }
 function hasSave(){try{return slotsMeta().list.some(x=>x);}catch(e){return false;}}
 function saveMeta(){try{const j=slotsMeta();return j.list[j.last]||j.list.find(x=>x)||null;}catch(e){return null;}}
 function firstFreeSlot(){const j=slotsMeta(),k=j.list.findIndex(x=>!x);return k<0?-1:k;}
-function news(t,type){S.news.unshift({t:S.t,txt:t,ty:type||'n'});if(S.news.length>80)S.news.length=80;}
+function news(t,type){if(!t||String(t).replace(/[^\p{L}\p{N}]/gu,'').length<3)return;S.news.unshift({t:S.t,txt:t,ty:type||'n'});if(S.news.length>80)S.news.length=80;}
 if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});window.addEventListener('pagehide',()=>flushSave());}

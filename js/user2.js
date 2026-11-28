@@ -27,7 +27,8 @@ function signProspect(p){
 function skipIntake(){S.ac.intake=[];}
 function devMult(p){
   const parts=[],A=S.ac,yab=staffAbSafe('youth');let m=1;
-  const mins=0.55+0.6*clamp((p.ymw||0)/2.5,0,1);m*=mins;parts.push({k:'Minutos',v:mins,txt:mins>=1.0?`Juega con regularidad (${(p.ymw||0).toFixed(1)} partidos recientes).`:mins>=0.8?`Minutos justos (${(p.ymw||0).toFixed(1)}).`:'Juega poco: ponlo en el once juvenil o cédelo.'});
+  const idleLg=(!S.lastYouth||S.t-S.lastYouth.t>16)&&(p.ym||0)>0&&(p.ymw||0)<0.5,share=idleLg?clamp((p.ym||0)/Math.max(8,leagueOf(S.user).rd||8),0,1):clamp((p.ymw||0)/2.5,0,1);
+  const mins=0.55+0.6*share;m*=mins;parts.push({k:'Minutos',v:mins,txt:idleLg?`Liga juvenil parada: cuenta su temporada (${p.ym||0} partidos).`:mins>=1.0?`Juega con regularidad (${p.ym||0} partidos juveniles).`:mins>=0.8?`Minutos justos (${p.ym||0} partidos).`:'Juega poco: súbelo en el once juvenil (entra por nivel) o cédelo.'});
   const st=1+yab*0.02;m*=st;parts.push({k:'Jefe de cantera',v:st,txt:yab>=10?`Buen jefe de cantera (nivel ${yab}).`:`Jefe de cantera mejorable (nivel ${yab}).`});
   const ac=1+0.08*(A.lvl-1);m*=ac;parts.push({k:'Academia',v:ac,txt:`Academia nivel ${A.lvl}.`});
   const mb=mentorBonus(p);m*=mb;parts.push({k:'Mentor',v:mb,txt:mb>1?'Tiene mentor.':'Sin mentor: asígnale un veterano.'});
@@ -52,16 +53,23 @@ function autoMentors(){
   });
   return n;
 }
+/* el progreso se acumula semana a semana: cada ventaja (mentor, plan, minutos) lo acelera en esa misma proporción */
+function devRate(p,mult){return p.ovr>=p.pot||p.age>=24?0:(0.05+0.0035*(p.pot-p.ovr))*mult*(p.age>=22?0.5:1);}
 function tickDev(p,mult){
-  if(p.ovr>=p.pot||p.age>=24)return 0;
-  const lam=(0.06+0.008*(p.pot-p.ovr))*mult*(p.age>=22?0.5:1),pr=1-Math.exp(-lam);
-  if(Math.random()<pr){p.ovr++;p.a=p.a.map(x=>clamp(x+(Math.random()<0.5?1:0),18,98));return 1;}return 0;
+  const lam=devRate(p,mult);if(!lam)return 0;
+  p.xp=(p.xp==null?Math.random():p.xp)+lam*rnd(0.85,1.15);
+  let up=0;while(p.xp>=1&&p.ovr<p.pot){p.xp-=1;p.ovr++;up=1;p.a=p.a.map(x=>clamp(x+(Math.random()<0.5?1:0),18,98));}
+  return up;
 }
+/* la academia reparte el mismo progreso con un ritmo propio */
+const ACAD_PACE=0.75;
+/* subida aproximada en una temporada de 40 semanas con las condiciones actuales */
+const devForecast=p=>Math.min(p.pot-p.ovr,Math.round(devRate(p,devMult(p).m*ACAD_PACE)*40));
 function academyWeek(){
   const A=S.ac,c=userClub(),notes=[];
   A.list.map(i=>S.players[i]).forEach(p=>{
     p.wk++;p.ymw=(p.ymw||0)*0.78;
-    const {m}=devMult(p);const g=tickDev(p,m);
+    const {m}=devMult(p);const g=tickDev(p,m*ACAD_PACE);
     if(p.int){c.budget-=10000*(wageBill(c)>1e6?10:1);if(Math.random()<0.03){p.ovr=Math.max(30,p.ovr-1);notes.push(`${p.name} sufre sobrecarga por el plan intensivo.`);}}
     // potencial dinámico
     if(p.known&&p.age<=20){
@@ -117,7 +125,9 @@ function promote(pid){
 }
 function releaseProspect(pid){S.ac.list=S.ac.list.filter(i=>i!==pid);S.players[pid].where='retired';S.players[pid].club=null;}
 function sellProspect(pid){
-  const p=S.players[pid];if(lockDays(p)>0)return null;const price=sellPrice(p);userClub().budget+=price;
+  const p=S.players[pid];if(lockDays(p)>0)return null;
+  /* un juvenil sin experiencia vale mucho menos que su ficha */
+  const price=Math.round(sellPrice(p)*(p.ap>=10?1:0.35)/1000)*1000;userClub().budget+=price;
   S.ac.list=S.ac.list.filter(i=>i!==pid);p.where='free';p.club=null;S.free.push(pid);
   news(`Traspaso de cantera: ${p.name} vendido por ${EUR(price)}.`,'t');return price;
 }
@@ -127,42 +137,67 @@ function upgradeAcademy(){
   c.budget-=cost;A.lvl++;return null;
 }
 /* ---- cesiones con destino, minutos pactados e informe mensual ---- */
+/* minutos esperados según con quién competiría en ese club */
+function loanShare(p,c){
+  const N={GK:1,DEF:4,MID:4,FWD:2}[p.pos],mine=c.players.map(i=>S.players[i]).filter(x=>x&&x.pos===p.pos).map(x=>x.ovr).sort((a,b)=>b-a);
+  const ref=mine.length?mine[Math.min(N,mine.length)-1]:clubQ(c)-6,rank=mine.filter(o=>o>p.ovr).length;
+  return clamp(0.5+(p.ovr-ref)/18-(rank>=N+2?0.12:0),0.05,0.92);
+}
+const LOAN_NEED={titular:0.7,rotacion:0.4,minutos:0.15};
 function loanOptions(p){
-  return S.clubs.filter(c=>c.id!==S.user&&c.tier<=3).map(c=>{
-    const lvl=clubQ(c),diff=p.ovr-(lvl-8),exp=clamp(0.45+diff/14,0,1);
-    return {c,exp,lvl,ok:p.ovr>=lvl-14};
-  }).filter(x=>x.ok).sort((a,b)=>b.exp-a.exp).slice(0,40);
+  const plays=c=>S.leagues[c.lg].sched.some(r=>r.t>S.t&&r.t<=S.t+75);
+  const all=S.clubs.filter(c=>c.id!==S.user&&c.tier<=3&&plays(c)&&p.ovr>=clubQ(c)-14&&p.ovr<=clubQ(c)+16).map(c=>({c,lvl:clubQ(c),exp:loanShare(p,c),ok:true}));
+  /* una muestra variada: los de más nivel de cada franja de minutos */
+  const band=(lo,hi,n)=>all.filter(x=>x.exp>=lo&&x.exp<hi).sort((a,b)=>b.lvl-a.lvl).slice(0,n);
+  return band(0.7,1,6).concat(band(0.4,0.7,6),band(0.15,0.4,4));
 }
 function loanOut(pid,cid,role){
-  const p=S.players[pid],opt=loanOptions(p).find(x=>x.c.id===cid);if(!opt)return 'Ese club no acepta la cesión.';
-  const need=role==='titular'?0.7:role==='rotacion'?0.4:0.15;
-  if(opt.exp<need)return `${opt.c.name} no puede garantizarte ese papel (esperan ${Math.round(opt.exp*100)}% de minutos).`;
-  S.ac.list=S.ac.list.filter(i=>i!==pid);S.ac.loans.push(pid);
-  p.where='loan';p.int=false;p.loan={cid,exp:opt.exp,role,apps:0,goals:0,wk:0,start:S.t};p.wk=p.wk||0;
-  news(`${p.name} sale cedido a ${opt.c.name} (${role==='titular'?'titular':role==='rotacion'?'rotación':'minutos'}).`,'y');return null;
+  const p=S.players[pid],c=S.clubs[cid],u=userClub();if(!p||!c)return 'Ese club no acepta la cesión.';
+  const exp=loanShare(p,c),need=LOAN_NEED[role]||0.15;
+  if(exp<need)return `${c.name} no puede garantizarte ese papel (esperan ${Math.round(exp*100)}% de minutos).`;
+  const fromFirst=u.players.includes(pid);
+  if(fromFirst&&u.players.length<=18)return 'Necesitas al menos 18 jugadores en el primer equipo.';
+  if(fromFirst)u.players=u.players.filter(i=>i!==pid);else S.ac.list=S.ac.list.filter(i=>i!==pid);
+  S.ac.loans.push(pid);
+  p.where='loan';p.int=false;p.tl=false;p.loan={cid,exp,role,apps:0,goals:0,wk:0,start:S.t,first:fromFirst,team:0,acc:0,seen:S.t};p.wk=p.wk||0;
+  news(`${p.name} sale cedido a ${c.name} (${role==='titular'?'titular':role==='rotacion'?'rotación':'minutos'}, ${Math.round(exp*100)}% de minutos esperados).`,'y');return null;
 }
-function recallLoan(pid){
-  const p=S.players[pid];S.ac.loans=S.ac.loans.filter(i=>i!==pid);S.ac.list.push(pid);p.where='acad';p.loan=null;
+/* vuelve a donde estaba: al primer equipo si salió de él, a la cantera si era juvenil */
+function backFromLoan(p){
+  const u=userClub();S.ac.loans=S.ac.loans.filter(i=>i!==p.id);
+  if(p.loan&&p.loan.first&&u&&u.players.length<27){p.where='first';u.players.push(p.id);}
+  else{p.where='acad';if(!S.ac.list.includes(p.id))S.ac.list.push(p.id);}
+  p.loan=null;
 }
+function recallLoan(pid){const p=S.players[pid];if(p&&p.loan)backFromLoan(p);}
 function loanWeek(){
   S.ac.loans.map(i=>S.players[i]).forEach(p=>{
     const L=p.loan;if(!L)return;L.wk++;p.wk++;
-    const c=S.clubs[L.cid],lvl=clubQ(c);L.hist=L.hist||[];
-    if(!L.mod&&Math.random()<0.025){L.mod=0.3;L.until=S.t+42;inbox({ty:'loan',title:`${p.name} ha dejado de jugar en ${c.name}`,body:`El entrenador de ${c.name} ya no cuenta con ${p.name}. Puedes repatriarlo o esperar a que recupere su sitio.`,pid:p.id,ch:[{k:'recall',l:'Repatriar'},{k:'keep',l:'Esperar'}]});}
-    if(L.mod&&S.t>L.until){L.mod=null;}
-    const exp=clamp((0.45+(p.ovr-(lvl-8))/14)*(L.mod||1),0,1);L.exp=exp;
-    const played=Math.random()<exp;L.hist.push(played?1:0);if(L.hist.length>6)L.hist.shift();
-    const need=L.role==='titular'?0.7:L.role==='rotacion'?0.4:0.15;L.recent=L.hist.reduce((a,b)=>a+b,0)/L.hist.length;L.sem=L.hist.length<3?'g':L.recent>=need-0.1?'g':L.recent>=need-0.3?'a':'r';
-    if(played){L.apps++;if(Math.random()<(p.pos==='FWD'?0.3:p.pos==='MID'?0.12:0.04)*exp*1.5)L.goals++;}
-    tickDev(p,(0.7+1.3*exp)*rateOf(p)*1.1*(1+0.02*staffAbSafe('youth')));
+    const c=S.clubs[L.cid],lg=S.leagues[c.lg];L.hist=L.hist||[];L.team=L.team||0;L.acc=L.acc||0;
+    /* partidos de liga del club cedido desde la última revisión (según su calendario) */
+    const since=L.seen==null?S.t-7:L.seen,matches=lg.sched.filter(r=>r.t>since&&r.t<=S.t&&r.m.some(([h,a])=>h===L.cid||a===L.cid)).length;L.seen=S.t;
+    const need=LOAN_NEED[L.role]||0.15;
+    if(!L.mod&&matches&&Math.random()<0.012){L.mod=1;L.until=S.t+35;inbox({ty:'loan',title:`${p.name} ha dejado de jugar en ${c.name}`,body:`El entrenador de ${c.name} ya no cuenta con ${p.name} (se pactó ${Math.round(need*100)}% de minutos). Puedes repatriarlo o esperar a que recupere su sitio.`,pid:p.id,ch:[{k:'recall',l:'Repatriar'},{k:'keep',l:'Esperar'}]});}
+    if(L.mod&&S.t>L.until)L.mod=null;
+    L.exp=L.mod?0.12:clamp(Math.max(loanShare(p,c),need+0.06),0,0.95);
+    for(let k=0;k<matches;k++){
+      L.team++;L.acc+=L.exp;const played=L.acc>=1;if(played)L.acc-=1;
+      L.hist.push(played?1:0);if(L.hist.length>8)L.hist.shift();
+      if(played){L.apps++;if(Math.random()<(p.pos==='FWD'?0.3:p.pos==='MID'?0.12:0.02))L.goals++;}
+    }
+    L.recent=L.hist.length?L.hist.reduce((a,b)=>a+b,0)/L.hist.length:need;L.sem=L.team<4?'g':L.recent>=need-0.1?'g':L.recent>=need-0.3?'a':'r';
+    const share=L.team?L.apps/L.team:0;
+    if(!L.paid&&L.team>=8&&share<need-0.15){L.paid=true;const comp=Math.max(10000,Math.round(valueOf(p)*0.06/1000)*1000);userClub().budget+=comp;
+      inbox({ty:'loan',title:`${c.name} incumple los minutos pactados`,body:`${p.name} ha jugado ${L.apps} de ${L.team} partidos (${Math.round(share*100)}%) y se pactó ${Math.round(need*100)}%. El club te compensa con ${EXACT(comp)}. Puedes repatriarlo ya.`,pid:p.id,ch:[{k:'recall',l:'Repatriar'},{k:'keep',l:'Que siga'}]});}
+    /* crece según los minutos que juega de verdad */
+    const real=L.team?clamp(share,0,1):L.exp;
+    tickDev(p,(0.3+1.6*real)*rateOf(p)*0.9*(1+0.02*staffAbSafe('youth')));
     if(!p.known&&p.wk>=14)p.known=true;
-    if(L.wk%4===0)inbox({ty:'loan',title:`Informe de cesión: ${p.name}`,body:`En ${c.name} lleva ${L.apps} partido${L.apps===1?'':'s'} y ${L.goals} gol${L.goals===1?'':'es'}. Minutos esperados: ${Math.round(exp*100)}%. Nivel actual ${p.ovr}.`,pid:p.id,
+    if(L.wk%4===0)inbox({ty:'loan',title:`Informe de cesión: ${p.name}`,body:`En ${c.name} ha jugado ${L.apps} de ${L.team} partidos (${L.team?Math.round(share*100):0}%, pactado ${Math.round(need*100)}%) y lleva ${L.goals} gol${L.goals===1?'':'es'}. Nivel actual ${p.ovr}.`,pid:p.id,
       ch:(L.sem==='r'||L.sem==='a')&&L.wk>=3?[{k:'recall',l:'Repatriar'},{k:'keep',l:'Que siga'}]:null});
   });
 }
-function returnLoans(sum){
-  S.ac.loans.slice().forEach(id=>{const p=S.players[id];p.where='acad';p.loan=null;S.ac.list.push(id);});S.ac.loans=[];
-}
+function returnLoans(sum){S.ac.loans.slice().forEach(id=>{const p=S.players[id];if(p)backFromLoan(p);});S.ac.loans=[];}
 function graduates(sum){
   const c=userClub();
   S.ac.list.slice().forEach(id=>{const p=S.players[id];
@@ -173,12 +208,12 @@ function graduates(sum){
 }
 /* ---- entrenamiento del primer equipo con feedback semanal ---- */
 /* ritmo común de progresión: calibrado para que el nivel del mundo se mantenga estable temporada tras temporada */
-let GROW_K=0.22;
+let GROW_K=0.15;
 /* progresión semanal de un jugador de primer equipo: la misma regla para tu club y para los rivales */
 function growPro(p,o){
   if(p.age>29)return false;
   let up=false;
-  const played=S.t-p.lp<=10?1:0.55;
+  const played=S.t-p.lp<=10?(p.age<=21?4:p.age<=23?2:1):0.7;
   const mult=GROW_K*(1+o.tech*0.02)*rateOf(p)*o.focus*played*(p.plan!=null?1.5:1)*(p.pos==='GK'?(1+o.gk*0.015):1);
   if(p.age<=24){
     if(tickDev(p,mult*1.2))up=true;
@@ -215,7 +250,7 @@ function trainingWeek(){
   });
   up.forEach(p=>{const L=p.pos==='GK'?ATTL.gk:ATTL.out,idx=({att:[0,1,3],mid:[2,3],def:[4,5],bal:[0,1,2,3,4,5],fit:[5]}[c.train||'bal']||[0,1,2,3,4,5]),ix=p.plan!=null?p.plan:(p.pos==='GK'?ri(0,5):pick(idx));p.a[ix]=clamp(p.a[ix]+1,18,98);
     const pl=S.t-p.lp<=10;rep.ups.push({pid:p.id,txt:`${p.name}: +1 en ${L[ix]} (${pl?'está jugando':'entrenamiento'}${c.train&&c.train!=='bal'?', foco '+({att:'ataque',mid:'medio',def:'defensa',fit:'físico'})[c.train]:''})`});});
-  c.players.map(i=>S.players[i]).filter(p=>p.age>=19&&p.age<=29&&p.ovr<p.pot&&S.t-p.lp>21).slice(0,6).forEach(p=>rep.idle.push({pid:p.id,txt:`${p.name} lleva ${Math.max(21,S.t-p.lp)} días sin jugar: su crecimiento está frenado (techo bajo si no suma minutos).`}));
+  c.players.map(i=>S.players[i]).filter(p=>p.age>=19&&p.age<=29&&p.ovr<p.pot&&idleDays(p)>21).slice(0,6).forEach(p=>rep.idle.push({pid:p.id,txt:`${p.name} lleva ${idleDays(p)} días sin jugar: su crecimiento está frenado (techo bajo si no suma minutos).`}));
   S.trainRep=(S.trainRep||[]);S.trainRep.unshift(rep);if(S.trainRep.length>6)S.trainRep.length=6;
   if(up.length)notes.push('Entrenamiento: mejoran '+up.slice(0,4).map(p=>`${sname(p)} (${p.ovr})`).join(', ')+(c.train==='fit'?'':`. Foco: ${({att:'ataque',mid:'medio',def:'defensa',bal:'equilibrado'})[c.train||'bal']||'físico'}.`));
   const tired=c.players.map(i=>S.players[i]).filter(p=>p.fit<55);
@@ -227,7 +262,7 @@ function contractsWeek(){
   const c=userClub(),mo=dateOf(S.t).getUTCMonth()+1;
   if(![3,5].includes(mo))return;
   const sorted=c.players.map(i=>S.players[i]).sort((a,b)=>b.ovr-a.ovr),cut=sorted[Math.floor(sorted.length*0.6)].ovr;
-  c.players.map(i=>S.players[i]).filter(p=>p.ce<=S.Y&&p.remind!==mo&&(p.ovr>=cut||p.pot>=p.ovr+8)).forEach(p=>{
+  c.players.map(i=>S.players[i]).filter(p=>p.ce<=S.Y&&p.remind!==mo&&p.letGo!==S.Y&&!S.inbox.some(m=>m.ty==='contract'&&m.pid===p.id&&!m.done)&&(p.ovr>=cut||p.pot>=p.ovr+8)).forEach(p=>{
     p.remind=mo;
     inbox({ty:'contract',title:`Contrato por expirar: ${p.name}`,body:`El contrato de ${p.name} (${POSL[p.pos]} ${p.ovr}) termina el 30 de junio. Si no renuevas, se marchará libre.`,pid:p.id,ch:[{k:'renew',l:'Negociar renovación'},{k:'ignore',l:'Dejar marchar'}]});
   });
@@ -252,13 +287,13 @@ function eventsWeek(){
   const r=Math.random();
   const open=ty=>S.inbox.some(m=>m.ty===ty&&!m.done);
   if(r<0.3&&!open('minutes')){
-    const cand=c.players.map(i=>S.players[i]).filter(p=>p.age<=22&&S.t-p.lp>21&&p.pot>=p.ovr+6);
-    if(cand.length){const p=pick(cand);inbox({ty:'minutes',title:`${p.name} pide más minutos`,body:`El joven ${p.name} (${p.age}, ${POSL[p.pos]} ${p.ovr}/${showPot(p)}) lleva semanas sin jugar y quiere una solución.`,pid:p.id,
+    const cand=c.players.map(i=>S.players[i]).filter(p=>p.age<=22&&idleDays(p)>21&&p.pot>=p.ovr+6&&!(p.askT&&S.t-p.askT<150));
+    if(cand.length){const p=pick(cand);p.askT=S.t;inbox({ty:'minutes',title:`${p.name} pide más minutos`,body:`El joven ${p.name} (${p.age}, ${POSL[p.pos]} ${p.ovr}/${showPot(p)}) lleva semanas sin jugar y quiere una solución.`,pid:p.id,
       ch:[{k:'promise',l:'Prometer minutos'},{k:'wait',l:'Que espere'},{k:'loan',l:'Buscar una cesión'}]});return;}
   }
   if(r<0.55&&!open('interest')){
     const cand=S.ac.list.map(i=>S.players[i]).filter(p=>p.known&&p.pot>=72&&!lockDays(p));
-    if(cand.length){const p=pick(cand),b=pick(S.clubs.filter(x=>x.id!==c.id&&x.skill>=c.skill-3)),fee=Math.round(valueOf(p)*1.25/1000)*1000;
+    if(cand.length){const p=pick(cand),b=pick(S.clubs.filter(x=>x.id!==c.id&&x.skill>=Math.min(c.skill-3,80))),fee=Math.round(valueOf(p)*1.25/1000)*1000;
       inbox({ty:'interest',title:`${b.name} quiere a ${p.name}`,body:`${b.name} ofrece ${EUR(fee)} por tu promesa ${p.name} (${p.age} años, potencial ${p.pot}).`,pid:p.id,cid:b.id,fee,exp:S.t+10,ch:[{k:'sell',l:'Vender'},{k:'refuse',l:'Rechazar'}]});return;}
   }
   S.spCount=S.spCount||{};
@@ -268,8 +303,8 @@ function eventsWeek(){
       a,exp:S.t+10,ch:[{k:'A',l:'Opción A (fijo)'},{k:'B',l:'Opción B (riesgo)'},{k:'none',l:'Rechazar'}]});return;
   }
   if(!open('unhappy')){
-    const cand=c.players.map(i=>S.players[i]).filter(p=>p.ovr>=60&&S.t-p.lp>35&&p.age>=23);
-    if(cand.length){const p=pick(cand);inbox({ty:'unhappy',title:`${p.name} quiere salir`,body:`${p.name} (${p.ovr}) no tiene minutos y pide el traspaso.`,pid:p.id,ch:[{k:'list',l:'Ponerlo en venta'},{k:'persuade',l:'Convencerle'}]});}
+    const cand=c.players.map(i=>S.players[i]).filter(p=>p.ovr>=60&&idleDays(p)>35&&p.age>=23&&!p.tl&&!(p.askT&&S.t-p.askT<150));
+    if(cand.length){const p=pick(cand);p.askT=S.t;inbox({ty:'unhappy',title:`${p.name} quiere salir`,body:`${p.name} (${p.ovr}) no tiene minutos y pide el traspaso.`,pid:p.id,ch:[{k:'list',l:'Ponerlo en venta'},{k:'persuade',l:'Convencerle'}]});}
   }
 }
 /* ---- resolver mensajes ---- */
@@ -313,7 +348,9 @@ function respond(id,key){
     done();
   }else if(m.ty==='contract'){
     if(key==='renew'){return {open:'renew',pid:m.pid};}
-    done();
+    {const p=S.players[m.pid];if(p){p.letGo=S.Y;msg=`Decidido: ${p.name} se marchará libre el 30 de junio. No volveremos a preguntarte (puedes renovarlo desde Contratos si cambias de idea).`;news(msg,'n');}}
+    S.inbox.forEach(x=>{if(x.ty==='contract'&&x.pid===m.pid)x.done=true;});
+    done();save();
   }else if(m.ty==='deadline'){
     if(key==='dd'){if(!S.dd||!S.dd.open||S.dd.Y!==userYear())ddOpen();m.done=true;return {open:'dd'};}
     done();

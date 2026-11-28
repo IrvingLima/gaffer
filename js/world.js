@@ -10,7 +10,7 @@ function pickNat(cc){
 function randAge(){const r=Math.random();return r<0.2?ri(17,21):r<0.78?ri(22,29):ri(30,35);}
 function genSched(lg,Y){
   const n=lg.ids.length,L=LG_BY_CC[lg.cc];
-  const rounds=[];let ids=lg.ids.slice();
+  const rounds=[];let ids=shuffle(lg.ids.slice());
   for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];m.push(r%2?[b,a]:[a,b]);}rounds.push(m);ids=[ids[0],ids[n-1],...ids.slice(1,n-1)];}
   const all=rounds.concat(rounds.map(r=>r.map(([h,a])=>[a,h])));
   const R=all.length,s=dayOf(Y,L.start[0],L.start[1]),e=dayOf(L.cal?Y:Y+1,L.end[0],L.end[1]);
@@ -162,7 +162,7 @@ function applyResult(lg,M){
   M.goals.forEach(g=>{const p=S.players[g.pid];if(p)p.g++;});
   [[M.H,hid],[M.A,aid]].forEach(([L,cid])=>{
     const c=S.clubs[cid],ids=new Set(L.xi.map(x=>x.p.id)),isU=cid===S.user;
-    const mult=((c.ins&&c.ins.press)?1.35:1)*((c.ins&&c.ins.tempo==='fast')?1.1:1)*(1-sAb(cid,'fit')*0.015);
+    const mult=((c.ins&&c.ins.press)?1.35:(c.ins&&c.ins.low)?0.82:1)*((c.ins&&c.ins.tempo==='fast')?1.1:1)*(1-sAb(cid,'fit')*0.015);
     c.players.forEach(id=>{const p=S.players[id];if(!p)return;
       if(ids.has(p.id)){p.ap++;p.lp=S.t;p.fit=clamp(p.fit-ri(8,14)*mult,15,100);}
       else if(L.bench.some(b=>b.id===p.id)&&isU&&p.h&&p.age<=21){p.ap++;p.lp=S.t;p.fit=clamp(p.fit-4,15,100);}
@@ -177,16 +177,24 @@ function applyResult(lg,M){
 }
 function quickSim(lg,h,a){const M=newMatch(h,a,false);runMinutes(M,90);applyResult(lg,M);return M;}
 function playRound(lg,r){
-  let pend=false;
-  r.m.forEach(([h,a])=>{
-    if(S.user!=null&&(h===S.user||a===S.user)){S.pend={lg:lg.id,h,a,t:r.t};pend=true;return;}
-    quickSim(lg,h,a);
-  });
-  if(!pend)lg.rd++;
+  /* si juegas en esta jornada, el resto de resultados se conocen cuando termina tu partido */
+  const mine=S.user!=null&&r.m.find(([h,a])=>h===S.user||a===S.user);
+  if(mine){S.pend={lg:lg.id,h:mine[0],a:mine[1],t:r.t};return;}
+  r.m.forEach(([h,a])=>quickSim(lg,h,a));
+  lg.rd++;
+}
+/* al jugar tu última jornada: campeón o balance de objetivos */
+function leagueVerdict(lg){
+  const c=userClub(),T=lg.tab[c.id],pos=posOf(c.id),o=S.obj||{},champ=pos===1,okRank=pos<=o.rank,deb=youthDebuts();
+  (S.celebrate=S.celebrate||[]).push({champ,pos,nm:'la '+lg.nm,txt:champ?'Primer puesto al terminar la última jornada.':okRank?'Objetivo de liga cumplido.':'No se alcanzó el objetivo de liga.',
+    lines:[['Balance',`${T.w}V ${T.d}E ${T.l}D · ${T.pts} pts`],['Goles',`${T.gf} a favor · ${T.ga} en contra`],['Objetivo de liga',okRank?'Cumplido':'Fallado',okRank?'good':'bad'],['Canteranos con minutos',`${deb}/${o.youth||0}`,deb>=(o.youth||0)?'good':'bad'],['Confianza de la directiva',Math.round(c.board)+'%']]});
+  news(champ?`¡${c.name} campeón de ${lg.nm}!`:`${c.name} cierra ${lg.nm} en el puesto ${pos}.`,'c');
 }
 function commitUserMatch(M){
   const p=S.pend;if(!p)return;const lg=S.leagues[p.lg];
-  applyResult(lg,M);recordStats(M);lg.rd++;S.pend=null;
+  applyResult(lg,M);recordStats(M);
+  {const r=lg.sched[lg.rd];if(r&&r.m.some(([h,a])=>h===M.hid&&a===M.aid))r.m.forEach(([h,a])=>{if(h!==S.user&&a!==S.user)quickSim(lg,h,a);});}
+  lg.rd++;S.pend=null;
   const my=M.hid===S.user?M.hg:M.ag,op=M.hid===S.user?M.ag:M.hg,c=userClub();
   challengeResult(M);
   if(my>op){c.rep=Math.min(95,c.rep+0.8);c.board=clamp(c.board+1.5,0,100);}
@@ -197,6 +205,7 @@ function commitUserMatch(M){
   M.inj.forEach(id=>{const p=S.players[id];if(p&&p.club===S.user){inbox({ty:'info',title:'Lesión',body:`${p.name} estará de baja ${p.inj} semana${p.inj===1?'':'s'}.`,pid:p.id});}});
   const hat=M.goals.reduce((o,g)=>{o[g.pid]=(o[g.pid]||0)+1;return o;},{});
   Object.keys(hat).forEach(id=>{const p=S.players[id];if(p&&hat[id]>=3&&p.club===S.user)news(`¡Hat-trick de ${p.name}!`,'g');});
+  if(lg.rd>=lg.sched.length)leagueVerdict(lg);
 }
 
 /* ================= bucle diario ================= */
@@ -328,15 +337,15 @@ function offersForUser(){
   const p=tl.length&&Math.random()<0.7?pick(tl):pick(pl);if(!p||S.inbox.some(m=>m.ty==='offer'&&!m.done&&m.pid===p.id))return;
   const buyers=S.clubs.filter(b=>b.id!==c.id&&winOpen(b.cc,S.t)&&b.budget>valueOf(p)*1.1&&b.skill>=c.skill-8&&b.players.length<27);
   if(!buyers.length)return;const b=pick(buyers);
-  const fee=Math.round(valueOf(p)*rnd(0.9,1.15)/1000)*1000,max=Math.round(Math.max(fee,valueOf(p)*rnd(1.1,1.45))/1000)*1000;
+  const cap=resaleCap(p),fee=Math.min(cap,Math.round(valueOf(p)*rnd(0.9,1.15)/1000)*1000),max=Math.min(Math.round(cap*1.08/1000)*1000||Infinity,Math.round(Math.max(fee,valueOf(p)*rnd(1.1,1.45))/1000)*1000);
   // la CPU propone a veces un canje: un jugador suyo + dinero
   if(Math.random()<0.2){
     const qs=b.players.map(x=>S.players[x]).filter(q=>q&&q.age<=30&&valueOf(q)>=fee*0.3&&valueOf(q)<=fee*0.85&&q.ovr>=p.ovr-9&&!q.inj);
     if(qs.length){const q=pick(qs),cash=Math.max(0,Math.round((fee-valueOf(q)*0.9)/1000)*1000);
-      inbox({ty:'offer',title:`Canje: ${b.name} ofrece a ${q.name} por ${p.name}`,body:`${b.name} te ofrece a ${q.name} (${POSL[q.pos]} ${q.ovr}, ${q.age} años) y ${EUR(cash)} por ${p.name} (${POSL[p.pos]} ${p.ovr}). Vence en 7 días.`,pid:p.id,cid:b.id,fee:cash,max:cash,swap:q.id,soft:!p.tl,exp:S.t+7,ch:[{k:'accept',l:'Aceptar el canje'},{k:'reject',l:'Rechazar'}]});
+      inbox({ty:'offer',title:`Canje: ${b.name} ofrece a ${q.name} por ${p.name}`,body:`${b.name} te ofrece a ${q.name} (${POSL[q.pos]} ${q.ovr}, ${q.age} años) y ${EUR(cash)} por ${p.name} (${POSL[p.pos]} ${p.ovr}).`,pid:p.id,cid:b.id,fee:cash,max:cash,swap:q.id,soft:!p.tl,exp:S.t+7,ch:[{k:'accept',l:'Aceptar el canje'},{k:'reject',l:'Rechazar'}]});
       return;}
   }
-  inbox({ty:'offer',title:`Oferta por ${p.name}`,body:`${b.name} ofrece ${EUR(fee)} por ${p.name} (${POSL[p.pos]} ${p.ovr}, ${p.age} años). Vence en 7 días. Puedes aceptar, contraofertar o rechazar.`,pid:p.id,cid:b.id,fee,max,exp:S.t+7,soft:!p.tl,
+  inbox({ty:'offer',title:`Oferta por ${p.name}`,body:`${b.name} ofrece ${EUR(fee)} por ${p.name} (${POSL[p.pos]} ${p.ovr}, ${p.age} años). Puedes aceptar, contraofertar o rechazar.`,pid:p.id,cid:b.id,fee,max,exp:S.t+7,soft:!p.tl,
     ch:[{k:'accept',l:'Aceptar'},{k:'counter',l:'Contraofertar'},{k:'reject',l:'Rechazar'}]});
 }
 

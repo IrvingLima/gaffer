@@ -19,7 +19,7 @@ Abre **`index.html`** con doble clic en cualquier navegador (también en móvil)
 - **Create-a-Club** con filosofía (cantera / fichajes / equilibrada) que cambia objetivos y presupuesto, y rival histórico (derbi).
 
 ## Estructura
-`index.html` · `sw.js` y `manifest.webmanifest` (app instalable; al publicar, sube `V` en `sw.js` a la misma versión que `?v=` de `index.html`) · `icons/` · `css/style.css` · `js/`: datos (`data`, `data2`, `data3`, `names`), motor (`core`, `identity`, `roles`, `sim`, `world`, `tourn`, `season`, `user1-3`, `manager`, `game`) e interfaz (`flags`, `ui-base`, `ui-views`, `ui-market`, `ui-map`, `ui-decide`, `ui-neg`, `ui-actions`, `ui-match`, `ui-stats`, `ui-hub`, `ui-deal`, `ui-settings`) · `playtest/` (rondas de pruebas CANTERA) · `v2_backup/`, `v3_backup_js/`.
+`index.html` · `sw.js` y `manifest.webmanifest` (app instalable; al publicar, sube `V` en `sw.js` a la misma versión que `?v=` de `index.html`) · `icons/` · `css/style.css` · `js/`: datos (`data`, `data2`, `data3`, `names`), motor (`core`, `identity`, `roles`, `sim`, `world`, `tourn`, `season`, `user1-3`, `manager`, `game`) e interfaz (`flags`, `ui-base`, `ui-views`, `ui-market`, `ui-map`, `ui-decide`, `ui-neg`, `ui-actions`, `ui-match`, `ui-stats`, `ui-hub`, `ui-deal`, `ui-settings`, `ui-extra`) · `playtest/` (rondas de pruebas CANTERA) · `v2_backup/`, `v3_backup_js/`.
 
 ## Pruebas (manual del agente playtester)
 `node playtest/cantera.js ronda-N [fast|soak|pt24|all]` ejecuta los escenarios PT-xx con semillas reproducibles y `node playtest/informe.js ronda-N` genera el paquete de entrega. Los usuarios son **simulados**: sirven para detectar fallos, no sustituyen a jugadores reales.
@@ -59,3 +59,11 @@ Exportar/importar partida a archivo `.gaffer`; potencial dinámico en el primer 
 - Escudos con símbolo según el apodo, 10 formas y 4 composiciones (`js/ui-crest.js`); símbolo elegible para tu club.
 - Partido rediseñado para móvil vertical: marcador fijo, contenido con su propio desplazamiento y controles abajo.
 - Fecha y momento de la temporada siempre visibles en Inicio.
+
+## Novedades v4.51 (informe de playtest del 28-nov-2026)
+- Guardado con reintento, copia de seguridad comprimida y mensaje con la causa; arreglado un bloqueo del once con plantillas cortas.
+- Copas europeas con fechas en orden, vuelta jugable y final; ningún partido tuyo se simula solo.
+- xG por ocasión (su suma es el total) y lista de todas las ocasiones.
+- Decisiones de contrato que no reaparecen; crecimiento juvenil proporcional a mentor, plan y minutos; cesiones con porcentajes reales y compensación.
+- Economía: reventa limitada, patrocinio proporcional, estimación del analista basada en el precio pedido.
+- Pantalla de campeón, presión baja/normal/alta, aviso al saltar al final, ayuda «Cómo se juega» y correcciones de textos y datos.
