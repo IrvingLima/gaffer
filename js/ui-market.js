@@ -70,44 +70,6 @@ function marketRow(p,free){
 const dirLabel=F=>{const lowFirst=(F.sort==='price'||F.sort==='wage');return F.dir===1?(lowFirst?'↑ Más barato primero':'↓ Mejor primero'):(lowFirst?'↓ Más caro primero':'↑ Peor primero');};
 const SORTS=[['ovr','Nivel'],['pot','Potencial'],['growth','Margen de crecimiento'],['price','Precio'],['wage','Salario'],['age','Más joven'],['deal','Mejor relación calidad/precio']];
 function spOptions(sel){return `<option value="ALL">Cualquier posición</option>`+Object.keys(SPL).map(k=>`<option value="${k}" ${sel===k?'selected':''}>${SPL[k]} · ${SPN[k]}</option>`).join('');}
-function marketSearchHTML(){
-  const F=UI.f.mk,c=userClub(),res=visiblePlayers(),room=wageLimit(c)-wageBill(c);
-  const presets=[['ALL','Todo el mundo'],['reach','Alcanzables ahora'],['gems','Promesas baratas'],['exp','Fin de contrato'],['vets','Veteranos útiles'],['cheap','Dentro de mi presupuesto']];
-  return `<div class="panel"><div class="hd"><h2>Mercado mundial</h2><span class="sub">${res.length.toLocaleString('es')} jugadores en ${LEAGUES.length} ligas · puedes ofertar por cualquiera</span></div>
-   <div class="mkbudget"><div><div class="lbl">Presupuesto</div><b>${EUR(c.budget)}</b></div><div><div class="lbl">Margen salarial</div><b class="${room<0?'bad':''}">${EUR(room)}/sem</b></div><div><div class="lbl">Plantilla</div><b>${c.players.length}/27</b></div></div>
-   <div class="chips" role="group" aria-label="Atajos">${presets.map(([k,l])=>`<button class="chipbtn ${F.preset===k?'on':''}" data-act="mkpreset" data-v="${k}">${l}</button>`).join('')}</div>
-   <div class="mkgrid"><input id="mkq" type="search" aria-label="Buscar por nombre o club" placeholder="Nombre o club…" value="${esc(F.q)}">
-    <select id="mksp" aria-label="Posición">${spOptions(F.sp)}</select>
-    <select id="mkcc" aria-label="Liga o país"><option value="ALL">Todas las ligas</option>${LEAGUES.map(L=>`<option value="${L.cc}" ${F.cc===L.cc?'selected':''}>${L.nm}</option>`).join('')}</select>
-    <select id="mknat" aria-label="Nacionalidad"><option value="ALL">Toda nacionalidad</option>${NATS.map(n=>`<option value="${n[0]}" ${F.nat===n[0]?'selected':''}>${n[1]}</option>`).join('')}</select>
-    <select id="mkage" aria-label="Edad máxima">${[[40,'Cualquier edad'],[19,'≤ 19 años'],[21,'≤ 21 años'],[23,'≤ 23 años'],[27,'≤ 27 años'],[31,'≤ 31 años']].map(([v,l])=>`<option value="${v}" ${F.maxAge===v?'selected':''}>${l}</option>`).join('')}</select>
-    <select id="mkmin" aria-label="Nivel mínimo">${[[0,'Cualquier nivel'],[55,'≥ 55'],[62,'≥ 62'],[68,'≥ 68'],[74,'≥ 74'],[80,'≥ 80']].map(([v,l])=>`<option value="${v}" ${F.minOvr===v?'selected':''}>${l}</option>`).join('')}</select>
-    <select id="mkpot" aria-label="Potencial mínimo">${[[0,'Cualquier potencial'],[70,'Pot. ≥ 70'],[78,'Pot. ≥ 78'],[85,'Pot. ≥ 85']].map(([v,l])=>`<option value="${v}" ${F.minPot===v?'selected':''}>${l}</option>`).join('')}</select>
-    <select id="mkprice" aria-label="Precio máximo"><option value="ALL">Cualquier precio</option>${[250000,1e6,3e6,8e6,2e7,5e7].map(v=>`<option value="${v}" ${F.price===v?'selected':''}>≤ ${EUR(v)}</option>`).join('')}</select>
-    <select id="mksort" aria-label="Ordenar por">${SORTS.map(([k,l])=>`<option value="${k}" ${F.sort===k?'selected':''}>Ordenar: ${l}</option>`).join('')}</select>
-    <button class="btn sm" data-act="mkdir" aria-label="Invertir orden">${dirLabel(F)}</button><button class="btn sm ghost" data-act="mkreset">Limpiar</button></div>
-   <div class="scroll"><table class="mktable"><tr><th>Pos</th><th>Jugador</th><th class="n">Edad</th><th class="n">Nivel</th><th class="n">Pot.</th><th class="n">Contrato</th><th class="n">Precio</th><th></th><th></th></tr>
-   ${res.slice(0,F.lim).map(p=>marketRow(p,false)).join('')||'<tr><td colspan="9" class="empty">Nada con esos filtros. Prueba «Todo el mundo» o relaja el precio.</td></tr>'}</table></div>
-   ${res.length>F.lim?`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="mkmore">Ver ${Math.min(40,res.length-F.lim)} más (${res.length-F.lim} restantes)</button></div>`:''}
-   <p class="sub" style="margin-top:10px">El precio es orientativo: el club vendedor puede pedir más si es un jugador clave, o rebajar si le queda poco contrato. «Pre» = pre-contrato (gratis, llega en julio).</p></div>`;
-}
-function marketFreeHTML(){
-  const F=UI.f.fa;let list=S.free.map(i=>S.players[i]).filter(p=>p&&p.where==='free');
-  const q=F.q.trim().toLowerCase();
-  list=list.filter(p=>(F.pos==='ALL'||p.pos===F.pos)&&(F.sp==='ALL'||p.sp===F.sp||(p.alt||[]).includes(F.sp))&&p.age<=F.maxAge&&midOvr(p)>=F.minOvr&&(!q||p.name.toLowerCase().includes(q)));
-  const key={ovr:p=>midOvr(p),pot:p=>midPot(p),age:p=>-p.age,wage:p=>estWage(p),growth:p=>midPot(p)-midOvr(p)}[F.sort]||(p=>midOvr(p));
-  list.sort((a,b)=>(key(b)-key(a))*F.dir);
-  return `<div class="panel"><div class="hd"><h2>Agentes libres</h2><span class="sub">${list.length} disponibles · sin traspaso: solo salario y prima de fichaje</span></div>
-   <div class="mkgrid"><input id="fa_q" type="search" aria-label="Buscar" placeholder="Nombre…" value="${esc(F.q)}">
-    <select id="fa_sp" aria-label="Posición">${spOptions(F.sp)}</select>
-    <select id="fa_age" aria-label="Edad máxima">${[[40,'Cualquier edad'],[21,'≤ 21 años'],[25,'≤ 25 años'],[30,'≤ 30 años']].map(([v,l])=>`<option value="${v}" ${F.maxAge===v?'selected':''}>${l}</option>`).join('')}</select>
-    <select id="fa_min" aria-label="Nivel mínimo">${[[0,'Cualquier nivel'],[55,'≥ 55'],[62,'≥ 62'],[68,'≥ 68'],[74,'≥ 74']].map(([v,l])=>`<option value="${v}" ${F.minOvr===v?'selected':''}>${l}</option>`).join('')}</select>
-    <select id="fa_sort" aria-label="Ordenar por">${[['ovr','Nivel'],['pot','Potencial'],['growth','Margen de crecimiento'],['wage','Salario pedido'],['age','Más joven']].map(([k,l])=>`<option value="${k}" ${F.sort===k?'selected':''}>Ordenar: ${l}</option>`).join('')}</select>
-    <button class="btn sm" data-act="fadir">${dirLabel(F)}</button></div>
-   <div class="scroll"><table class="mktable"><tr><th>Pos</th><th>Jugador</th><th class="n">Edad</th><th class="n">Nivel</th><th class="n">Pot.</th><th class="n">Contrato</th><th class="n">Pide</th><th></th><th></th></tr>
-   ${list.slice(0,F.lim).map(p=>marketRow(p,true)).join('')||'<tr><td colspan="9" class="empty">Sin resultados.</td></tr>'}</table></div>
-   ${list.length>F.lim?`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="famore">Ver más (${list.length-F.lim})</button></div>`:''}</div>`;
-}
 /* ---- eventos ---- */
 document.addEventListener('change',e=>{
   if(!S||UI.menu)return;const t=e.target,id=t.id;if(!id)return;const F=UI.f.mk,A=UI.f.fa;

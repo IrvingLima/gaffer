@@ -94,26 +94,6 @@ function youthStrength(c){
   return clubQ(c)-14+gauss()*3;
 }
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
-function youthRound(){
-  const lg=leagueOf(S.user);
-  if(lg.sched[lg.rd]&&S.t<lg.sched[0].t)return;
-  if(lg.rd>=lg.sched.length)return;
-  const ids=lg.ids.slice().sort(()=>Math.random()-0.5);
-  for(let i=0;i+1<ids.length;i+=2){
-    const h=ids[i],a=ids[i+1],sh=youthStrength(S.clubs[h]),sa=youthStrength(S.clubs[a]);
-    const hg=poisson(1.4*Math.exp((sh-sa)/22+0.05)),ag=poisson(1.3*Math.exp((sa-sh)/22));
-    const th=lg.yt[h],ta=lg.yt[a];th.p++;ta.p++;th.gf+=hg;th.ga+=ag;ta.gf+=ag;ta.ga+=hg;
-    if(hg>ag){th.w++;ta.l++;th.pts+=3;}else if(hg<ag){ta.w++;th.l++;ta.pts+=3;}else{th.d++;ta.d++;th.pts++;ta.pts++;}
-    [[h,hg],[a,ag]].forEach(([cid,gl])=>{
-      if(cid!==S.user)return;
-      const xi=S.ac.list.map(i=>S.players[i]).filter(p=>!p.inj).sort((x,y)=>y.ovr-x.ovr);
-      xi.slice(0,11).forEach(p=>{p.ymw=(p.ymw||0)+1;p.ym=(p.ym||0)+1;});
-      xi.slice(11,14).forEach(p=>{p.ymw=(p.ymw||0)+0.4;});
-      for(let g=0;g<gl;g++){const sc=xi.slice(0,11).filter(p=>p.pos!=='GK');if(sc.length){const s=pick(sc.concat(sc.filter(p=>p.pos==='FWD')));s.yg=(s.yg||0)+1;}}
-      S.lastYouth={h,a,hg,ag,t:S.t};
-    });
-  }
-}
 /* ---- acciones de cantera ---- */
 function promote(pid){
   const c=userClub(),p=S.players[pid];if(!p)return 'No existe.';

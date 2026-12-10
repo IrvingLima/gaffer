@@ -304,14 +304,6 @@ function playerTable(list,actions){
 }
 function approxValue(p){const q={...p,ovr:midOvr(p),pot:Math.max(midOvr(p),midPot(p))};return valueOf(q);}
 /* ---------- MERCADO ---------- */
-function visiblePlayers(){
-  const F=UI.f.mk,q=F.q.trim().toLowerCase(),out=[];
-  S.clubs.forEach(c=>{if(c.id===S.user)return;c.players.forEach(id=>{const p=S.players[id];if(!p)return;
-    if(F.pos!=='ALL'&&p.pos!==F.pos)return;if(F.nat!=='ALL'&&p.nat!==F.nat)return;if(p.age>F.maxAge)return;
-    if(midOvr(p)<F.minOvr)return;if(q&&!(p.name.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)))return;out.push(p);});});
-  const key={ovr:p=>-midOvr(p),pot:p=>-midPot(p),age:p=>p.age,value:p=>-approxValue(p)}[F.sort];
-  return out.sort((a,b)=>key(a)-key(b));
-}
 function vMarket(){
   const c=userClub();let h=subnav('market',[['hub','Centro'],['search','Buscar'],['free','Libres'],['sell','Vender'],['windows','Ventanas']]);
   const w=winInfo(c.cc,S.t);

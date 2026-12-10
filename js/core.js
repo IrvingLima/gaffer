@@ -42,7 +42,6 @@ const ucc=()=>{const c=userClub();return c?c.cc:(S&&S.mgr?S.mgr.cc:'ES');};
 const clubName=id=>S.clubs[id]?S.clubs[id].name:'—';
 
 /* ---- jugadores ---- */
-function genName(nat){const P=POOLS[NAT[nat].pool];return pick(P[0])+' '+pick(P[1]);}
 function attrs(pos,ovr){
   const off=pos==='GK'?[0,0,0,0,0,0]:pos==='DEF'?[-4,-18,-6,-10,8,6]:pos==='MID'?[-2,-6,6,3,-4,-1]:[4,8,-3,4,-22,-2];
   return off.map(o=>clamp(Math.round(ovr+o+ri(-5,5)),18,97));

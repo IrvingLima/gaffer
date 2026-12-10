@@ -46,13 +46,6 @@ function mPlayer(pid){
    ${ctx==='acad'?`<h3 style="margin-top:14px">Diagnóstico de crecimiento</h3>${devMult(p).parts.map(x=>`<div class="why ${x.v>=1.15?'good':x.v<0.9?'bad':''}">${esc(x.txt)}</div>`).join('')}`:''}
    <div class="row" style="margin-top:14px;gap:8px">${acts}</div>`,'wide');
 }
-function mRenew(pid){
-  const p=S.players[pid],O=UI.renewO,ask=renewAsk(p);
-  return modalShell('Renovar a '+p.name,`<p class="sub">Contrato actual: ${EUR(p.w)}/sem hasta el 30 de junio de ${p.ce+1}. ${traitOf(p)==='Ambicioso'?'Es ambicioso: pide una mejora.':''}</p>
-   ${slider('rn_wage','Nuevo salario semanal',Math.round(p.w*0.7/100)*100,Math.round(ask*2/100)*100,100,O.wage,v=>EUR(v)+'/sem')}${slider('rn_years','Años adicionales',1,5,1,O.years,v=>'+'+v)}
-   <div id="rnmeter">${wageMeter(O.wage,p.w)}</div>
-   <div id="ofres">${O.msg?`<div class="msg">${esc(O.msg)}</div>`:''}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="rnsend">Proponer</button></div>`,'narrow');
-}
 function mLoan(pid){
   const p=S.players[pid],opts=loanOptions(p),role=UI.loanRole||'rotacion';
   return modalShell('Ceder a '+p.name,`<p class="sub">Elige destino y minutos pactados. Crecerá más cuanto más juegue. Recibirás un informe mensual y podrás repatriarlo.</p>
@@ -123,38 +116,9 @@ function startTimer(){
   if(UI.mt)clearInterval(UI.mt);const ms=UI.ms;if(ms.done||ms.paused)return;
   UI.mt=setInterval(matchTick,[280,140,70,35][[0.5,1,2,4].indexOf(ms.speed)]||140);
 }
-function drawMatch(){
-  const ms=UI.ms,M=ms.M,hc=S.clubs[M.hid],ac=S.clubs[M.aid];
-  $('#modalRoot').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Partido"><div class="box wide">
-   <div class="score"><div class="tm">${crest(hc,48)}<span>${esc(hc.name)}</span></div><div class="res" id="mScore" aria-live="polite">0-0</div><div class="tm">${crest(ac,48)}<span>${esc(ac.name)}</span></div></div>
-   <div class="lbl" style="text-align:center;margin-bottom:4px">${esc(S.pend&&S.pend.nm?S.pend.nm+' · '+S.pend.rn:leagueOf(S.user).nm)}</div><div class="row spread"><span class="lbl" id="mMin">Min 0'</span><div class="speed" id="mSpeed">${[0.5,1,2,4].map(v=>`<button class="btn xs ${ms.speed===v?'on':''}" data-act="mspeed" data-v="${v}">${v}×</button>`).join('')}</div></div>
-   <div class="timeline"><i id="mBar" style="width:0"></i></div>
-   <svg viewBox="0 0 105 68" class="pitch2d" id="p2d" role="img" aria-label="Campo 2D"><rect x="1" y="1" width="103" height="66" class="pl"/><path d="M52.5 1v66" class="pl"/><circle cx="52.5" cy="34" r="9" class="pl"/><rect x="1" y="14" width="16" height="40" class="pl"/><rect x="88" y="14" width="16" height="40" class="pl"/><rect class="goalfx" x="1" y="1" width="103" height="66"/>${dotsFor(M)}<circle class="ball" id="ball" cx="52.5" cy="34" r="1.3"/></svg>
-   <div class="feed" id="mFeed" tabindex="0" aria-label="Cronología" style="margin-top:10px"></div><div id="mPanel"></div>
-   <div class="row spread" style="margin-top:12px"><button class="btn" id="mSkip" data-act="mskip">Simular el resto</button><button class="btn pri" id="mClose" data-act="mend" disabled>Continuar</button></div></div></div>`;
-  M.ev.forEach(e=>feedAdd(e));
-}
 const evLine=e=>`<div class="ev ${e.t==='goal'?'goal':e.t==='card'?'card':e.t==='inj'?'inj':e.t==='miss'||e.t==='save'?'xg':''}"><span class="m">${e.m}'</span><span>${esc(e.txt)}${e.xg&&e.t!=='goal'?` <span class="mute">(xG ${e.xg})</span>`:''}</span></div>`;
 function feedAdd(e){const f=$('#mFeed');if(f)f.insertAdjacentHTML('afterbegin',evLine(e));}
-function moveBall(e){
-  const b=$('#ball'),svg=$('#p2d');if(!b)return;
-  const goalX=e.home?100:5,x=e.home?clamp(78+ri(0,12),70,95):clamp(27-ri(0,12),10,35),y=34+ri(-10,10);
-  b.setAttribute('cx',x);b.setAttribute('cy',y);
-  setTimeout(()=>{if(!$('#ball'))return;if(e.t==='goal'||e.t==='save'||e.t==='miss'){b.setAttribute('cx',e.t==='miss'?goalX+(e.home?3:-3):goalX);b.setAttribute('cy',34+ri(-4,4));}},260);
-  if(e.t==='goal'&&svg){svg.classList.add('goal');setTimeout(()=>svg.classList.remove('goal'),900);}
-}
 let _lastEv=0;
-function matchTick(){
-  const ms=UI.ms;if(!ms||ms.done)return;const M=ms.M;
-  const before=M.ev.length;runMinutes(M,M.m+1);
-  for(let i=before;i<M.ev.length;i++){feedAdd(M.ev[i]);if(i===M.ev.length-1)moveBall(M.ev[i]);}
-  if(M.ev.length===before){const b=$('#ball');if(b){const ph=M.pw/Math.max(1,M.m);b.setAttribute('cx',(52.5+(ph-0.5)*40+ri(-6,6)).toFixed(1));b.setAttribute('cy',(34+ri(-14,14)));}}
-  const lim=ms.lim||90;
-  $('#mScore').textContent=`${M.hg}-${M.ag}`;$('#mMin').textContent=`Min ${M.m}'${M.m>90?' (prórroga)':''}`;$('#mBar').style.width=(M.m/lim*100)+'%';
-  if(M.m===45&&!ms.ht){ms.ht=true;pauseHT();}
-  if(M.m>=90&&!ms.etChk){ms.etChk=true;if(needsDeciderUI(M)){ms.lim=120;feedAdd({m:90,t:'inj',home:true,txt:'Empate: se juega la prórroga.'});}}
-  if(M.m>=(ms.lim||90))endMatchUI();
-}
 function pauseHT(){
   clearInterval(UI.mt);UI.mt=null;UI.ms.paused=true;renderHT();
 }

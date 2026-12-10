@@ -49,48 +49,6 @@ function swapField(O){
   const c=userClub(),mine=c.players.map(i=>S.players[i]).filter(p=>!p.inj).sort((a,b)=>valueOf(b)-valueOf(a)).slice(0,24);
   return `<div class="field"><label for="of_swap">Incluir a un jugador tuyo (canje)</label><select id="of_swap"><option value="">Ninguno</option>${mine.map(p=>`<option value="${p.id}" ${O.swap===p.id?'selected':''}>${esc(p.name)} · ${POSL[p.pos]} ${p.ovr} · ${EXACT(Math.round(valueOf(p)*0.85/1000)*1000)}</option>`).join('')}</select><div class="sub" style="margin-top:4px">El club vendedor lo valora al 85 % de su precio y se descuenta del traspaso.</div></div>`;
 }
-function mOffer(pid){
-  const p=S.players[pid],c=userClub(),n=negGet(pid),O=UI.offer,free=p.where==='free',est=approxValue(p);
-  const wEst=Math.max(300,Math.round(wageOf({...p,ovr:midOvr(p),pot:Math.max(midOvr(p),midPot(p))})/100)*100);
-  const feeMax=Math.max(Math.round(est*2.2/1e5)*1e5,500000),young=p.age<=18&&acadFree()>0&&n.stage==='club';
-  let body=`<div class="row" style="gap:8px;margin-bottom:6px">${posTag(p.pos,p)}<span class="chip">${p.age} años</span><span class="chip">${flag(p.nat,12)} ${NAT[p.nat].nm}</span><span class="chip">Nivel ${showOvr(p)}</span><span class="chip gold">Pot. ${showPot(p)}</span>${confChip(p)}</div>
-  <p class="sub">${free?'Agente libre: solo pagas el salario.':`Club actual: ${esc(clubLabel(p))}. Valor aproximado ${EXACT(est)}.`} Presupuesto ${EXACT(c.budget)} · límite salarial ${EXACT(wageLimit(c))} (masa ${EXACT(wageBill(c))}).</p>`;
-  if(n.log.length)body+=`<div class="chat" id="chat">${n.log.slice(-7).map(bub).join('')}</div>`;
-  if(n.dead){body+=`<div class="msg bad"><b>Negociación rota</b><div class="sub">Podrás volver a intentarlo el ${fmtD(n.cool)}.</div></div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="mclose">Cerrar</button></div>`;return modalShell((free?'Contrato: ':'Negociación: ')+p.name,body,'narrow');}
-  if(n.stage==='club'){
-    if(!free&&UI.offer.mode!=='loan'||free)body+='';
-    if(!free)body+=`<div class="seg" style="margin:6px 0"><button class="${O.mode!=='loan'?'on':''}" data-act="nmode" data-v="buy">Traspaso</button><button class="${O.mode==='loan'?'on':''}" data-act="nmode" data-v="loan">Cesión con opción</button></div>`;
-    if(O.mode==='loan'&&!free){
-      body+=`${slider('of_lfee','Coste de la cesión',10000,Math.max(500000,Math.round(est*0.3/1e4)*1e4),10000,O.lfee,EUR)}${slider('of_opt','Opción de compra (0 = sin opción)',0,Math.round(est*2/1e5)*1e5,100000,O.opt,v=>v?EXACT(v):'Sin opción')}
-      <div class="seg" style="margin:8px 0"><button class="${!O.obl?'on':''}" data-act="lobl" data-v="0">Opción de compra</button><button class="${O.obl?'on':''}" data-act="lobl" data-v="1">Obligación de compra</button></div>
-      <p class="sub">El jugador viene hasta fin de temporada y cobra su salario completo. ${O.obl?'Con <b>obligación</b>, la compra se ejecuta sola al terminar (el club vendedor pide menos por la cesión). Si no puedes pagarla, la directiva se enfada.':'Si hay opción, decides en abril.'}</p>`;
-      body+=`<div id="ofres">${O.res?resBox(O.res):''}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="loanin">Pedir cesión</button></div>`;
-    }else{
-      body+=`${slider('of_fee','Traspaso',0,feeMax,Math.max(50000,Math.round(feeMax/200/1e4)*1e4),O.fee,EUR)}${slider('of_sell','% de futura venta para el vendedor',0,30,5,O.sellOn,v=>v+'%')}${slider('of_bonus','Bono por rendimiento (tras 20 partidos)',0,Math.round(est*0.5/1e5)*1e5,50000,O.bonus,v=>v?EXACT(v):'Sin bono')}
-      ${swapField(O)}
-      ${young?`<div class="field"><label>Destino</label><div class="seg"><button class="${O.dest!=='acad'?'on':''}" data-act="ofdest" data-v="first">Primer equipo</button><button class="${O.dest==='acad'?'on':''}" data-act="ofdest" data-v="acad">Cantera</button></div></div>`:''}
-      <div id="analyst">${analystInner(pid)}</div><div class="sub">Paciencia del club: <b>${dots(n.patience,3)}</b>${n.rival?` · <span class="warn">Rival interesado: ${esc(S.clubs[n.rival].name)}</span>`:''}</div>
-      <div id="ofres">${O.res?resBox(O.res):''}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose">Retirarse</button><button class="btn pri" data-act="negclub">Hacer oferta</button></div>`;
-    }
-  }else if(n.stage==='player'){
-    body+=`<div class="msg pending"><b>${n.pre?'Pre-contrato · el agente del jugador':'Fase 2 · el agente del jugador'}</b><div class="sub">${n.pre?'Pre-contrato: llegaría gratis el 1 de julio. ':free?'':`${esc(clubLabel(p))} acepta ${EXACT((n.agreed||{}).fee||0)}${(n.agreed&&n.agreed.sellOn)?` con ${n.agreed.sellOn}% de venta futura`:''}. `}Ahora hay que convencer al jugador.</div></div>
-    ${slider('of_wage','Salario semanal',Math.round(wEst*0.5/100)*100,Math.round(wEst*2.4/100)*100,100,O.wage,v=>EXACT(v)+'/sem')}${slider('of_years','Duración (años)',1,5,1,O.years,v=>v+(v===1?' año':' años'))}${slider('of_sign','Prima de fichaje (pago único)',0,Math.round(wEst*30/1000)*1000,1000,O.sign,v=>v?EXACT(v):'Sin prima')}
-    <div id="wmeter">${wageMeter(O.wage)}</div><div id="analyst">${analystInner(pid)}</div><div class="sub">Paciencia del agente: <b>${dots(n.patience,3)}</b></div><div id="ofres">${O.res?resBox(O.res):''}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose">Retirarse</button><button class="btn pri" data-act="negplayer">Proponer contrato</button></div>`;
-  }else body+=`<div class="msg pending"><b>Trato cerrado</b></div><div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="mclose">Cerrar</button></div>`;
-  return modalShell((free?'Contrato: ':'Negociación: ')+p.name,body,'narrow');
-}
-function resBox(r){
-  const good=r.state==='accept'||r.state==='signed',bad=r.state==='dead'||r.state==='lost'||r.state==='closed';
-  return `<div class="msg ${good?'pending':''}"><div class="${good?'good':bad?'bad':''}">${esc(r.msg)}</div>${(r.counters||[]).length?`<div class="row" style="margin-top:8px">${r.counters.map((c,i)=>`<button class="btn sm pri" data-act="negcounter" data-v="${i}">Aceptar: ${esc(c.l)}</button>`).join('')}</div>`:''}</div>`;
-}
-function mCounter(mid){
-  const m=S.inbox.find(x=>x.id===mid),p=S.players[m.pid],O=UI.cnt;
-  return modalShell('Contraoferta por '+p.name,`<p class="sub">${esc(S.clubs[m.cid].name)} ofrece ${EXACT(m.fee)}. Valor aproximado de ${esc(p.name)}: ${EXACT(valueOf(p))}. Si pides demasiado, retirarán la oferta.</p>
-   ${slider('cn_fee','Tu precio',Math.round(m.fee*0.9/1e4)*1e4,Math.round(valueOf(p)*2.4/1e5)*1e5,50000,O.fee,EUR)}
-   ${O.res?`<div class="msg ${O.agreed?'pending':''}"><div class="${O.res.state==='withdrawn'?'bad':O.agreed?'good':''}">${esc(O.res.msg)}</div></div>`:''}
-   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="mclose">Cerrar</button>${O.agreed?`<button class="btn pri" data-act="cnaccept">Cerrar el trato por ${EXACT(O.agreed)}</button>`:O.res&&O.res.state==='withdrawn'?'':`<button class="btn pri" data-act="cnsend">Contraofertar</button>`}</div>`,'narrow');
-}
 /* ----- copas en la pestaña Liga ----- */
 function tournSelect(){
   const c=userClub(),all=Object.values(S.tn||{});

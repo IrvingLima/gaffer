@@ -138,7 +138,6 @@ function logMove(k,p,fee,club){S.tlog=S.tlog||[];S.tlog.unshift({t:S.t,k,n:p.nam
 function doSigning(p,o){
   const wasFree=p.where==='free';logMove('in',p,(o.fee||0),p.club!=null&&S.clubs[p.club]?S.clubs[p.club].name:'');
   const c=userClub(),pc=p.club!=null?S.clubs[p.club]:null,dest=o.dest==='acad'?'acad':'first';
-  const bonus=o.bonus||0;
   if(dest==='acad'){
     // fichaje para la cantera
     if(pc){pc.players=pc.players.filter(i=>i!==p.id);pc.budget+=o.fee;}
@@ -153,7 +152,6 @@ function doSigning(p,o){
   p.w=o.wage;p.ce=S.Y+o.years-1;p.h=0;p.since=S.t;
   p.so=pc&&(o.sellOn||0)>0?{cid:pc.id,pct:o.sellOn}:null;
   p.paid=o.fee||0;p.paidOvr=p.ovr;p.paidAt=S.t;
-  if(bonus)c.budget-=0;
   if(S.short.includes(p.id))S.short=S.short.filter(i=>i!==p.id);
   S.know[p.id]=100;
   news(`Fichaje: ${p.name} (${POSL[p.pos]} ${p.ovr}) por ${EUR(o.fee)}.`,'t');
