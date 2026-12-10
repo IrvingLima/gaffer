@@ -1,4 +1,4 @@
-# Gaffer — Modo Carrera (v4.49)
+# Gaffer — Modo Carrera (v4.57)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras de carrera** para jugar partidas simultáneas.
 
@@ -73,3 +73,9 @@ Exportar/importar partida a archivo `.gaffer`; potencial dinámico en el primer 
 - Progreso por rendimiento y estadísticas de liga; los minutos se comparan con los partidos de tu equipo (`js/career2.js`).
 - Economía: balance semanal positivo con taquilla incluida, primas, dotación por temporada y reparto entre fichajes y salarios.
 - El mercado solo muestra a quien puedes fichar; pre-contratos desde enero; ofertas por tus mejores jugadores.
+
+## Novedades v4.57
+- **Reputación del mánager con rangos** (Aspirante → Leyenda del banquillo), ventajas reales (confianza inicial de la directiva al llegar a un club) y registro de lo que la mueve (`js/rep.js`, panel en Carrera → Perfil).
+- **Rueda de prensa** antes de derbis, copas, duelos por el título/permanencia y recta final: humilde, ambicioso, polémico o sin declaraciones; mueve moral, confianza de la directiva y reputación según el resultado.
+- **Capitán y vestuario** (Carrera → Vestuario): el capitán contagia su moral cada semana; si se va un veterano de peso, el grupo lo nota.
+- **24 logros** en la vitrina (Carrera → Logros) con aviso al desbloquearlos.

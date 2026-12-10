@@ -380,9 +380,11 @@ function vLeague(){
 }
 /* ---------- CARRERA ---------- */
 function vCareer(){
-  const c=userClub();let h=subnav('career',[['profile','Perfil'],['inbox','Mensajes'],['jobs','Vacantes'],['history','Historial']]);
-  if(UI.sub.career==='profile'){
-    h+=`<div class="grid g3 keep"><div class="stat"><div class="lbl">Reputación</div><div class="num">${Math.round(S.mgr.rep)}</div>${fitBar(S.mgr.rep)}</div><div class="stat"><div class="lbl">Títulos</div><div class="num">${S.mgr.titles||0}</div></div><div class="stat"><div class="lbl">Temporadas</div><div class="num">${S.mgr.hist.length}</div></div></div>
+  const c=userClub();let h=subnav('career',[['profile','Perfil'],['achv','Logros'],['locker','Vestuario'],['inbox','Mensajes'],['jobs','Vacantes'],['history','Historial']]);
+  if(UI.sub.career==='achv'){h+=vAchv();}
+  else if(UI.sub.career==='locker'){h+=vLocker();}
+  else if(UI.sub.career==='profile'){
+    h+=repPanelHTML()+`<div class="grid g3 keep"><div class="stat"><div class="lbl">Reputación</div><div class="num">${Math.round(S.mgr.rep)}</div>${fitBar(S.mgr.rep)}</div><div class="stat"><div class="lbl">Títulos</div><div class="num">${S.mgr.titles||0}</div></div><div class="stat"><div class="lbl">Temporadas</div><div class="num">${S.mgr.hist.length}</div></div></div>
     <div class="panel"><div class="hd"><h2>${esc(S.mgr.name)}</h2></div>${c?`<div class="kv"><span>Club actual</span><span>${clubTag(c.id,20)}</span></div><div class="kv"><span>Confianza de la directiva</span><b>${Math.round(c.board)}%</b></div>
     <p class="sub">Tu reputación abre puertas: con buenos resultados llegan ofertas de clubes más grandes, incluso de otros países. Si la directiva pierde la confianza, te despiden.</p><label class="chk" style="margin:10px 0"><input type="checkbox" data-act="optexact" ${S.opt&&S.opt.exact?"checked":""}> Mostrar medias exactas de todos los jugadores (quita el misterio del ojeo; desactivado por defecto)</label><button class="btn" data-act="expslot" data-v="${S.slot||0}">Exportar esta partida</button> <button class="btn danger" data-act="resign">Dimitir</button>`:`<p class="sub">Estás sin equipo. Revisa las vacantes o espera ofertas.</p>`}</div>`;
   }else if(UI.sub.career==='inbox'){
