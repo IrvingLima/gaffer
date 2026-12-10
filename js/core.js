@@ -208,6 +208,6 @@ async function deleteSlot(sl){
 }
 function hasSave(){try{return slotsMeta().list.some(x=>x);}catch(e){return false;}}
 function saveMeta(){try{const j=slotsMeta();return j.list[j.last]||j.list.find(x=>x)||null;}catch(e){return null;}}
-function firstFreeSlot(){const j=slotsMeta(),k=j.list.findIndex(x=>!x);return k<0?-1:k;}
+function firstFreeSlot(){const j=slotsMeta(),k=j.list.slice(0,NSLOTS).findIndex(x=>!x);return k<0?-1:k;}
 function news(t,type){if(!t||String(t).replace(/[^\p{L}\p{N}]/gu,'').length<3)return;S.news.unshift({t:S.t,txt:t,ty:type||'n'});if(S.news.length>80)S.news.length=80;}
 if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();});window.addEventListener('pagehide',()=>flushSave());}

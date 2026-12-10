@@ -21,7 +21,7 @@ function slotsPanel(){
   const card=(m,i)=>m?`<div class="slot"><div class="row spread nw"><b>${esc(m.club||'Sin club')}</b><span class="chip">${esc((DIFFS[m.diff]||DIFFS.normal).nm)}</span></div><div class="sub">${esc(m.mgr||'')} · ${m.cc&&LG_BY_CC[m.cc]?LG_BY_CC[m.cc].nm:'—'} · ${esc(m.ylab||seasonLabel(m.Y||2026))} · ${fmtD(m.t)}</div><div class="row" style="margin-top:10px;gap:8px"><button class="btn sm pri" data-act="continue" data-v="${i}">Continuar ${ic('arrow','sm')}</button><button class="btn sm ghost" data-act="expslot" data-v="${i}" aria-label="Exportar carrera ${i+1}">Exportar</button><button class="btn sm ghost" data-act="delslot" data-v="${i}" aria-label="Borrar carrera ${i+1}">Borrar</button></div></div>`
    :`<button class="slot empty" data-act="newworld" data-v="${i}"><span class="code">+</span><b>Nueva carrera</b><span class="sub">Ranura ${i+1} libre</span></button>`;
   const any=j.list.some(x=>x);
-  return `<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="help">Cómo se juega</button></div><div class="lbl" style="margin-top:24px">${any?'Tus carreras':'Empieza'}</div><div class="slots">${j.list.map((m,i)=>card(m,i)).join('')}</div><div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap"><button class="btn" data-act="impbtn">Importar partida desde archivo…</button><input id="importfile" type="file" accept=".gaffer,.json,application/json,application/gzip" hidden><span class="sub">Exporta una partida a un archivo .gaffer para llevarla a otro dispositivo.</span></div>`;
+  return `<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="help">Cómo se juega</button></div><div class="lbl" style="margin-top:24px">${any?'Tus carreras':'Empieza'}</div><div class="slots">${j.list.slice(0,NSLOTS).map((m,i)=>card(m,i)).join('')}</div><div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap"><button class="btn" data-act="impbtn">Importar partida desde archivo…</button><input id="importfile" type="file" accept=".gaffer,.json,application/json,application/gzip" hidden><span class="sub">Exporta una partida a un archivo .gaffer para llevarla a otro dispositivo.</span></div>`;
 }
 function renderStart(){
   applyAccent();
@@ -137,6 +137,7 @@ function vHome(){
     const m=S.pend?{h:S.pend.h,a:S.pend.a,t:S.pend.t,rd:lg.rd+1,label:(S.pend.nm?S.pend.nm+' · '+S.pend.rn:lg.nm+' · J'+(lg.rd+1))}:nm,home=m.h===c.id,opp=S.clubs[home?m.a:m.h],rep=oppReport(opp.id);
     const L=lineup(c.id),r=ratings(c.id,L,home),orr=ratings(opp.id,lineup(opp.id),!home),edge=(r.att+r.mid+r.def)/3-(orr.att+orr.mid+orr.def)/3;
     h+=`<section class="hero"><div class="row spread"><span class="lbl">${fmtD(m.t,true)} · ${esc(m.label||lg.nm)}${opp.id===c.rival?' · <b class="warn">DERBI</b>':''}</span><div class="form" aria-label="Forma reciente">${(c.form5||[]).slice(-5).map(x=>`<i class="${x}">${x==='W'?'G':x==='D'?'E':'P'}</i>`).join('')||'<span class="sub">Sin partidos</span>'}</div></div>
+    ${opp.id===c.rival?`<div class="sub">Historial del derbi: ${derbyHTML()}</div>`:''}
     <div class="fix"><div class="t">${crest(home?c:opp,64)}<b>${esc((home?c:opp).name)}</b><small>${esc((home?c:opp).city)}</small></div><div class="vs">VS</div><div class="t">${crest(home?opp:c,64)}<b>${esc((home?opp:c).name)}</b><small>${esc((home?opp:c).city)}</small></div></div>
     <div class="grid g2 keep" style="position:relative;z-index:1"><div class="sub"><b class="${edge>=1.5?'good':edge<=-1.5?'bad':''}">${edge>=1.5?'Tu once supera al rival':edge<=-1.5?'Rival superior':'Duelo igualado'}</b><br>Tu once: ataque ${Math.round(r.att)} · medio ${Math.round(r.mid)} · def. ${Math.round(r.def)}</div>
     <div class="sub"><b>Informe del analista</b><br>${rep.l1}<br>${rep.l2} · Peligro: ${esc(sname(rep.top))}</div></div></section>`;
@@ -305,13 +306,14 @@ function playerTable(list,actions){
 function approxValue(p){const q={...p,ovr:midOvr(p),pot:Math.max(midOvr(p),midPot(p))};return valueOf(q);}
 /* ---------- MERCADO ---------- */
 function vMarket(){
-  const c=userClub();let h=subnav('market',[['hub','Centro'],['search','Buscar'],['free','Libres'],['sell','Vender'],['windows','Ventanas']]);
+  const c=userClub();let h=subnav('market',[['hub','Centro'],['search','Buscar'],['free','Libres'],['sell','Vender'],['rumors','Rumores'],['windows','Ventanas']]);
   const w=winInfo(c.cc,S.t);
   if(UI.sub.market==='free'||UI.sub.market==='sell')h+=`<div class="panel flat" style="padding:10px 12px;margin:10px 0"><span class="chip ${w.open?'good':'bad'}">${w.open?'Mercado abierto · cierra el '+fmtD(w.closes):'Mercado cerrado · abre el '+fmtD(w.opens)}</span> <span class="sub">Los agentes libres se pueden fichar siempre.</span></div>`;
   if(UI.sub.market==='hub'){h+=marketHubHTML();
   }else if(UI.sub.market==='search'){h+=marketSearchHTML();
   }else if(UI.sub.market==='free'){h+=marketFreeHTML();
   }else if(UI.sub.market==='sell'){h+=sellHTML();
+  }else if(UI.sub.market==='rumors'){h+=rumorsHTML();
   }else{
     h+=`<div class="panel"><div class="hd"><h2>Ventanas por país</h2><span class="sub">Fechas aproximadas del calendario real</span></div><table><tr><th>País</th><th>Estado</th><th class="n">Próximo cambio</th></tr>${LEAGUES.map(L=>{const i=winInfo(L.cc,S.t);return `<tr class="${L.cc===c.cc?'me':''}"><td>${L.nm}</td><td><span class="chip ${i.open?'good':'bad'}">${i.open?'Abierta':'Cerrada'}</span></td><td class="n">${i.open?'cierra '+fmtD(i.closes):'abre '+fmtD(i.opens)}</td></tr>`;}).join('')}</table></div>
     <div class="panel"><div class="hd"><h2>Traspasos recientes</h2></div>${S.news.filter(x=>x.ty==='t').slice(0,12).map(x=>`<div class="news"><span class="w">${dateOf(x.t).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:'UTC'})}</span><span>${esc(x.txt)}</span></div>`).join('')||'<div class="empty">Aún no hay traspasos destacados.</div>'}</div>`;

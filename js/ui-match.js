@@ -36,7 +36,7 @@ function drawMatch(){
   ms.pauseHT=pauseHTpref;
   const tm=c=>`<div class="tm">${crest(c,38)}<span>${esc(c.name)}</span></div>`;
   $('#modalRoot').innerHTML=`<div class="modal mmatch" role="dialog" aria-modal="true" aria-label="Partido"><div class="box wide mbox">
-   <header class="mtop"><div class="lbl mcomp">${esc(M.nt?'Selecciones · '+M.ntFix.label:M.youth?'Liga juvenil':S.pend&&S.pend.nm?S.pend.nm+' · '+S.pend.rn:leagueOf(S.user).nm)}${(userClub().rival===M.hid||userClub().rival===M.aid)?' · DERBI':''}</div>
+   <header class="mtop"><div class="lbl mcomp">${esc(M.nt?'Selecciones · '+M.ntFix.label:M.youth?'Liga juvenil':S.pend&&S.pend.nm?S.pend.nm+' · '+S.pend.rn:leagueOf(S.user).nm)}${(userClub().rival===M.hid||userClub().rival===M.aid)?' · DERBI · '+derbyHTML():''}</div>
      <div class="score">${tm(hc)}<div class="mcenter"><div class="res" id="mScore" aria-live="polite">0-0</div><span class="mmin" id="mMin">Min 0'</span></div>${tm(ac)}</div>
      <div class="timeline"><i id="mBar" style="width:0"></i><s></s></div>
      <div class="seg mtabs" role="tablist" aria-label="Vista del partido">${[['live','En directo'],['stats','Estadísticas'],['players','Jugadores']].map(([k,l])=>`<button role="tab" class="${(ms.tab||'live')===k?'on':''}" data-act="mtab" data-v="${k}">${l}</button>`).join('')}</div></header>

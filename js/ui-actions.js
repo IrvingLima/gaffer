@@ -96,7 +96,7 @@ function mClub(cid){
   const c=S.clubs[cid],lg=S.leagues[c.lg],pl=c.players.map(i=>S.players[i]).sort((a,b)=>b.ovr-a.ovr).slice(0,12);
   return modalShell(c.name,`<div class="row" style="gap:14px;margin-bottom:10px">${crest(c,64)}<div><div class="sub">${esc(c.city)} · ${LG_BY_CC[c.cc].nm} · ${lg.nm} · ${posOf(c.id)}º</div><div class="sub">${esc(c.stad)} · ${c.cap.toLocaleString('es')} plazas</div><div class="sub">Entrenador: ${c.mg?esc(c.mg.n)+' (rep. '+Math.round(c.mg.rep)+')':'<b class="warn">vacante</b>'}</div></div></div>
    <div class="grid g3 keep"><div class="stat"><div class="lbl">Reputación</div><div class="num">${Math.round(c.rep)}</div></div><div class="stat"><div class="lbl">Presupuesto</div><div class="num" style="font-size:22px">${EUR(c.budget)}</div></div><div class="stat"><div class="lbl">Salarios</div><div class="num" style="font-size:22px">${EUR(wageBill(c))}</div></div></div>
-   <h3 style="margin-top:12px">Mejores jugadores</h3><div class="fcs">${pl.map(p=>fcard(p)).join('')}</div>`,'wide');
+   ${S.user!=null&&userClub().rival===cid?derbyHTML(true):''}<h3 style="margin-top:12px">Mejores jugadores</h3><div class="fcs">${pl.map(p=>fcard(p)).join('')}</div>`,'wide');
 }
 /* ================= partido en vivo con campo 2D ================= */
 function dotsFor(M){

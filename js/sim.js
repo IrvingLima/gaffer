@@ -74,6 +74,7 @@ function ratings(cid,L,home,mod){
   if(mod&&mod.late){if(ins.press){r.mid-=4.5;r.att-=2.5;r.def-=1;}if(ins.tempo==='fast'){r.mid-=2;r.att-=1.2;}}
   {const a=sAb(cid,'asst'),g=sAb(cid,'gk');r.att+=a*0.1;r.mid+=a*0.1;r.def+=a*0.1;r.gk+=g*0.12;r.def+=g*0.02;}
   if(home){r.att+=3;r.mid+=3;}
+  if(mod&&mod.talk){r.att+=mod.talk.att;r.mid+=mod.talk.mid;r.def+=mod.talk.def;}
   if(isU&&typeof preBonus==='function'){const pb=preBonus(cid);if(pb){r.att+=pb;r.mid+=pb;r.def+=pb*0.5;}}
   return r;
 }
@@ -105,7 +106,11 @@ function runMinutes(M,to){
   while(M.m<to){
     M.m++;const m=M.m;if(m===60&&!M.late){M.late=true;M.recalc();}
     const ph=Math.pow(M.hr.mid,2.2)/(Math.pow(M.hr.mid,2.2)+Math.pow(M.ar.mid,2.2));M.pw+=ph;
-    const rate=0.235*((hi.tempo==='fast'?1.12:hi.tempo==='slow'?0.9:1)+(ai.tempo==='fast'?1.12:ai.tempo==='slow'?0.9:1))/2;
+    const rate=0.235*((hi.tempo==='fast'?1.12:hi.tempo==='slow'?0.9:1)+(ai.tempo==='fast'?1.12:ai.tempo==='slow'?0.9:1))/2*(M.derby?1.1:1);
+    /* arenga arriesgada: con el equipo cansado, más tarjetas y lesiones */
+    for(const s of ['h','a']){const tk=M.mod[s].talk;if(tk&&tk.risk&&Math.random()<tk.risk){const x=pick((s==='h'?M.H:M.A).xi);
+      if(Math.random()<0.75){(M.cards=M.cards||[]).push({pid:x.p.id,home:s==='h',red:false});if(M.detail)M.ev.push({m,t:'card',red:false,home:s==='h',pid:x.p.id,txt:`Tarjeta amarilla para ${sname(x.p)}.`});}
+      else if(!x.p._hurt){x.p._hurt=true;M.inj.push(x.p.id);if(M.detail)M.ev.push({m,t:'inj',home:s==='h',pid:x.p.id,txt:`${sname(x.p)} se lesiona.`});}}}
     if(Math.random()<rate){
       const home=Math.random()<ph,T=home?M.hr:M.ar,O=home?M.ar:M.hr,XI=home?M.H.xi:M.A.xi;
       const q=1/(1+Math.exp(-(T.att-O.def)/14)),sh=weightedShooter(XI),xg=chanceXG(q);
