@@ -32,8 +32,6 @@ function mRetos(){
 }
 const _nwModal=renderModal;
 renderModal=function(){if(UI.m&&UI.m.type==='retos'){$('#modalRoot').innerHTML=mRetos();return;}return _nwModal.apply(this,arguments);};
-const _nwSlots=slotsPanel;
-slotsPanel=function(){return _nwSlots.apply(this,arguments)+'<div class="row" style="margin-top:12px"><button class="btn" data-act="retos">Desafíos</button></div>';};
 
 function playReto(code){
   if(!parseReto(code)){toast('Ese código no es válido.');return;}
@@ -53,4 +51,7 @@ document.addEventListener('click',e=>{
   else if(a==='talk'&&UI.ms&&!UI.ms.talk){UI.ms.talk=teamTalk(UI.ms.M,UI.ms.side,v);renderHT();}
   else if(a==='continue'&&+v===RETO_SLOT){UI.m=null;$('#modalRoot').innerHTML='';}
 });
+/* la pestaña activa no se queda fuera de la pantalla */
+const _nwRender=render;
+render=function(){_nwRender.apply(this,arguments);const on=document.querySelector('.subnav .on');if(on&&typeof on.offsetLeft==='number'){const n=on.parentElement;n.scrollLeft=on.offsetLeft-n.offsetLeft-(n.clientWidth-on.offsetWidth)/2;}};
 if(!S)render();

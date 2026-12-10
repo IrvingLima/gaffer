@@ -83,7 +83,7 @@ function endSeason(){
     const mine=p.club===S.user||p.where==='acad'||p.where==='loan';
     /* en clubes se progresa semana a semana; al cerrar la temporada el salto es el mismo para todos */
     if(p.age<=23){p.ovr=Math.min(p.pot,p.ovr+(p.club!=null&&p.where==='first'?0:mine?ri(0,1):ri(0,2)));}
-    else if(p.age<=29){p.ovr=clamp(p.ovr+ri((p.sg||0)>0?0:-1,1),38,Math.max(p.pot,p.ovr)+1);}
+    else if(p.age<=29){p.ovr=clamp(p.ovr+ri((p.sg||0)>0?0:-1,1),38,Math.max(p.pot,p.ovr));}
     else if(p.age<=32)p.ovr=Math.max(38,p.ovr-ri(0,2));
     else p.ovr=Math.max(38,p.ovr-ri(1,3));
     if(p.age>=24&&p.age<=31&&p.where==='first'&&(p.ap||0)<8&&Math.random()<0.35)p.ovr=Math.max(38,p.ovr-1);
@@ -121,7 +121,7 @@ function endSeason(){
   S.leagues.forEach(lg=>{if(calOf(lg.cc))return;resetTables(lg);lg.sched=genSched(lg,S.Y);lg.rd=0;});
   Object.values(S.players).forEach(p=>{if(p.where==='retired')return;p.fit=100;p.inj=0;p.ovr0=p.ovr;p.lp=-9;if(p.club!=null&&S.clubs[p.club]&&calOf(S.clubs[p.club].cc))return;closeStats(p);p.g=0;p.ap=0;p.ym=0;p.yg=0;});
   {const keep=new Set(S.short||[]);Object.values(S.scout.miss||{}).forEach(m=>(m.found||[]).forEach(i=>keep.add(i)));Object.keys(S.know).forEach(id=>{if(keep.has(+id))return;S.know[id]=Math.round(S.know[id]*0.92);if(S.know[id]<20)delete S.know[id];});}
-  S.clubs.forEach(c=>{if(c.id!==S.user){refillClub(c,19);c.wageCap=Math.round(wageBill(c)*1.12);}c.form5=[];});
+  S.clubs.forEach(c=>{if(c.id!==S.user){refillClub(c,22);c.wageCap=Math.round(wageBill(c)*1.12);}c.form5=[];});
   /* si te quedas sin plantilla para competir, se completan las fichas con juveniles */
   {const mc=userClub();if(mc&&mc.players.length<16){const n=16-mc.players.length;refillClub(mc,16);news(`Tu plantilla se quedaba corta: se incorporan ${n} jugadores para completar el equipo.`,'n');}}
   refreshPools();buildTournaments(S.nextQual);

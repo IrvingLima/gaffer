@@ -194,7 +194,7 @@ function achGive(id,ctx){
   m.ach[id]={t:S.t,Y:S.Y,club:c?c.name:'',txt:ctx||''};
   news(`Logro desbloqueado: ${A.nm}.`,'g');
   inbox({ty:'info',title:`Logro: ${A.nm}`,body:`${A.d}${ctx?' '+ctx:''}`});
-  (S.celebrate=S.celebrate||[]).push({champ:false,nm:A.nm,txt:'Logro desbloqueado: '+A.d});
+  (S.celebrate=S.celebrate||[]).push({champ:false,nm:A.nm,txt:A.d});
 }
 /* tras cada partido */
 function achMatch(my,op){

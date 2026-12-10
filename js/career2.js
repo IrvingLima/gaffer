@@ -24,7 +24,7 @@ function matchBook(M,league){
       if(p.pf<=-need&&p.age>=26&&(p.sd||0)<2){p.pf+=need;p.sd=(p.sd||0)+1;p.ovr=Math.max(38,p.ovr-1);if(cid===S.user)p._why='Baja por su rendimiento en las últimas semanas.';}
       else if(p.pf<-need)p.pf=-need;
       /* el rendimiento puede llevar a un jugador algo por encima de su techo, pero solo dos puntos en su carrera */
-      if(p.pf>=need&&p.age<=33&&(p.sg||0)<PERF_CAP&&p.ovr<97&&(p.ovr<p.pot||(p.over||0)<2)){
+      if(p.pf>=need&&p.age<=33&&(p.sg||0)<PERF_CAP&&p.ovr<97&&(p.ovr<p.pot||((p.over||0)<2&&p.ovr<85))){
         if(p.ovr>=p.pot)p.over=(p.over||0)+1;
         p.pf-=need;p.sg=(p.sg||0)+1;p.ovr++;p.pot=Math.max(p.pot,p.ovr);
         const k=ri(0,5);p.a[k]=clamp(p.a[k]+1,18,98);
@@ -101,6 +101,7 @@ offersForUser=function(){
   const b=pick(buyers),cap=resaleCap(p);
   /* los clubes grandes pueden financiar una operación algo mayor que su caja */
   fee=Math.min(cap,fee,Math.max(Math.round(v*0.75),Math.round(b.budget*1.2)));fee=Math.max(1000,Math.round(fee/1000)*1000);
+  if(fee<v*0.75)return; /* recién fichado: su tope de reventa no da para una oferta seria */
   const max=Math.max(fee,Math.min(Math.round(cap*1.08)||Infinity,Math.round(fee*rnd(1.05,1.25)/1000)*1000));
   if(Math.random()<0.15){
     const qs=b.players.map(x=>S.players[x]).filter(q=>q&&q.age<=30&&valueOf(q)>=fee*0.3&&valueOf(q)<=fee*0.85&&q.ovr>=p.ovr-9&&!q.inj);

@@ -73,6 +73,7 @@ function mkPlayer(pos,target,ageMin,ageMax,nat,clubId,opt){
   const head=potHead(age);
   if(head>0){pot=ovr+Math.round(rnd(0,head)*(opt.yq||1)*(ovr>=80?0.55:ovr>=72?0.8:1));if(Math.random()<0.05)pot+=ri(3,Math.max(3,Math.round(head*0.35)));}
   pot=clamp(Math.min(pot,ovr+Math.round(head*1.2)),ovr,96);
+  if(pot>86)pot=Math.max(ovr,86+Math.round((pot-86)*0.55)); /* los techos de estrella son escasos */
   const p={id:S.nid++,name:genName(nat),nat,pos,age,ovr,pot,a:attrs(pos,ovr),tr:ri(0,TRAITS.length-1),fit:100,inj:0,club:clubId,g:0,ap:0,lock:null,
     bo:rnd(-1,1),bp:rnd(-1,1),h:0,lp:-9,ovr0:ovr,where:clubId!=null?'first':'free'};
   p.w=Math.round(wageOf(p)*rnd(0.85,1.2)/100)*100;p.ce=S.Y+ri(0,3);

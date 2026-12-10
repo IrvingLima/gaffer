@@ -5,8 +5,9 @@ function mTrophy(){
   const c=userClub(),champ=x.champ;
   const cup='<svg viewBox="0 0 64 64" class="tcup" aria-hidden="true"><path d="M18 6h28v14c0 10-6 17-14 18-8-1-14-8-14-18zM18 10H8c0 10 4 15 11 16M46 10h10c0 10-4 15-11 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M20 8h24v12c0 9-5 15-12 16-7-1-12-7-12-16z" fill="currentColor"/><path d="M29 38h6v10h-6zM20 48h24v8H20z" fill="currentColor"/></svg>';
   const conf=champ?`<div class="confetti" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*0.17}s;background:${[c.c1,c.c2,'#f2c200','#fff'][i%4]}"></i>`).join('')}</div>`:'';
-  return modalShell(champ?'¡Campeones!':'Fin de la liga',`<div class="trophy ${champ?'win':''}">${conf}${champ?cup:crest(c,96)}
-    <h3>${esc(champ?c.name+' gana '+x.nm:c.name+' termina '+x.pos+'º')}</h3><p class="sub">${esc(x.txt||'')}</p>
+  const logro=!champ&&x.pos==null; /* los logros usan la misma ventana, sin puesto */
+  return modalShell(champ?'¡Campeones!':logro?'Logro desbloqueado':'Fin de la liga',`<div class="trophy ${champ?'win':''}">${conf}${champ?cup:crest(c,96)}
+    <h3>${esc(champ?c.name+' gana '+x.nm:logro?x.nm:c.name+' termina '+x.pos+'º')}</h3><p class="sub">${esc(x.txt||'')}</p>
     ${x.lines?`<div class="tlines">${x.lines.map(l=>`<div class="kv"><span>${esc(l[0])}</span><b class="${l[2]||''}">${esc(l[1])}</b></div>`).join('')}</div>`:''}
     <button class="btn pri lg" data-act="trophyok">Continuar</button></div>`,'narrow');
 }

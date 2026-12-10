@@ -195,18 +195,19 @@ function growPro(p,o){
   let up=false;
   const played=playsLately(p)?(p.age<=21?4:p.age<=23?2:1):0.7;
   const mult=GROW_K*(1+o.tech*0.02)*rateOf(p)*o.focus*played*(p.plan!=null?1.5:1)*(p.pos==='GK'?(1+o.gk*0.015):1);
+  const elite=p.ovr>=87?0.3:p.ovr>=83?0.6:1; /* cada escalón de la élite cuesta más */
   if(p.age<=24){
-    if(tickDev(p,mult*1.2))up=true;
-  }else if(p.ovr<p.pot&&Math.random()<(0.02+(p.pot-p.ovr)*0.004)*mult){p.ovr++;up=true;}
+    if(tickDev(p,mult*1.2*elite))up=true;
+  }else if(p.ovr<p.pot&&Math.random()<(0.02+(p.pot-p.ovr)*0.004)*mult*elite){p.ovr++;up=true;}
   // potencial dinámico: sube si juega y rinde, baja si se estanca o se lesiona mucho
   if(p.age>=18&&p.age<=24&&p.where==='first'){
     const idle=idleDays(p)>35;
     if(idle&&p.pot>=p.ovr+4&&Math.random()<0.02){p.pot--;if(o.user)p._why=`Lleva semanas sin jugar: su techo baja (de ${p.pot+1} a ${p.pot}). Dale minutos o cédelo.`;}
     else if(p.inj>=8&&p.pot>p.ovr+2&&Math.random()<0.12){p.pot--;if(o.user)p._why='Una lesión larga frena su proyección: baja su techo.';}
-    else if(p.age<=23&&p.ap>=12&&playsLately(p)&&p.pot<96&&p.pot<p.ovr+14&&Math.random()<0.015*GROW_K){p.pot++;if(o.user)p._why=`Es habitual en el once y rinde (${p.ap} partidos): sube su techo.`;}
+    else if(p.age<=23&&p.ap>=12&&playsLately(p)&&p.pot<88&&p.pot<p.ovr+14&&Math.random()<0.015*GROW_K){p.pot++;if(o.user)p._why=`Es habitual en el once y rinde (${p.ap} partidos): sube su techo.`;}
   }
   if(p.age<=21&&p.known!==false){
-    if(p.lp>=S.t-14&&p.g>=3&&Math.random()<0.02*GROW_K&&p.pot<96){p.pot++;if(o.user)p._why=`Su techo sube: juega a menudo y rinde (${p.g} goles esta temporada).`;}
+    if(p.lp>=S.t-14&&p.g>=3&&Math.random()<0.02*GROW_K&&p.pot<88){p.pot++;if(o.user)p._why=`Su techo sube: juega a menudo y rinde (${p.g} goles esta temporada).`;}
   }
   return up;
 }

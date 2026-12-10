@@ -21,7 +21,7 @@ function slotsPanel(){
   const card=(m,i)=>m?`<div class="slot"><div class="row spread nw"><b>${esc(m.club||'Sin club')}</b><span class="chip">${esc((DIFFS[m.diff]||DIFFS.normal).nm)}</span></div><div class="sub">${esc(m.mgr||'')} · ${m.cc&&LG_BY_CC[m.cc]?LG_BY_CC[m.cc].nm:'—'} · ${esc(m.ylab||seasonLabel(m.Y||2026))} · ${fmtD(m.t)}</div><div class="row" style="margin-top:10px;gap:8px"><button class="btn sm pri" data-act="continue" data-v="${i}">Continuar ${ic('arrow','sm')}</button><button class="btn sm ghost" data-act="expslot" data-v="${i}" aria-label="Exportar carrera ${i+1}">Exportar</button><button class="btn sm ghost" data-act="delslot" data-v="${i}" aria-label="Borrar carrera ${i+1}">Borrar</button></div></div>`
    :`<button class="slot empty" data-act="newworld" data-v="${i}"><span class="code">+</span><b>Nueva carrera</b><span class="sub">Ranura ${i+1} libre</span></button>`;
   const any=j.list.some(x=>x);
-  return `<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="help">Cómo se juega</button></div><div class="lbl" style="margin-top:24px">${any?'Tus carreras':'Empieza'}</div><div class="slots">${j.list.slice(0,NSLOTS).map((m,i)=>card(m,i)).join('')}</div><div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap"><button class="btn" data-act="impbtn">Importar partida desde archivo…</button><input id="importfile" type="file" accept=".gaffer,.json,application/json,application/gzip" hidden><span class="sub">Exporta una partida a un archivo .gaffer para llevarla a otro dispositivo.</span></div>`;
+  return `<div class="row" style="margin-top:14px"><button class="btn sm" data-act="retos">Desafíos</button><button class="btn sm ghost" data-act="help">Cómo se juega</button></div><div class="lbl" style="margin-top:24px">${any?'Tus carreras':'Empieza'}</div><div class="slots">${j.list.slice(0,NSLOTS).map((m,i)=>m?card(m,i):'').concat(free>=0?card(null,free):'').join('')}</div><div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap"><button class="btn" data-act="impbtn">Importar partida desde archivo…</button><input id="importfile" type="file" accept=".gaffer,.json,application/json,application/gzip" hidden><span class="sub">Exporta una partida a un archivo .gaffer para llevarla a otro dispositivo.</span></div>`;
 }
 function renderStart(){
   applyAccent();
@@ -165,7 +165,7 @@ function vHome(){
    <div class="panel"><div class="hd"><h2>Radar de cantera</h2><button class="btn sm ghost" data-tab="acad">Ver todo</button></div>${radarList()}</div></div>
    ${(()=>{const st=userTournStatus();return st.length?`<div class="panel"><div class="hd"><h2>Competiciones</h2><button class="btn sm ghost" data-act="goto" data-v="league:cups">Ver copas</button></div>${st.map(x=>`<div class="kv"><span>${esc(x.nm)}</span><b class="${x.ok?'':'mute'}">${esc(x.st)}</b></div>`).join('')}</div>`:'';})()}
    <div class="panel"><div class="hd"><h2>${esc(lg.nm)}</h2><button class="btn sm ghost" data-tab="league">Tabla completa</button></div>${miniTable(lg,c.id,5)}</div>
-   <div class="panel"><div class="hd"><h2>Noticias</h2></div>${S.news.slice(0,8).map(x=>`<div class="news"><span class="w">${dateOf(x.t).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:'UTC'})}</span><span>${esc(x.txt)}</span></div>`).join('')||'<div class="empty">Sin novedades.</div>'}</div>`;
+   <div class="panel"><div class="hd"><h2>Noticias</h2></div>${S.news.slice(0,4).map(x=>`<div class="news"><span class="w">${dateOf(x.t).toLocaleDateString('es',{day:'numeric',month:'short',timeZone:'UTC'})}</span><span>${esc(x.txt)}</span></div>`).join('')||'<div class="empty">Sin novedades.</div>'}</div>`;
   return h;
 }
 function radarList(){
@@ -179,7 +179,7 @@ function vTeam(){
   if(UI.sub.team==='stats')return h+teamStatsHTML();
   const c=userClub();
   if(UI.sub.team==='squad'){
-    h+=trainReportHTML();
+    
     const order={GK:0,DEF:1,MID:2,FWD:3},all=c.players.map(i=>S.players[i]).sort((a,b)=>order[a.pos]-order[b.pos]||b.ovr-a.ovr),pl=all.filter(p=>UI.f.sq==='ALL'||p.pos===UI.f.sq),xi=new Set(lineup(c.id).xi.map(x=>x.p.id));
     h+=`<div class="panel"><div class="hd"><h2>Plantilla <span class="mute">${all.length}/27</span></h2><span class="sub">Salarios ${EUR(wageBill(c))}/sem</span></div>
     <div class="row spread" style="margin-bottom:10px"><div class="seg" role="group" aria-label="Posición">${['ALL','GK','DEF','MID','FWD'].map(k=>`<button class="${UI.f.sq===k?'on':''}" data-act="sfilter" data-v="${k}">${k==='ALL'?'Todos':POSL[k]}</button>`).join('')}</div>
@@ -189,6 +189,7 @@ function vTeam(){
     ${pl.map(p=>`<tr class="click" data-act="player" data-id="${p.id}"><td>${posTag(p.pos,p)}</td><td><div class="pname"><b>${esc(p.name)} ${xi.has(p.id)?'<span class="chip acc">XI</span>':''}${p.h?' <span class="chip gold">Cantera</span>':''}${p.lock?` <span class="chip">${p.lock==='start'?'Titular':'Descanso'}</span>`:''}${p.tl?' <span class="chip info">En venta</span>':''}</b><span class="sub">${flag(p.nat,11)} ${p.nat} · ${traitOf(p)}${p.inj?` · <span class="bad">Lesión ${p.inj} sem</span>`:''}</span></div></td>
     <td class="n">${p.age}</td><td class="n">${ovrChip(p)}</td><td class="n mute">${p.pot}</td><td style="min-width:70px">${fitBar(p.fit)}</td><td class="n">${p.ap}</td><td class="n">${p.g}</td><td class="n ${p.ce<=S.Y?'warn':''}">${p.ce+1}</td></tr>`).join('')}</table></div>`}
     <p class="sub" style="margin-bottom:0">Toca un jugador para ver su ficha, renovar, vender o fijar su rol.</p></div>`;
+    h+=trainReportHTML();
   }else if(UI.sub.team==='lineup'){
     const L=lineup(c.id),r=ratings(c.id,L,false),ins=c.ins||{};
     const bar=(n,v)=>`<div class="stline"><span>${n}</span><div class="bar neu"><i style="width:${clamp((v-40)*2,0,100)}%"></i></div><b class="num" style="font-size:18px;text-align:right">${Math.round(v)}</b></div>`;
