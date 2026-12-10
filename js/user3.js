@@ -92,7 +92,7 @@ function negPlayer(pid,t){
   const propose=(list,msg)=>{n.deal=list;res.state='counter';res.msg=msg;res.counters=list.map(d=>({l:`${EXACT(d.wage)}/sem${d.sign?' + '+EXACT(d.sign)+' prima':''}`,wage:d.wage,sign:d.sign,years:d.years}));negLog(n,'agent',msg);return res;};
   n.round++;
   negLog(n,'you',`${agreed?'Aceptas: ':'Propones '}${EXACT(t.wage)}/sem durante ${t.years} año${t.years===1?'':'s'}${sign?` y ${EXACT(sign)} de prima de fichaje`:''}.`);
-  const newBill=wageBill(c)+t.wage;
+  const sw=n.agreed&&n.agreed.swap!=null?S.players[n.agreed.swap]:null,newBill=wageBill(c)+t.wage-(sw&&sw.club===S.user?sw.w:0);
   if(newBill>wageLimit(c)&&(n.terms&&n.terms.dest)!=='acad'){res.state='closed';res.msg=`Supera el límite salarial de la directiva (${EXACT(wageLimit(c))}/sem): la masa salarial quedaría en ${EXACT(newBill)}.`;negLog(n,'agent',res.msg);return res;}
   if(!agreed&&sign<A.minSign){
     /* pedir la prima no gasta paciencia, y la propuesta ya incluye un salario que el agente firmará */

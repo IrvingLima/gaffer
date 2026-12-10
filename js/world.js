@@ -285,14 +285,16 @@ function moveTo(p,toId,fee,note){
   p.club=toId;p.where='first';tc.players.push(p.id);tc.budget-=fee;
   p.ce=S.Y+ri(1,4);p.w=Math.max(300,Math.round(Math.max(p.w*0.9,wageOf(p)*rnd(1,1.12))/100)*100);p.lock=null;
   delete p.vc;if(S.short.includes(p.id)&&false)0;
-  if(fc&&fc.players.length<21&&fc.id!==S.user)refillClub(fc);
+  if(fc&&fc.id!==S.user&&(fc.players.length<21||(p.pos==='GK'&&fc.players.filter(i=>S.players[i].pos==='GK').length<2)))refillClub(fc);
   if(tc.players.length>27&&tc.id!==S.user)releaseWorst(tc);
 }
 function refillClub(c,min){
   min=min||22;
-  while(c.players.length<min){
+  const gks=()=>c.players.filter(i=>S.players[i].pos==='GK').length;
+  while(c.players.length<min||(c.id!==S.user&&gks()<2)){
     const need=['GK','DEF','MID','FWD'].map(pos=>[pos,c.players.filter(i=>S.players[i].pos===pos).length]);
-    const [pos]=need.sort((a,b)=>a[1]/(a[0]==='GK'?2:a[0]==='DEF'?6:a[0]==='MID'?6:4)-b[1]/(b[0]==='GK'?2:b[0]==='DEF'?6:b[0]==='MID'?6:4))[0];
+    let [pos]=need.sort((a,b)=>a[1]/(a[0]==='GK'?2:a[0]==='DEF'?6:a[0]==='MID'?6:4)-b[1]/(b[0]==='GK'?2:b[0]==='DEF'?6:b[0]==='MID'?6:4))[0];
+    if(c.players.length>=min)pos='GK';
     const fa=S.free.length>120?S.free.map(i=>S.players[i]).filter(p=>p&&p.pos===pos&&p.ovr>=clubQ(c)-9).sort((a,b)=>b.ovr-a.ovr)[0]:null;
     if(fa){S.free=S.free.filter(i=>i!==fa.id);fa.club=c.id;fa.where='first';fa.ce=S.Y+ri(1,2);fa.w=Math.round(wageOf(fa)/100)*100;c.players.push(fa.id);}
     else{const p=mkPlayer(pos,clubQ(c)-6,17,20,pickNat(c.cc),c.id,{yq:1});p.where='first';S.players[p.id]=p;c.players.push(p.id);}
@@ -306,7 +308,7 @@ function aiTransfers(tries){
   while(tries-->0){
     const c=pick(S.clubs);if(c.id===S.user||!winOpen(c.cc,S.t)||c.players.length>=27)continue;
     const cnt={GK:0,DEF:0,MID:0,FWD:0};c.players.forEach(i=>cnt[S.players[i].pos]++);
-    let need=null;[['GK',2],['DEF',6],['MID',6],['FWD',4]].forEach(([p,m])=>{if(cnt[p]<m)need=p;});
+    let need=null;[['GK',2],['DEF',6],['MID',6],['FWD',4]].forEach(([p,m])=>{if(!need&&cnt[p]<m)need=p;}); /* el portero manda */
     if(!need&&Math.random()>0.45)continue;
     const pos=need||pick(['DEF','MID','FWD','MID','DEF','FWD','GK']);
     const mine=c.players.map(i=>S.players[i]).filter(p=>p.pos===pos).sort((a,b)=>b.ovr-a.ovr);
@@ -314,7 +316,7 @@ function aiTransfers(tries){
     let best=null,bestFee=0;
     for(let k=0;k<26;k++){
       const oc=pick(S.clubs);if(oc.id===c.id||oc.id===S.user||!winOpen(oc.cc,S.t)||oc.players.length<=21)continue;
-      const p=S.players[pick(oc.players)];if(!p||p.pos!==pos||p.ovr<th)continue;
+      const p=S.players[pick(oc.players)];if(!p||p.pos!==pos||p.ovr<th||p.pre||p.lo)continue;
       const fee=Math.round(valueOf(p)*rnd(1.0,1.3)/1000)*1000;
       if(fee>c.budget*0.7||p.w>c.wageCap*0.12)continue;
       if(!best||p.ovr>best.ovr){best=p;bestFee=fee;}

@@ -85,7 +85,7 @@ const heat=p=>{const s=p.ls||newLs();return s.g+s.a*0.6+s.cs*0.4+(p.sg||0)*4;};
 offersForUser=function(){
   const c=userClub();if(!c||!winOpen(c.cc,S.t))return;
   const open=S.inbox.filter(m=>m.ty==='offer'&&!m.done);if(open.length>=3)return;
-  const free=c.players.map(i=>S.players[i]).filter(x=>x&&!x.nb&&!x.lo&&!lockDays(x)&&!(x.src==='free'&&S.t-(x.since||0)<365)&&!open.some(m=>m.pid===x.id));
+  const free=c.players.map(i=>S.players[i]).filter(x=>x&&!x.nb&&!x.lo&&!lockDays(x)&&!noOffers(x)&&!(x.src==='free'&&S.t-(x.since||0)<365)&&!open.some(m=>m.pid===x.id));
   if(!free.length)return;
   const tl=free.filter(x=>x.tl),hot=free.slice().sort((a,b)=>(heat(b)+valueOf(b)/3e6)-(heat(a)+valueOf(a)/3e6)).slice(0,8);
   const form=Math.min(0.08,hot.slice(0,3).reduce((s,p)=>s+heat(p),0)*0.0015);
@@ -101,7 +101,6 @@ offersForUser=function(){
   const b=pick(buyers),cap=resaleCap(p);
   /* los clubes grandes pueden financiar una operación algo mayor que su caja */
   fee=Math.min(cap,fee,Math.max(Math.round(v*0.75),Math.round(b.budget*1.2)));fee=Math.max(1000,Math.round(fee/1000)*1000);
-  if(fee<v*0.75)return; /* recién fichado: su tope de reventa no da para una oferta seria */
   const max=Math.max(fee,Math.min(Math.round(cap*1.08)||Infinity,Math.round(fee*rnd(1.05,1.25)/1000)*1000));
   if(Math.random()<0.15){
     const qs=b.players.map(x=>S.players[x]).filter(q=>q&&q.age<=30&&valueOf(q)>=fee*0.3&&valueOf(q)<=fee*0.85&&q.ovr>=p.ovr-9&&!q.inj);

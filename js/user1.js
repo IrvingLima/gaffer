@@ -165,6 +165,8 @@ function resaleCap(p){
   const base=p.paid>0?p.paid:valueOf(p)*0.4;
   return Math.round(base*(1.05+0.1*grown)/1000)*1000;
 }
+/* con ese tope nadie puede hacer una oferta seria (menos del 75 % del valor) */
+const noOffers=p=>resaleCap(p)<valueOf(p)*0.75;
 function sellPrice(p){
   // un agente libre recién fichado no se revende con beneficio: los intermediarios y el mercado se llevan su parte
   const base=(p.where==='acad'?0.9:0.5)*((p.src==='free'&&S.t-(p.since||0)<365)?0.4:1);
