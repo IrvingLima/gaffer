@@ -28,10 +28,12 @@ async function exportSlot(sl){
   document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},1500);
   toast(`Partida exportada (${(blob.size/1e6).toFixed(1)} MB).`);
 }
+/* un archivo importado es ajeno: sus textos no pueden abrir etiquetas ni salirse de un atributo */
+const cleanImported=(k,v)=>typeof v==="string"?v.replace(/</g,"‹").replace(/>/g,"›").replace(/"/g,"”"):v;
 async function importSaveFile(file,slot){
   try{
     toast('Leyendo archivo…');
-    const text=await gunzipBuffer(await file.arrayBuffer()),data=JSON.parse(text);
+    const text=await gunzipBuffer(await file.arrayBuffer()),data=JSON.parse(text,cleanImported);
     if(!data||data.v!==4||!worldOk(data)){toast('Ese archivo no es una partida de esta versión (o es de un mundo distinto).');return false;}
     data.slot=slot;S=data;await flushSave();
     S=null;UI.menu=true;render();toast('Partida importada en la ranura '+(slot+1)+'.');return true;
