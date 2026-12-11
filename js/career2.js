@@ -35,7 +35,10 @@ function matchBook(M,league){
 }
 /* al cerrar la temporada las cifras de liga vuelven a cero */
 const _closeStats=closeStats;
-closeStats=function(p){_closeStats(p);delete p.ls;p.pf=(p.pf||0)*0.5;p.sg=0;p.sd=0;};
+closeStats=function(p){_closeStats(p);
+  /* la temporada que acaba sigue contando en el mercado siguiente */
+  if(p.ls&&p.ls.pj)p.prev={...p.ls,sg:p.sg||0};else delete p.prev;
+  delete p.ls;p.pf=(p.pf||0)*0.5;p.sg=0;p.sd=0;};
 
 /* ---------- economía de tu club ---------- */
 const weeklyCosts=c=>wageBill(c)+(S.staff&&S.staff.hired?S.staff.hired.reduce((s,x)=>s+x.w,0):0)+(S.ac?academyCost():0);
@@ -81,24 +84,39 @@ const _applyIdentity=applyIdentity;
 applyIdentity=function(){_applyIdentity();const c=userClub();if(c&&S.eco!==1&&S.staff&&S.ac)initEconomy(c);};
 
 /* ---------- ofertas por tus jugadores: llegan solas, sobre todo si rinden ---------- */
-const heat=p=>{const s=p.ls||newLs();return s.g+s.a*0.6+s.cs*0.4+(p.sg||0)*4;};
+/* la temporada con la que te juzgan: la actual, o la anterior mientras la nueva apenas empieza */
+const seasonOf=p=>{const s=p.ls;if(s&&s.pj>=10)return {...s,sg:p.sg||0};return p.prev||(s?{...s,sg:p.sg||0}:{...newLs(),sg:p.sg||0});};
+const heat=p=>{const s=seasonOf(p);return s.g+s.a*0.6+s.cs*0.4+(s.sg||0)*4;};
+/* destacado: buenas cifras por partido, o joven con margen que ya juega */
+const OUT_MIN={GK:0.17,DEF:0.2,MID:0.3,FWD:0.4};
+function standout(p){
+  const s=seasonOf(p);if(!(s.pj>=10))return false;
+  const rate=(s.g+s.a*0.7+(p.pos==='GK'||p.pos==='DEF'?s.cs*0.5:0))/s.pj;
+  return rate>=OUT_MIN[p.pos]||(p.age<=23&&p.pot-p.ovr>=6)||s.sg>=2;
+}
 offersForUser=function(){
   const c=userClub();if(!c||!winOpen(c.cc,S.t))return;
   const open=S.inbox.filter(m=>m.ty==='offer'&&!m.done);if(open.length>=3)return;
-  const free=c.players.map(i=>S.players[i]).filter(x=>x&&!x.nb&&!x.lo&&!lockDays(x)&&!noOffers(x)&&!(x.src==='free'&&S.t-(x.since||0)<365)&&!open.some(m=>m.pid===x.id));
+  const free=c.players.map(i=>S.players[i]).filter(x=>x&&!x.nb&&!x.lo&&!lockDays(x)&&!noOffers(x)&&!(x.src==='free'&&S.t-(x.since||0)<365&&!proven(x))&&!open.some(m=>m.pid===x.id));
   if(!free.length)return;
   const tl=free.filter(x=>x.tl),hot=free.slice().sort((a,b)=>(heat(b)+valueOf(b)/3e6)-(heat(a)+valueOf(a)/3e6)).slice(0,8);
   const form=Math.min(0.08,hot.slice(0,3).reduce((s,p)=>s+heat(p),0)*0.0015);
-  if(Math.random()>(tl.length?0.25:0.07+form))return;
-  const p=tl.length&&Math.random()<0.65?pick(tl):Math.random()<0.7?pick(hot):pick(free);if(!p)return;
-  const v=valueOf(p),boost=p.tl?0:Math.min(0.35,heat(p)*0.008);
+  /* cada ventana, hasta 2 destacados reciben al menos un interesado en sus primeras semanas */
+  const W=winInfo(c.cc,S.t).closes,due=free.filter(x=>x.bidW!==W&&standout(x)).sort((a,b)=>heat(b)+(b.pot-b.ovr)-heat(a)-(a.pot-a.ovr)).slice(0,2);
+  const star=due.length&&c.players.filter(i=>S.players[i].bidW===W).length<2&&Math.random()<0.15?due[0]:null;
+  if(!star&&Math.random()>(tl.length?0.2:0.04+form*0.5))return;
+  const p=star||(tl.length&&Math.random()<0.65?pick(tl):Math.random()<0.7?pick(hot):pick(free));if(!p)return;
+  const top=standout(p);if(top)p.bidW=W;
+  const v=valueOf(p),boost=p.tl?0:Math.min(0.5,heat(p)*0.008+(top&&p.age<=23?Math.max(0,p.pot-p.ovr)*0.015:0));
   let fee=Math.round(v*rnd(0.95,1.2)*(1+boost)/1000)*1000;
   const others=S.clubs.filter(b=>b.id!==c.id&&winOpen(b.cc,S.t)&&b.players.length<27&&b.skill>=c.skill-12);
   let buyers=others.filter(b=>b.budget>=fee&&b.rep>=c.rep-15);
   if(!buyers.length)buyers=others.filter(b=>b.budget>=v*0.8);
   if(!buyers.length){buyers=others.slice().sort((a,b)=>b.budget-a.budget).slice(0,5);}
   if(!buyers.length)return;
-  const b=pick(buyers),cap=resaleCap(p);
+  /* a un destacado lo buscan clubes más grandes que el tuyo donde tenga nivel o recorrido */
+  const big=top?buyers.filter(b=>b.rep>c.rep&&b.budget*1.2>=v&&(p.ovr>=clubQ(b)-8||(p.age<=23&&p.pot>=clubQ(b)+3))):[];
+  const b=pick(big.length?big:buyers),cap=resaleCap(p);
   /* los clubes grandes pueden financiar una operación algo mayor que su caja */
   fee=Math.min(cap,fee,Math.max(Math.round(v*0.75),Math.round(b.budget*1.2)));fee=Math.max(1000,Math.round(fee/1000)*1000);
   const max=Math.max(fee,Math.min(Math.round(cap*1.08)||Infinity,Math.round(fee*rnd(1.05,1.25)/1000)*1000));

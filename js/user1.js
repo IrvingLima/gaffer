@@ -160,12 +160,14 @@ const lockDays=p=>(p.since!=null&&!p.h)?Math.max(0,84-(S.t-p.since)):0;
 const contractF=p=>p.ce<=S.Y?0.55:p.ce===S.Y+1?0.85:1;
 /* durante un año, nadie paga mucho más de lo que acabas de pagar salvo que el jugador haya subido de nivel */
 function resaleCap(p){
-  if(p.paidAt==null||S.t-p.paidAt>365)return Infinity;
+  if(p.paidAt==null||S.t-p.paidAt>365||proven(p))return Infinity;
   const grown=Math.max(0,p.ovr-(p.paidOvr||p.ovr));
   const base=p.paid>0?p.paid:valueOf(p)*0.4;
   return Math.round(base*(1.05+0.1*grown)/1000)*1000;
 }
 /* con ese tope nadie puede hacer una oferta seria (menos del 75 % del valor) */
+/* tras media temporada destacando, el precio de compra ya no limita lo que ofrecen */
+const proven=p=>p.paidAt!=null&&S.t-p.paidAt>=150&&((p.ls&&p.ls.pj>=10)||S.t-p.paidAt>=300)&&typeof standout==='function'&&standout(p); /* las cifras tienen que ser contigo */
 const noOffers=p=>resaleCap(p)<valueOf(p)*0.75;
 function sellPrice(p){
   // un agente libre recién fichado no se revende con beneficio: los intermediarios y el mercado se llevan su parte

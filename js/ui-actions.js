@@ -84,6 +84,7 @@ function mSummary(){
    <div class="obj"><span class="ck ${u.rankOk?'ok':'no'}">${u.rankOk?ic('check','sm'):ic('x','sm')}</span><div><b>${esc(u.rtxt||'')}</b></div></div>
    <div class="obj"><span class="ck ${u.youthOk?'ok':'no'}">${u.youthOk?ic('check','sm'):ic('x','sm')}</span><div><b>Canteranos con minutos</b><div class="sub">${u.yd}/${u.yTarget}</div></div></div>
    <div class="obj"><span class="ck ${u.finOk?'ok':'no'}">${u.finOk?ic('check','sm'):ic('x','sm')}</span><div><b>Presupuesto positivo</b></div></div>
+   ${(m.goals||[]).map(g=>`<div class="obj"><span class="ck ${g.ok?'ok':'no'}">${g.ok?ic('check','sm'):ic('x','sm')}</span><div><b>${esc(g.txt)}</b><div class="sub">${g.prog}</div></div></div>`).join('')}
    ${(m.tn||[]).map(x=>`<div class="obj"><span class="ck ${x.champ?'ok':''}">${x.champ?ic('check','sm'):''}</span><div><b>${esc(x.nm)}</b><div class="sub">${esc(x.txt)}</div></div></div>`).join('')}
    ${u.top.length?`<h3 style="margin-top:12px">Goleadores del club</h3>${u.top.map(t=>`<div class="kv"><span>${esc(t.n)}</span><b>${t.g} goles · ${t.ap} part.</b></div>`).join('')}`:''}`:''}
    <h3 style="margin-top:12px">Campeones</h3>${m.champs.map(x=>`<div class="kv"><span>${LG_BY_CC[x.cc].nm} · ${esc(x.lg)}</span><b>${esc(x.club)}</b></div>`).join('')}

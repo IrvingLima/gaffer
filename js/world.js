@@ -188,7 +188,7 @@ function playRound(lg,r){
 function leagueVerdict(lg){
   const c=userClub(),T=lg.tab[c.id],pos=posOf(c.id),o=S.obj||{},champ=pos===1,okRank=pos<=o.rank,deb=youthDebuts();
   (S.celebrate=S.celebrate||[]).push({champ,pos,nm:'la '+lg.nm,txt:champ?'Primer puesto al terminar la última jornada.':okRank?'Objetivo de liga cumplido.':'No se alcanzó el objetivo de liga.',
-    lines:[['Balance',`${T.w}V ${T.d}E ${T.l}D · ${T.pts} pts`],['Goles',`${T.gf} a favor · ${T.ga} en contra`],['Objetivo de liga',okRank?'Cumplido':'Fallado',okRank?'good':'bad'],['Canteranos con minutos',`${deb}/${o.youth||0}`,deb>=(o.youth||0)?'good':'bad'],['Confianza de la directiva',Math.round(c.board)+'%']]});
+    lines:[['Balance',`${T.w}V ${T.d}E ${T.l}D · ${T.pts} pts`],['Goles',`${T.gf} a favor · ${T.ga} en contra`],['Objetivo de liga',okRank?'Cumplido':'Fallado',okRank?'good':'bad'],...(typeof goalState==='function'?goalState().map(g=>[g.txt,g.ok?'Cumplido':'Fallado',g.ok?'good':'bad']):[]),...(o.youth?[['Canteranos con minutos',`${deb}/${o.youth}`,deb>=o.youth?'good':'bad']]:[]),['Confianza de la directiva',Math.round(c.board)+'%']]});
   news(champ?`¡${c.name} campeón de ${lg.nm}!`:`${c.name} cierra ${lg.nm} en el puesto ${pos}.`,'c');
 }
 function commitUserMatch(M){
