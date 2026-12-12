@@ -27,6 +27,8 @@ const fmtD=(t,long)=>dateOf(t).toLocaleDateString('es',{weekday:long?'long':unde
 const seasonLabel=(Y,cal)=>cal?String(Y):`${Y}/${String((Y+1)%100).padStart(2,'0')}`;
 const userSeasonLabel=()=>{const c=S&&S.user!=null?S.clubs[S.user]:null;if(c&&calOf(c.cc)){const lg=S.leagues[c.lg];return String(lg&&lg.Y?lg.Y:S.Y);}return seasonLabel(S.Y);};
 const userYear=()=>{const c=S&&S.user!=null?S.clubs[S.user]:null;if(c&&calOf(c.cc)){const lg=S.leagues[c.lg];if(lg&&lg.Y)return lg.Y;}return S.Y;};
+/* año en el que vence el contrato: ligas de año natural cierran en diciembre, el resto el 30 de junio */
+const expY=p=>{const c=p.club!=null&&S.clubs[p.club];return c&&calOf(c.cc)&&S.leagues[c.lg]?S.leagues[c.lg].Y:S.Y;};
 const seasonKey=()=>{const c=S&&S.user!=null?S.clubs[S.user]:null;return c&&calOf(c.cc)?(S.sumN||0):S.Y*1000+(S.sumN||0);};
 const DIFFS={
   easy:{nm:'Relajado',d:'Más margen salarial y presupuesto, rivales menos agresivos.',wage:1.45,budget:1.6,rival:0.5,ask:0.92},
@@ -179,7 +181,7 @@ async function unpackWorld(d){
   if(d.pack==='json')return JSON.parse(d.text);
   return JSON.parse(await new Response(new Blob([d.buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
-const worldOk=s=>!!(s&&s.leagues&&LEAGUES.every(L=>s.leagues.some(l=>l.cc===L.cc)));
+const worldOk=s=>!!(s&&s.leagues&&s.leagues.some(l=>l.cc==='ES'));
 async function loadSaveAsync(slot){
   try{
     const j=slotsMeta(),sl=slot==null?j.last:slot;

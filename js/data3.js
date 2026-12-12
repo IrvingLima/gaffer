@@ -6,9 +6,12 @@ LEAGUES.push(
  mk('BR','Brasil',[20,20,16,16],[[62,78],[52,62],[42,52],[32,42]],[4,12],[12,3],[[1,2,4,30],[7,1,8,31]],4,0.8),
  mk('AR','Argentina',[20,20,16,16],[[60,74],[50,60],[40,50],[30,40]],[2,6],[12,15],[[1,1,2,28],[7,1,9,1]],3,0.5),
  mk('MX','México',[18,18,16,16],[[58,72],[48,58],[38,48],[30,38]],[1,10],[12,6],[[1,1,1,31],[6,1,7,31],[12,1,12,31]],2,0.7),
- mk('US','EE. UU.',[20,18,16,16],[[56,70],[46,56],[38,46],[30,38]],[2,22],[11,30],[[1,15,4,24],[7,1,8,31]],2,0.9)
+ mk('US','EE. UU.',[20,18,16,16],[[56,70],[46,56],[38,46],[30,38]],[2,22],[11,1],[[1,15,4,24],[7,1,8,31]],2,0.9)
 );
 LEAGUES.forEach(L=>{LG_BY_CC[L.cc]=L;});
+LG_BY_CC.MX.lig={halves:2,legs:2,nm:['Liguilla del Clausura','Liguilla del Apertura']};
+LG_BY_CC.AR.lig={halves:2,legs:1,nm:['Playoffs del Apertura','Playoffs del Clausura']};
+LG_BY_CC.US.lig={halves:1,legs:1,nm:['Playoffs de la MLS']};
 Object.assign(T1,{
 BR:[['São Paulo','Ipiranga',W,'#d4161d'],['São Paulo','Parque','#1f8a3c',W],['São Paulo','Corinto',K,W],['Río de Janeiro','Guanabara','#d4161d',K],['Río de Janeiro','Tijuca',K,W],['Río de Janeiro','Carioca',W,K],['Río de Janeiro','Laranjeiras','#1f8a3c','#7a1f3a'],['Belo Horizonte','Serra',K,W],['Belo Horizonte','Pampulha','#1a3a8c',W],['Porto Alegre','Guaíba','#6cabdd',K],['Porto Alegre','Orla','#d4161d',W],['Curitiba','Pinheiro','#d4161d',K],['Salvador','Pelourinho','#1a3a8c','#d4161d'],['Recife','Capibaribe','#d4161d',K],['Fortaleza','Jangada','#1a3a8c','#d4161d'],['Goiânia','Cerrado','#1f8a3c',W],['Santos','Cais',W,K],['Campinas','Bandeirante','#1f8a3c',K],['Belém','Amazonas','#1a3a8c',W],['Cuiabá','Pantanal','#1f8a3c','#f2c200']],
 AR:[['Buenos Aires','Puerto','#1a3a8c',W],['Buenos Aires','Núñez','#d4161d',K],['Avellaneda','Ribera','#d4161d',W],['Avellaneda','Cancha','#1a3a8c',W],['Buenos Aires','Boedo','#1a3a8c','#d4161d'],['Buenos Aires','Caballito','#1f8a3c',W],['La Plata','Bosque',W,'#1a3a8c'],['La Plata','Ciudad','#1a3a8c','#d4161d'],['Rosario','Parque','#d4161d',K],['Rosario','Gigante','#1a3a8c','#f2c200'],['Córdoba','Docta','#6cabdd',W],['Córdoba','Alta','#1a3a8c',W],['Mendoza','Cordillera','#1a3a8c',W],['Tucumán','Jardín','#6cabdd',W],['Santa Fe','Litoral','#d4161d',W],['Mar del Plata','Mar','#f2c200',K],['Salta','Norte','#1a3a8c',W],['Lanús','Granate','#7a1f3a',W],['Quilmes','Cervecero',W,'#1a3a8c'],['Banfield','Taladro','#1f8a3c',W]],

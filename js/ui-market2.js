@@ -37,7 +37,7 @@ function presetCounts(){
   S.clubs.forEach(cl=>{if(cl.id===S.user)return;cl.players.forEach(id=>{const p=S.players[id];if(!p||!canSignNow(p))return;
     v.ALL++;const fee=estFee(p),aff=fee<=c.budget;
     if(aff){v.cheap++;if(midOvr(p)>=c.skill-2&&estWage(p)<=room)v.reach++;if(p.age<=22&&midPot(p)-midOvr(p)>=8&&midPot(p)>=c.skill+4)v.gems++;if(p.age>=29&&midOvr(p)>=c.skill-8)v.vets++;}
-    if(p.ce<=S.Y)v.exp++;});});
+    if(p.ce<=expY(p))v.exp++;});});
   _pc={k:key,v};return v;
 }
 function activeFilters(F){return ['pos','sp','nat','cc'].filter(k=>F[k]!=='ALL').length+(F.maxAge<40?1:0)+(F.minOvr>0?1:0)+(F.minPot>0?1:0)+(typeof F.price==='number'?1:0)+(F.q?1:0);}
@@ -58,7 +58,7 @@ function marketCard(p,free){
   const reach=reachOf(p),lgn=cl?`${LG_BY_CC[cl.cc].nm} · ${S.leagues[cl.lg].tier}ª div.`:'',s=seen(p);
   const pot=s.e2===0?p.pot:midPot(p),ovr=midOvr(p);
   const rcls=reach===3?'ok':reach===0?'no':'mid',rtxt=reach===3?'Alcanzable':reach===2?'Salario ✗':reach===1?'Caro':'Fuera de alcance';
-  const chips=[cmpBadge(p),free?'<span class="chip info">Agente libre</span>':p.ce<=S.Y?'<span class="chip warn">Acaba contrato</span>':'',p.age<=21&&pot-ovr>=10?'<span class="chip gold">Perla</span>':'',(p.ps||[]).slice(0,1).map(k=>s.k>=40&&PLAYSTYLES[k]?`<span class="chip ps">${PLAYSTYLES[k].nm}</span>`:'').join('')].join('');
+  const chips=[cmpBadge(p),free?'<span class="chip info">Agente libre</span>':p.ce<=expY(p)?'<span class="chip warn">Acaba contrato</span>':'',p.age<=21&&pot-ovr>=10?'<span class="chip gold">Perla</span>':'',(p.ps||[]).slice(0,1).map(k=>s.k>=40&&PLAYSTYLES[k]?`<span class="chip ps">${PLAYSTYLES[k].nm}</span>`:'').join('')].join('');
   return `<article class="mcard ${t}" data-act="player" data-id="${p.id}" tabindex="0">
    <div class="mc-top"><div class="mc-ovr ${t} ${rg?'rg':''}"><b>${showOvr(p)}</b><small>${p.sp?SPL[p.sp]:POSL[p.pos]}</small></div>
     <div class="mc-id"><b class="ellip">${esc(p.name)}${deltaChip(p)}</b><div class="sub">${flag(p.nat,11)} ${NAT[p.nat]?NAT[p.nat].nm:p.nat} · ${p.age} años</div>

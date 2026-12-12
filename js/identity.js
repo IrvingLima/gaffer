@@ -155,7 +155,7 @@ const CITYFIX={'Benfica Norte':'Odemira','Marítimo':'Machico','Nacional':'Santa
 [T2CITY,T3CITY,T4CITY].forEach(T=>Object.keys(T).forEach(cc=>{T[cc]=T[cc].split(',').map(x=>CITYFIX[x]||x).join(',');}));
 /* nombres originales (v4.45) y se sustituyen por los nuevos */
 const OLD_T1={};
-Object.keys(T1).forEach(cc=>{OLD_T1[cc]=T1[cc].map(d=>[d[0],d[1]]);const n=T1NAMES[cc].split(',');T1[cc].forEach((d,i)=>{const [city,suf]=n[i].split('|');d[0]=city;d[1]=suf;});});
+Object.keys(T1).forEach(cc=>{OLD_T1[cc]=T1[cc].map(d=>[d[0],d[1]]);const n=(T1NAMES[cc]||'').split(',');T1[cc].forEach((d,i)=>{if(!n[i])return;const [city,suf]=n[i].split('|');d[0]=city;d[1]=suf;});});
 T1.MX[0][2]='#f2c200';T1.MX[0][3]='#1a3a8c';T1.MX[2][2]='#1a3a8c';T1.MX[2][3]='#f2f2f0';
 /* posición de cada club al generarse el mundo (el orden de los identificadores es siempre el mismo) */
 function identSlots(){const out=[];LEAGUES.forEach(L=>L.t.forEach((T,ti)=>{for(let i=0;i<T[1];i++)out.push([L.cc,ti,i]);}));return out;}

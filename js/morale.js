@@ -17,7 +17,7 @@ function moraleClub(c,mine){
     else if(!played&&p.age<=21){d-=0.8;why.push(['dn','Quiere minutos para crecer']);}
     if(res>0){d+=0.5*res;why.push(['up','Buenos resultados del equipo']);}else if(res<0){d+=0.5*res;why.push(['dn','Malos resultados del equipo']);}
     if(p.ovr>=65&&p.w<wageOf(p)*0.75){d-=1;why.push(['dn','Cobra menos de lo que vale']);}
-    if(p.ce<=S.Y&&mo>=3&&mo<=6){d-=0.6;why.push(['dn','Su contrato termina en junio']);}
+    if(p.ce<=expY(p)&&mo>=3&&mo<=6){d-=0.6;why.push(['dn','Su contrato termina en junio']);}
     d+=(70-p.mo)*0.05;
     p.mo=clamp(Math.round((p.mo+d)*10)/10,0,100);
     if(mine)p.mr=why.slice(0,3);

@@ -12,7 +12,7 @@ const penWin=(M)=>{let h=0,a=0;for(let i=0;i<5;i++){if(Math.random()<0.76)h++;if
 function buildTournaments(qual){
   // las copas de países de año natural no se reinician el 30 de junio: tienen su propio ciclo
   const keepT={},keepE={},old=S.tn||{},oev=S.ev||{};
-  LEAGUES.forEach(L=>{if(L.cal&&old['cup:'+L.cc])keepT['cup:'+L.cc]=old['cup:'+L.cc];});
+  LEAGUES.forEach(L=>{if(L.cal&&old['cup:'+L.cc])keepT['cup:'+L.cc]=old['cup:'+L.cc];Object.keys(old).forEach(k=>{if(L.cal&&k.startsWith('lig:'+L.cc))keepT[k]=old[k];});});
   Object.keys(oev).forEach(t=>{const k=oev[t].filter(e=>keepT[e.tid]);if(k.length)keepE[t]=k;});
   S.tn=keepT;S.ev=keepE;
   LEAGUES.forEach(L=>{if(!L.cal)createCup(L.cc);else if(!keepT['cup:'+L.cc]){const l1=S.leagues.find(l=>l.cc===L.cc&&l.tier===1);createCup(L.cc,l1?l1.Y:S.Y);}});
@@ -48,6 +48,31 @@ function drawKO(T,r){
   byes.forEach(id=>rd.ties.push({a:id,b:null,bye:true,w:id,legs:[]}));
   rd.m=m;
 }
+/* ----- liguilla / playoffs de las ligas americanas ----- */
+function createLig(cc,h){
+  const L=LG_BY_CC[cc],F=L.lig,lg=S.leagues.find(l=>l.cc===cc&&l.tier===1),top=sortedTable(lg).slice(0,8).map(r=>r.id);
+  const T={id:'lig:'+cc+':'+h,nm:F.nm[h],kind:'lig',cc,Y:lg.Y,stage:'ko',teams:top.slice(),alive:top.slice(),rounds:[],out:{},champion:null,n:8};
+  let d=S.t+3;
+  [8,4,2].forEach((m,r)=>{
+    const dates=F.legs===2?[d,d+4]:[d];d+=F.legs===2?8:5;
+    T.rounds.push({nm:roundName(m,m/2),m,after:m/2,legs:F.legs,dates,ties:null,done:false,neutral:false});
+    dates.forEach((t,leg)=>regEv(t,{tid:T.id,type:'ko',r,leg}));
+  });
+  /* 1º-8º, 4º-5º, 2º-7º y 3º-6º; a doble partido el mejor clasificado cierra en casa */
+  T.rounds[0].ties=[[0,7],[3,4],[1,6],[2,5]].map(([x,y])=>({a:top[F.legs===2?y:x],b:top[F.legs===2?x:y],legs:[],w:null}));
+  S.tn[T.id]=T;return T;
+}
+function ligDay(L){
+  if(!L.lig)return;
+  const lg=S.leagues.find(l=>l.cc===L.cc&&l.tier===1);if(!lg||!lg.lig)return;
+  for(let h=0;h<L.lig.halves;h++){
+    const need=L.lig.halves===2?(h+1)*(lg.ids.length-1):lg.sched.length,T=S.tn['lig:'+L.cc+':'+h];
+    if(lg.rd<need||(T&&T.Y===lg.Y))continue;
+    createLig(L.cc,h);
+    if(h===0&&L.lig.halves===2){const yt=lg.yt;lg.h1=lg.tab;resetTables(lg);lg.yt=yt;news(`Arranca la ${L.lig.nm[0]}. La tabla vuelve a cero para el siguiente torneo.`,'s');}
+  }
+}
+const ligPending=(L,lg)=>{if(!L.lig||!lg.lig)return false;const T=S.tn['lig:'+L.cc+':'+(L.lig.halves-1)];return !(T&&T.Y===lg.Y&&T.champion!=null);};
 /* ----- competiciones continentales ----- */
 function qualifyBySkill(){
   const q={};LEAGUES.forEach(L=>{q[L.cc]=S.leagues.find(l=>l.cc===L.cc&&l.tier===1).ids.slice().sort((a,b)=>S.clubs[b].skill-S.clubs[a].skill||S.clubs[b].rep-S.clubs[a].rep);});return q;
@@ -154,17 +179,17 @@ function tryFinishRound(T,r,leg){
   const losers=rd.ties.filter(t=>!t.bye).map(t=>t.w===t.a?t.b:t.a);
   losers.forEach(id=>{T.out[id]=rd.m;});
   T.alive=rd.ties.map(t=>t.w);
-  const pm=T.kind==='cup'?[0.25,0.3,0.4,0.55,0.8,1.2,2.0]:[2,3,4,6];
-  T.alive.forEach(id=>{const c=S.clubs[id];if(rd.ties.find(t=>t.w===id&&t.bye))return;c.budget+=Math.round((c.tv+c.sp)*(pm[Math.min(r,pm.length-1)])*(T.kind==='cup'?1:1));});
+  const pm=T.kind!=='cont'?[0.25,0.3,0.4,0.55,0.8,1.2,2.0]:[2,3,4,6];
+  T.alive.forEach(id=>{const c=S.clubs[id];if(rd.ties.find(t=>t.w===id&&t.bye))return;c.budget+=Math.round((c.tv+c.sp)*(pm[Math.min(r,pm.length-1)]));});
   if(r===T.rounds.length-1){T.champion=T.alive[0];T.out[T.champion]=1;crown(T);}
   else if(T.kind==='cup'||T.rounds[r+1]){T.alive=rd.ties.map(t=>t.w);drawKO(T,r+1);}
 }
 function crown(T){
-  const c=S.clubs[T.champion];c.budget+=Math.round((c.tv+c.sp)*(T.kind==='cup'?3:T.id==='CL'?10:5));
-  S.hist.tn=S.hist.tn||[];S.hist.tn.push({Y:T.Y,id:T.id,nm:T.nm,champ:c.name,cid:c.id,cal:T.kind==='cup'&&calOf(T.cc)});
+  const c=S.clubs[T.champion];c.budget+=Math.round((c.tv+c.sp)*(T.kind!=='cont'?3:T.id==='CL'?10:5));
+  S.hist.tn=S.hist.tn||[];S.hist.tn.push({Y:T.Y,id:T.id,nm:T.nm,champ:c.name,cid:c.id,cal:T.kind!=='cont'&&calOf(T.cc)});
   if(T.champion===S.user){(S.celebrate=S.celebrate||[]).push({champ:true,nm:'la '+T.nm,txt:'Tu club levanta el trofeo. La directiva está encantada.'});S.mgr.trophies=(S.mgr.trophies||0)+1;c.rep=Math.min(95,c.rep+(T.kind==='cup'?2:4));c.board=Math.min(100,c.board+(T.kind==='cup'?5:8));S.mgr.rep=Math.min(98,S.mgr.rep+(T.kind==='cup'?2:4));
     inbox({ty:'info',title:`¡Campeón de la ${T.nm}!`,body:`Tu club levanta la ${T.nm}. La directiva está encantada.`});}
-  news(`${c.name} gana la ${T.nm} ${seasonLabel(T.Y,T.kind==='cup'&&calOf(T.cc))}.`,'c');
+  news(`${c.name} gana la ${T.nm} ${seasonLabel(T.Y,T.kind!=='cont'&&calOf(T.cc))}.`,'c');
 }
 function applyLite(M,neutral){
   [[M.H,M.hid],[M.A,M.aid]].forEach(([L,cid])=>{
@@ -214,7 +239,7 @@ function userTournEvents(){
       }else if(T.out[u]==null&&T.alive.includes(u)){
         for(let r=0;r<T.rounds.length;r++){const rd=T.rounds[r];if(rd.done)continue;if(!rd.ties)break;
           const tie=rd.ties.find(x=>x.a===u||x.b===u);
-          if(tie)rd.dates.forEach((t,leg)=>{if(!tie.legs[leg])out.push({t,kind:'cont',label:`${T.nm} · ${rd.nm}${rd.legs===2?(leg===0?' (ida)':' (vuelta)'):''}`,h:leg===0?tie.a:tie.b,a:leg===0?tie.b:tie.a,tid:T.id});});
+          if(tie)rd.dates.forEach((t,leg)=>{if(!tie.legs[leg])out.push({t,kind:T.kind==='lig'?'lig':'cont',label:`${T.nm} · ${rd.nm}${rd.legs===2?(leg===0?' (ida)':' (vuelta)'):''}`,h:leg===0?tie.a:tie.b,a:leg===0?tie.b:tie.a,tid:T.id});});
           break;}
       }
     }

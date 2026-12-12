@@ -4,6 +4,12 @@ const POS_MIN={GK:2,DEF:6,MID:6,FWD:4},SQUAD_TOP=26;
 /* el mercado de libres nunca se vacía: quedan siempre jugadores de nivel para quien quiera ficharlos */
 const FREE_MIN=320,FREE_GOOD=14;
 const goodFree=()=>S.free.reduce((n,i)=>n+(S.players[i]&&S.players[i].ovr>=75?1:0),0);
+/* cuota de jugadores del país: cada liga tiene la suya y sube en las divisiones bajas */
+const LOC={ES:.55,EN:.5,DE:.5,IT:.5,FR:.52,PT:.45,RU:.6,NL:.5,TR:.5,BE:.5,SC:.55,AT:.5,CH:.5,DK:.55,PL:.65,GR:.55,BR:.8,AR:.85,MX:.7,US:.6,JP:.8,SA:.45,QA:.35};
+const localTarget=c=>clamp((LOC[c.cc]||0.66)+(c.tier-1)*0.06,0.3,0.92);
+const localShare=c=>{let n=0;c.players.forEach(i=>{if(S.players[i]&&S.players[i].nat===c.cc)n++;});return c.players.length?n/c.players.length:1;};
+/* un club por debajo de su cuota solo ficha extranjeros para cubrir un hueco */
+const natOk=(c,p)=>p.nat===c.cc||localShare(c)>=localTarget(c);
 const posCount=c=>{const n={GK:0,DEF:0,MID:0,FWD:0};c.players.forEach(i=>{const p=S.players[i];if(p)n[p.pos]++;});return n;};
 /* ¿le interesa este jugador al club?: hueco en la posición o mejora de sus titulares */
 function clubWants(c,p,cnt){
@@ -13,6 +19,7 @@ function clubWants(c,p,cnt){
   if(Math.max(300,wageOf(p))>Math.max(2000,c.wageCap*0.14))return false;
   const fit=c.players.reduce((n,i)=>{const x=S.players[i];return n+(x&&x.pos===p.pos&&!(x.inj>2)?1:0);},0);
   if(cnt[p.pos]<POS_MIN[p.pos]||fit<POS_MIN[p.pos]-1)return true;
+  if(!natOk(c,p))return false;
   /* fuera de la ventana solo se cubren huecos; dentro, solo se ficha a quien mejora claramente a un titular */
   if(!winOpen(c.cc,S.t))return false;
   const mine=c.players.map(i=>S.players[i]).filter(x=>x&&x.pos===p.pos).sort((a,b)=>b.ovr-a.ovr);
@@ -31,6 +38,28 @@ function signFree(p,c,quiet){
   if(!quiet&&p.ovr>=78)news(`Agente libre: ${p.name} (${POSL[p.pos]} ${p.ovr}) firma con ${c.name}.`,'t');
 }
 /* reposición: rescisiones y jugadores sin equipo mantienen vivo el mercado temporada tras temporada */
+/* cada cuatro semanas el mercado se mueve solo: retiradas de veteranos sin equipo, rescisiones y caras nuevas */
+function marketPulse(){
+  const gone=[];
+  S.free=S.free.filter(id=>{const p=S.players[id];if(!p||p.where!=='free')return false;
+    const out=(p.age>=34&&Math.random()<0.08)||(p.age>=30&&p.ovr<60&&S.t-(p.fa||S.t)>360&&Math.random()<0.25);
+    if(out){p.where='retired';p.club=null;gone.push(p);}return !out;});
+  const cut=[];
+  for(let i=0;i<60&&cut.length<14;i++){
+    const c=pick(S.clubs);if(c.id===S.user||c.players.length<=23)continue;
+    const cnt=posCount(c),p=c.players.map(x=>S.players[x]).filter(x=>x&&!x.pre&&!x.lo&&x.age>21&&cnt[x.pos]>POS_MIN[x.pos]).sort((a,b)=>a.ovr-b.ovr)[0];
+    if(!p)continue;
+    warnLostContract(p,c);c.players=c.players.filter(x=>x!==p.id);p.club=null;p.where='free';p.fa=S.t;S.free.push(p.id);cut.push({p,c});
+  }
+  for(let i=0;i<10;i++)genFreeTrickle();
+  const star=cut.slice().sort((a,b)=>b.p.ovr-a.p.ovr)[0],vet=gone.sort((a,b)=>b.ovr-a.ovr)[0];
+  news(`Mercado: ${cut.length} jugadores quedan libres y ${gone.length} se retiran.${star?` Destaca la salida de ${star.p.name} (${star.p.ovr}) de ${star.c.name}.`:''}${vet&&vet.ovr>=70?` Cuelga las botas ${vet.name}.`:''}`,'t');
+}
+/* si el que rescinde era objetivo tuyo, se avisa: ahora puedes ficharlo libre */
+function warnLostContract(p,c){
+  if(S.user==null||!S.short.includes(p.id))return;
+  inbox({ty:'info',title:`${p.name} queda libre`,body:`${c.name} rescinde su contrato. Puedes ficharlo como agente libre.`,pid:p.id});
+}
 function replenishFree(){
   for(let i=0,miss=Math.min(40,FREE_MIN+60-S.free.length);i<miss;i++)genFreeTrickle();
   for(let i=0,miss=Math.min(3,FREE_GOOD+4-goodFree());i<miss;i++){
@@ -92,7 +121,7 @@ function offseasonMarket(sum,filter){
       for(let k=0;k<40&&list.length;k++){
         const p=pick(list);if(moved.has(p.id)||p.club==null||p.club===c.id||p.club===S.user)continue;
         const from=S.clubs[p.club];
-        if(from.players.length<=20||from.rep>c.rep+4||p.age>31||p.ovr<=need.lv||p.ovr>clubQ(c)+9)continue;
+        if(from.players.length<=20||from.rep>c.rep+4||p.age>31||p.ovr<=need.lv||p.ovr>clubQ(c)+9||(!need.short&&!natOk(c,p)))continue;
         const f=Math.round(valueOf(p)*rnd(1.05,1.4)/1000)*1000;
         if(f>c.budget*0.75||wageOf(p)>c.wageCap*0.14)continue;
         if(!best||p.ovr+(p.pot-p.ovr)*0.4>best.ovr+(best.pot-best.ovr)*0.4){best=p;fee=f;}

@@ -23,8 +23,10 @@ function leagueClose(sum,sel){
   // 1. tablas finales, campeones, premios
   S.leagues.forEach(lg=>{
     if(!sel(lg.cc))return;const Y=calOf(lg.cc)?lg.Y:S.Y;
+    if(lg.h1){lg.ids.forEach(id=>{const a=lg.h1[id],b=lg.tab[id];if(a&&b)Object.keys(b).forEach(k=>{b[k]+=a[k];});});delete lg.h1;}
     const tab=sortedTable(lg);lg.final=tab.map(r=>r.id);
-    const ch=S.clubs[tab[0].id];S.hist.champs.push({Y,lg:lg.id,club:ch.name,cid:ch.id,pts:tab[0].pts,cal:calOf(lg.cc)});
+    const po=lg.lig&&S.tn['lig:'+lg.cc+':'+(LG_BY_CC[lg.cc].lig.halves-1)];
+    const ch=S.clubs[po&&po.champion!=null?po.champion:tab[0].id];S.hist.champs.push({Y,lg:lg.id,club:ch.name,cid:ch.id,pts:tab[0].pts,cal:calOf(lg.cc)});
     if(lg.tier===1)ch.hist.titles++;
     tab.forEach((r,i)=>{const c=S.clubs[r.id],n=tab.length;
       c.hist.seasons++;c.hist.best=Math.min(c.hist.best,i+1);
@@ -51,7 +53,7 @@ function leagueClose(sum,sel){
   S.nextQual=S.nextQual||{};LEAGUES.forEach(L=>{if(sel(L.cc))S.nextQual[L.cc]=S.leagues.find(l=>l.cc===L.cc&&l.tier===1).final.slice();});
   const tnSum=[];
   const ucIn=!!(uc&&sel(uc.cc)),ucY=ucIn?leagueOf(uc.id).Y:0;
-  if(ucIn&&S.tn){Object.values(S.tn).forEach(T=>{if(T.kind==='cup'&&T.cc!==uc.cc)return;if(T.kind==='cup'&&calOf(uc.cc)&&T.Y!==ucY)return;if(T.kind==='cont'&&!T.teams.includes(uc.id))return;const o=T.champion===uc.id?1:(T.out[uc.id]!=null?T.out[uc.id]:99);tnSum.push({nm:T.nm,champ:T.champion===uc.id,out:o,txt:T.champion===uc.id?'Campeón':o===99?'No disputada':o===32&&T.kind==='cont'?'Fase de grupos':'Eliminado en '+roundNameBySize(T,o)});});}
+  if(ucIn&&S.tn){Object.values(S.tn).forEach(T=>{if(T.kind!=='cont'&&T.cc!==uc.cc)return;if(T.kind==='lig'&&(!T.teams.includes(uc.id)||T.Y!==ucY))return;if(T.kind==='cup'&&calOf(uc.cc)&&T.Y!==ucY)return;if(T.kind==='cont'&&!T.teams.includes(uc.id))return;const o=T.champion===uc.id?1:(T.out[uc.id]!=null?T.out[uc.id]:99);tnSum.push({nm:T.nm,champ:T.champion===uc.id,out:o,txt:T.champion===uc.id?'Campeón':o===99?'No disputada':o===32&&T.kind==='cont'?'Fase de grupos':'Eliminado en '+roundNameBySize(T,o)});});}
   sum.tn=tnSum;
   const cupPlayed=ucIn&&(!calOf(uc.cc)||(S.tn['cup:'+uc.cc]&&S.tn['cup:'+uc.cc].Y===ucY));
   if(cupPlayed&&S.obj&&S.obj.cup){const co=userCupOut();sum.cupOk=co<=S.obj.cup.out;uc.board=clamp(Math.round(uc.board+(sum.cupOk?3:0)),0,100);}
@@ -99,22 +101,8 @@ function endSeason(){
     if(c&&c.id===S.user)news(`${p.name} (${p.age}) se retira del fútbol.`,'n');
     p.where='retired';p.club=null;
   });
-  applyPrecontracts(sum);
-  // 4. contratos
-  S.clubs.forEach(c=>{
-    const leave=[];
-    c.players.forEach(id=>{const p=S.players[id];
-      if(p.ce<=Y){
-        if(c.id===S.user)leave.push(p);
-        else if(Math.random()<0.72){p.ce=Y+ri(1,4);p.w=Math.round(p.w*1.08/100)*100;}
-        else leave.push(p);
-      }
-    });
-    leave.forEach(p=>{c.players=c.players.filter(i=>i!==p.id);p.club=null;p.where='free';S.free.push(p.id);p.fa=S.t;
-      if(c.id===S.user){sum.lost.push(p.name);}});
-  });
-  S.free=S.free.filter(id=>{const p=S.players[id];return p&&p.where==='free'&&p.age<36;});
-  if(S.free.length>900){S.free.sort((a,b)=>S.players[b].ovr-S.players[a].ovr);S.free.slice(900).forEach(id=>{S.players[id].where='retired';S.players[id].club=null;});S.free=S.free.slice(0,900);}
+  expireContracts(sum,Y,cc=>!calOf(cc));
+  capFree();
     // 5. nueva temporada
   S.clubs.forEach(c=>{if(!calOf(c.cc)){c.lastT=0;c.firstT=0;}});
   S.Y=Y+1;
@@ -151,7 +139,7 @@ function endSeason(){
     /* lo que liberas vendiendo sigue siendo tuyo: el límite nunca baja al cambiar de temporada */
     uc.wageCap=Math.max(uc.wageCap,Math.round(wageBill(uc)*1.2));
     seasonEconomy(uc,sum);
-    if(ucCal){inbox({ty:'season',title:'Cierre del año deportivo',body:'Con el 30 de junio vencen contratos y se renueva la cantera. Tu liga sigue en juego.'});}
+    if(ucCal){inbox({ty:'season',title:'Cierre del año deportivo',body:'Con el 30 de junio vencen los contratos de las ligas de temporada europea y se renueva la cantera. Tu liga sigue en juego: los tuyos vencen en diciembre.'});}
     else{genObjectives();
     inbox({ty:'season',title:`Resumen de la temporada ${sum.label}`,body:`Has terminado ${sum.user.pos}º en ${sum.user.lg}. Objetivo: ${sum.user.rankOk?'cumplido':'fallado'}.`});
     jobOffersSeason(sum);}
@@ -160,6 +148,28 @@ function endSeason(){
   S.summary=sum;
   news(`Fin de la temporada ${sum.label}. Campeones: ${sum.champs.slice(0,4).map(c=>c.club).join(', ')}…`,'s');
   save();
+}
+/* vencen los contratos de los clubes seleccionados: los pre-contratos entran y el resto renueva o queda libre */
+/* los libres mayores de 35 se retiran y el mercado no pasa de 900: se quedan los mejores */
+function capFree(){
+  S.free=S.free.filter(id=>{const p=S.players[id];return p&&p.where==='free'&&p.age<36;});
+  if(S.free.length>900){S.free.sort((a,b)=>S.players[b].ovr-S.players[a].ovr);S.free.slice(900).forEach(id=>{S.players[id].where='retired';S.players[id].club=null;});S.free=S.free.slice(0,900);}
+}
+function expireContracts(sum,Y,sel){
+  applyPrecontracts(sum,sel);
+  S.clubs.forEach(c=>{
+    if(!sel(c.cc))return;
+    const leave=[];
+    c.players.forEach(id=>{const p=S.players[id];
+      if(p.ce<=Y){
+        if(c.id===S.user)leave.push(p);
+        else if(Math.random()<0.72){p.ce=Y+ri(1,4);p.w=Math.round(p.w*1.08/100)*100;}
+        else leave.push(p);
+      }
+    });
+    leave.forEach(p=>{c.players=c.players.filter(i=>i!==p.id);p.club=null;p.where='free';S.free.push(p.id);p.fa=S.t;
+      if(c.id===S.user){sum.lost.push(p.name);}});
+  });
 }
 function closeCalYear(cc){
   const uc=userClub(),lg1=S.leagues.find(l=>l.cc===cc&&l.tier===1),Y=lg1.Y;
@@ -174,6 +184,7 @@ function closeCalYear(cc){
     const pos=c.lg!=null?sortedFinal(S.leagues[c.lg]).indexOf(c.id)+1:1;
     if(pos>0&&pos-expectedRank(c)>Math.max(5,S.leagues[c.lg].ids.length*0.3)&&Math.random()<0.5){S.mgrs.push({n:c.mg.n,rep:Math.max(5,c.mg.rep-5),id:S.mid++});c.mg=null;c.vac=0;}
     else if(c.mg)c.mg.rep=Math.round(clamp(c.mg.rep+(pos<=3?2:pos>=15?-2:0),5,95));});
+  expireContracts(sum,Y,x=>x===cc);capFree();
   createCup(cc,Y+1);
   if(userIn){
     if(uc.board<=10){S.summary=sum;S.sumN=(S.sumN||0)+1;sackUser('La directiva ha perdido la confianza tras la temporada.');return;}
@@ -227,6 +238,11 @@ function takeJob(cid){
   S.inbox.forEach(m=>{if(m.ty==='jobOffer')m.done=true;});S.apps=[];
   S.scout.miss={};
   initClubForUser(true);
+  /* el club nuevo arranca su propia economía y puede pedir fondos y patrocinio de este año */
+  if(old)old.incRef=0;
+  c.wageCap=Math.max(c.wageCap,Math.round(wageBill(c)*1.3));
+  initEconomy(c);
+  if(S.funds)delete S.funds[userYear()];if(S.spk)delete S.spk[userYear()];S.fundCond=null;S.bonusB=null;S.spBonus=null;S.spAdd=0;
   news(`${S.mgr.name} es nuevo entrenador de ${c.name}.`,'j');
   save();
 }

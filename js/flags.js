@@ -46,6 +46,7 @@ MA:{b:'h',c:['#c1272d'],o:[['c',15,10,4.5,'#006233'],['c',15,10,3,'#c1272d']]},
 DZ:{b:'v',c:['#006233','#ffffff'],o:[['c',15,10,4.2,'#d21034'],['c',16.2,10,3.4,'#fff']]},
 EG:{b:'h',c:['#ce1126','#ffffff','#000000'],o:[['c',15,10,2.2,'#c09300']]},
 CN:{b:'h',c:['#de2910'],o:[['c',6,6,3.2,'#ffde00']]},
+RS:{b:'h',c:['#c6363c','#0c4076','#ffffff'],o:[['r',6,5,5,8,'#c6363c'],['r',7,6.5,3,5,'#ffffff']]},
 KR:{b:'h',c:['#ffffff'],o:[['c',15,10,5,'#cd2e3a'],['c',15,12.5,2.5,'#0047a0']]}
 };
 const _flagCache={};
@@ -66,7 +67,8 @@ function flagSVG(cc){
 /* devuelve una bandera pequeña; h = alto en px */
 function flag(cc,h){
   const k=cc+'|'+(h||14);if(_flagCache[k])return _flagCache[k];
-  const body=flagSVG(cc),hh=h||14,w=Math.round(hh*1.5);
+  const art=typeof FLAG_ART!=='undefined'&&FLAG_ART[cc],body=art?'':flagSVG(cc),hh=h||14,w=Math.round(hh*(art?4/3:1.5));
+  if(art)return _flagCache[k]=`<svg class="flag" width="${w}" height="${hh}" viewBox="${art[0]}" role="img" aria-label="${NAT[cc]?NAT[cc].nm:cc}" preserveAspectRatio="none">${art[1]}<rect width="640" height="480" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="16"/></svg>`;
   const out=body?`<svg class="flag" width="${w}" height="${hh}" viewBox="0 0 30 20" role="img" aria-label="${(typeof NAT!=='undefined'&&NAT[cc]?NAT[cc].nm:cc)}" preserveAspectRatio="none">${body}<rect width="30" height="20" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1"/></svg>`:`<svg class="flag" width="${w}" height="${hh}" viewBox="0 0 30 20" role="img" aria-label="${(typeof NAT!=='undefined'&&NAT[cc]?NAT[cc].nm:cc)}"><rect width="30" height="20" fill="hsl(${(cc.charCodeAt(0)*37+cc.charCodeAt(1)*11)%360} 55% 38%)"/><rect y="13" width="30" height="7" fill="hsl(${(cc.charCodeAt(1)*53)%360} 50% 62%)"/><circle cx="15" cy="8" r="4" fill="rgba(255,255,255,.85)"/></svg>`;
   return _flagCache[k]=out;
 }

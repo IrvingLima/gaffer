@@ -21,7 +21,7 @@ mMission=function(){
 function scoutsTabHTML(){
   const sc=scoutsList();
   const cards=sc.map(s=>{
-    const m=S.scout.miss[s.id],best=Object.entries(s.kn).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${NAT[k]?NAT[k].nm:k} ${v}`).join(' · ');
+    const m=S.scout.miss[s.id],best=Object.entries(s.kn).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`<span class="chip">${flag(k,11)} ${NAT[k]?NAT[k].nm:k} ${v}</span>`).join('');
     let mis='<div class="why">Sin encargo: no está buscando a nadie.</div>';
     if(m){
       const every=m.every||2,next=m.dur?Math.min(every-(m.wk%every),Math.max(0,m.dur-m.wk)):every-(m.wk%every),prog=m.dur?Math.min(100,m.wk/m.dur*100):((m.wk%every)/every)*100,f=m.follow&&S.players[m.follow];
@@ -29,19 +29,23 @@ function scoutsTabHTML(){
         <div class="sub">${f?'Conocimiento '+(S.know[f.id]||0)+'%':critText(m)}</div><div class="wbar" style="margin:6px 0"><i style="width:${f?(S.know[f.id]||0):prog}%"></i></div>
         <div class="sub">${f?'Avisa al completar el informe.':`${(m.found||[]).length} jugadores vistos · próximo informe en ${next} semana${next===1?'':'s'}`}</div></div>`;
     }
-    return `<div class="msg"><div class="row spread"><div><b>${esc(s.nm)}</b><div class="sub">${NAT[s.nat].nm} · ${s.age} años · ${EUR(s.w)}/sem</div></div><span class="chip acc">Nivel ${s.ab}</span></div>
-      <div class="grid g3 keep" style="margin:10px 0"><div><div class="lbl">Juzgar nivel</div><div class="num" style="font-size:22px">${s.ja}</div></div><div><div class="lbl">Juzgar potencial</div><div class="num" style="font-size:22px">${s.jp}</div></div><div><div class="lbl">Adaptación</div><div class="num" style="font-size:22px">${s.ad}</div></div></div>
-      <div class="sub">Conoce mejor: ${best}</div>${mis}<div class="row" style="margin-top:8px;gap:8px;justify-content:flex-end">${m?`<button class="btn sm" data-act="msstop" data-id="${s.id}">Retirar</button>`:''}<button class="btn sm pri" data-act="mission" data-id="${s.id}">${m?'Cambiar encargo':'Enviar a ojear'}</button></div></div>`;}).join('');
+    return `<div class="msg"><div class="row spread"><div><b>${esc(s.nm)}</b><div class="sub">${flag(s.nat,11)} ${NAT[s.nat].nm} · ${s.age} años · ${EUR(s.w)}/sem</div></div><span class="chip acc">Nivel ${s.ab}</span></div>
+      <div class="sc-skills">${[['Juzgar nivel',s.ja],['Juzgar potencial',s.jp],['Adaptación',s.ad]].map(([l,v])=>`<div><span>${l}</span><div class="wbar"><i style="width:${v*5}%"></i></div><b>${v}</b></div>`).join('')}</div>
+      <div class="sc-knows"><span class="sub">Conoce mejor</span>${best}</div>${mis}<div class="row" style="margin-top:8px;gap:8px;justify-content:flex-end">${m?`<button class="btn sm" data-act="msstop" data-id="${s.id}">Retirar</button>`:''}<button class="btn sm pri" data-act="mission" data-id="${s.id}">${m?'Cambiar encargo':'Enviar a ojear'}</button></div></div>`;}).join('');
   return `<div class="panel"><div class="hd"><h2>Ojeadores</h2><button class="btn sm" data-act="goto" data-v="club:staff">Contratar más</button></div>${sc.length?cards:'<div class="empty">No tienes ojeadores. Contrata en Club → Staff.</div>'}</div>`;
 }
 function scoutCard(pid){
   const p=S.players[pid];if(!p||p.where==='retired'||p.club===S.user)return '';
-  const g=scoutGrade(p),k=S.know[p.id]||0,free=p.club==null,pool=p.where==='pool';
-  return `<article class="scard" data-act="player" data-id="${p.id}" tabindex="0"><div class="row nw" style="gap:10px"><div class="mc-ovr ${tierOf(midOvr(p))} ${seen(p).e1===0?'':'rg'}"><b>${showOvr(p)}</b><small>${p.sp?SPL[p.sp]:POSL[p.pos]}</small></div>
-    <div class="grow" style="min-width:0"><b class="ellip">${esc(p.name)}</b><div class="sub">${flag(p.nat,11)} ${p.age} años · pot. ${showPot(p)}</div><div class="sub ellip">${esc(clubLabel(p))}</div></div><div class="mc-price"><b>${free&&!pool?'Libre':EUR(estFee(p))}</b><span>${EUR(estWage(p))}/sem</span></div></div>
-    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><span class="chip ${g.cls}">${g.l}</span><span class="sub grow">${g.why}</span></div>
-    <div class="row nw" style="gap:8px;margin-top:6px"><span class="sub">Conocimiento</span><div class="wbar grow" style="flex:1"><i style="width:${k}%"></i></div><span class="sub">${k}%</span></div>
-    <div class="row" style="gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn xs ${S.short.includes(p.id)?'on':''}" data-act="short" data-id="${p.id}">${ic('star','sm')} Seguir en lista</button>${k<100?`<button class="btn xs" data-act="followm" data-id="${p.id}">Informe completo</button>`:''}${canSignNow(p)?`<button class="btn xs pri" data-act="offer" data-id="${p.id}">Fichar</button>`:'<span class="chip">Fuera de ventana</span>'}</div></article>`;
+  const g=scoutGrade(p),k=S.know[p.id]||0,free=p.club==null,pool=p.where==='pool',on=S.short.includes(p.id);
+  const kv=(l,v,c)=>`<div><span>${l}</span><b class="${c||''}">${v}</b></div>`;
+  return `<article class="scard v-${g.cls||'mute'}" data-act="player" data-id="${p.id}" tabindex="0">
+    <header><div class="mc-ovr ${tierOf(midOvr(p))} ${seen(p).e1===0?'':'rg'}"><b>${showOvr(p)}</b><small>${p.sp?SPL[p.sp]:POSL[p.pos]}</small></div>
+      <div class="sc-id"><b class="ellip">${esc(p.name)}</b><span class="ellip">${flag(p.nat,11)} ${p.age} años · ${esc(clubLabel(p))}</span></div>
+      <button class="sc-star ${on?'on':''}" data-act="short" data-id="${p.id}" aria-pressed="${on}" aria-label="Lista corta">${ic('star','sm')}</button></header>
+    <div class="sc-facts">${kv('Potencial',showPot(p),'gold')}${kv('Traspaso',free&&!pool?'Libre':EUR(estFee(p)))}${kv('Sueldo/sem',EUR(estWage(p)))}</div>
+    <p class="sc-verdict"><b>${g.l}.</b> ${g.why}</p>
+    <div class="sc-know"><span>Conocimiento</span><div class="wbar"><i style="width:${k}%"></i></div><span>${k}%</span></div>
+    <footer>${k<100?`<button class="btn sm" data-act="followm" data-id="${p.id}">Informe completo</button>`:''}${canSignNow(p)?`<button class="btn sm pri" data-act="offer" data-id="${p.id}">Fichar</button>`:'<span class="chip">Fuera de ventana</span>'}</footer></article>`;
 }
 function scoutReportsHTML(){
   const D=S.scout.deliv||[];

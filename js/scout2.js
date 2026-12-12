@@ -10,7 +10,7 @@ const SC_TESTS={
   age:(p,m)=>p.age<=m.maxAge,
   pot:(p,m)=>p.pot>=m.minPot,
   val:(p,m)=>!m.maxVal||valueOf(p)<=m.maxVal,
-  only:(p,m)=>!m.only||m.only==='all'||(m.only==='ending'&&(p.club==null||p.ce<=S.Y))
+  only:(p,m)=>!m.only||m.only==='all'||(m.only==='ending'&&(p.club==null||p.ce<=expY(p)))
 };
 const SC_NAMES={pos:'posición',age:'edad máxima',pot:'potencial mínimo',val:'precio máximo',only:'situación de contrato'};
 const scoutPool=m=>playersOfCountry(m.nat).filter(p=>p&&p.club!==S.user&&p.where!=='retired');

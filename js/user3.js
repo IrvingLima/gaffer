@@ -19,16 +19,16 @@ function negClosedReason(p){
 function clauseValue(p,t){const v=valueOf(p);return (t.sellOn||0)/100*v*0.8+(t.bonus||0)*0.7;}
 /* ----- fase 1: el club vendedor ----- */
 function negClub(pid,t,dest){
-  const p=S.players[pid],c=userClub(),n=negGet(pid),pc=p.club!=null?S.clubs[p.club]:null;
+  const p=S.players[pid],c=userClub(),n=negGet(pid),pc=p.club!=null?S.clubs[p.club]:null,sn=pc?pc.name:(p.vc||'El club');
   const res={state:'',msg:'',counters:[]};
-  if(n.dead){res.state='dead';res.msg=`${pc?pc.name:'El club'} ha roto las negociaciones. Volverán a hablar el ${fmtD(n.cool)}.`;return res;}
+  if(n.dead){res.state='dead';res.msg=`${sn} ha roto las negociaciones. Volverán a hablar el ${fmtD(n.cool)}.`;return res;}
   const closed=negClosedReason(p);if(closed){res.state='closed';res.msg=closed;return res;}
   if(dest!=='acad'&&c.players.length>=27&&t.swap==null){res.state='closed';res.msg='Plantilla completa (27). Vende o libera a alguien.';return res;}
   if(dest==='acad'&&acadFree()<=0){res.state='closed';res.msg='La cantera no tiene plazas libres.';return res;}
   if(c.budget<t.fee){res.state='closed';res.msg=`No tienes presupuesto para ${EXACT(t.fee)} (tienes ${EXACT(c.budget)}).`;return res;}
   n.round++;n.terms={...t,dest};
   const sw=(t.swap!=null&&S.players[t.swap]&&S.players[t.swap].club===S.user)?S.players[t.swap]:null,swV=sw?Math.round(valueOf(sw)*0.85/1000)*1000:0;
-  if(sw&&pc&&pc.players.length>=27){res.state='closed';res.msg=`${pc.name} no tiene sitio en su plantilla para ${sw.name}.`;return res;}
+  if(sw&&pc&&pc.players.length>=27){res.state='closed';res.msg=`${sn} no tiene sitio en su plantilla para ${sw.name}.`;return res;}
   const swId=sw?sw.id:null;
   /* si cumples lo que el club pidió, el acuerdo es inmediato: no hay nueva exigencia, ni pierdes paciencia, ni puja un rival */
   if(p.where!=='free'&&(n.stand||[]).some(s=>t.fee>=s.fee&&(t.sellOn||0)>=s.sellOn&&(t.bonus||0)>=s.bonus&&swId===s.swap)){
@@ -52,29 +52,30 @@ function negClub(pid,t,dest){
   const ratio=eff/ask2;
   if(ratio>=0.92){
     const cv=clauseValue(p,t),plain=Math.round(ask2/1000)*1000;
-    res.state='counter';res.msg=`Estamos cerca. ${pc.name} pide ${EXACT(plain)} sin cláusulas, o ${EXACT(Math.max(0,Math.round((ask2-v*0.8*0.15)/1000)*1000))} con un 15% de venta futura.`;
+    res.state='counter';res.msg=`Estamos cerca. ${sn} pide ${EXACT(plain)} sin cláusulas, o ${EXACT(Math.max(0,Math.round((ask2-v*0.8*0.15)/1000)*1000))} con un 15% de venta futura.`;
     const f15=Math.max(0,Math.round((ask2-v*0.8*0.15-swV)/1000)*1000),f0=Math.max(0,plain-swV);
-    res.msg=sw?`Estamos cerca. Contando a ${sname(sw)}, ${pc.name} pide ${EXACT(f0)} en efectivo, o ${EXACT(f15)} con un 15% de venta futura.`:res.msg;
+    res.msg=sw?`Estamos cerca. Contando a ${sname(sw)}, ${sn} pide ${EXACT(f0)} en efectivo, o ${EXACT(f15)} con un 15% de venta futura.`:res.msg;
     res.counters=[{l:`${EXACT(f0)} sin cláusulas`,fee:f0,sellOn:0,bonus:0},{l:`${EXACT(f15)} + 15% venta`,fee:f15,sellOn:15,bonus:0}];
     n.stand=res.counters.map(x=>({fee:x.fee,sellOn:x.sellOn,bonus:x.bonus,swap:swId}));
     n.patience=Math.max(1,n.patience);negLog(n,'club',res.msg);return res;
   }
   if(ratio>=0.75){
     const cf=Math.max(0,Math.round((ask2-swV)/1000)*1000);n.patience--;
-    if(n.patience<=0){n.dead=true;n.cool=S.t+14;res.state='dead';res.msg=`${pc.name} se levanta de la mesa tras tantas ofertas bajas.`;negLog(n,'club',res.msg);return res;}
+    if(n.patience<=0){n.dead=true;n.cool=S.t+14;res.state='dead';res.msg=`${sn} se levanta de la mesa tras tantas ofertas bajas.`;negLog(n,'club',res.msg);return res;}
     res.state='counter';res.msg=`Su oferta está por debajo de lo que valoramos. Nos vemos en ${EXACT(cf)}.`;res.counters=[{l:`${EXACT(cf)}`,fee:cf,sellOn:0,bonus:0}];n.stand=[{fee:cf,sellOn:0,bonus:0,swap:swId}];negLog(n,'club',res.msg);return res;
   }
   n.patience--;n.askMult*=1.03;
   A.why.slice(0,1).forEach(w=>negLog(n,'club',w));
-  if(n.patience<=0){n.dead=true;n.cool=S.t+14;res.state='dead';res.msg=`${pc.name} rompe las negociaciones: sus ofertas no son serias.`;negLog(n,'club',res.msg);return res;}
+  if(n.patience<=0){n.dead=true;n.cool=S.t+14;res.state='dead';res.msg=`${sn} rompe las negociaciones: sus ofertas no son serias.`;negLog(n,'club',res.msg);return res;}
   const price=Math.max(0,Math.round((Math.round(A.fee*n.askMult/1000)*1000-swV)/1000)*1000);
   res.state='reject';res.msg=`Oferta muy baja. Por ${EXACT(price)}${sw?' más '+sname(sw):''} cerramos el trato. (Paciencia ${n.patience}/${NEG_PATIENCE})`;
   res.counters=[{l:EXACT(price),fee:price,sellOn:0,bonus:0}];n.stand=[{fee:price,sellOn:0,bonus:0,swap:swId}];negLog(n,'club',res.msg);return res;
 }
 function clubAccepts(n,p,pc,t,sw,res){
+  const sn=pc?pc.name:(p.vc||'El club');
   n.stage='player';n.patience=NEG_PATIENCE;n.stand=null;n.deal=null;
   n.agreed={fee:t.fee,sellOn:t.sellOn||0,bonus:t.bonus||0,swap:sw?sw.id:null,cid:p.club};res.state='accept';
-  res.msg=`${pc.name} acepta ${EXACT(t.fee)}${t.sellOn?` con ${t.sellOn}% de venta futura`:''}. Ahora el jugador.`;negLog(n,'club',res.msg);return res;
+  res.msg=`${sn} acepta ${EXACT(t.fee)}${t.sellOn?` con ${t.sellOn}% de venta futura`:''}. Ahora el jugador.`;negLog(n,'club',res.msg);return res;
 }
 /* ----- fase 2: el agente del jugador ----- */
 /* condiciones del agente: la prima mínima (libres y pre-contratos) y el salario que pide según la prima y los años */
@@ -119,10 +120,11 @@ function negPre(pid){
   if(!n.log.length)negLog(n,'club',`${S.clubs[p.club].name} no puede impedirlo: a ${p.name} le acaba el contrato en junio. Hablamos directamente con su agente.`);
   return n;
 }
-function applyPrecontracts(sum){
+function applyPrecontracts(sum,sel){
   const c=userClub();if(!c)return;
   Object.values(S.players).forEach(p=>{
     if(!p.pre||p.pre.cid!==S.user||p.where==='retired')return;
+    if(sel&&p.club!=null&&S.clubs[p.club]&&!sel(S.clubs[p.club].cc))return;
     const pr=p.pre;p.pre=null;
     if(c.players.length>=27){news(`El pre-contrato de ${p.name} caduca: no tienes plaza en la plantilla.`,'t');return;}
     const old=p.club!=null?S.clubs[p.club]:null;if(old)old.players=old.players.filter(i=>i!==p.id);

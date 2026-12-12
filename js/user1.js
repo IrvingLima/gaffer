@@ -96,8 +96,8 @@ function askOf(p){
   let f=1,why=[];
   if(pc&&pc.rep>c.rep+8){f*=1.12;why.push('Club de mayor prestigio: no regala a sus jugadores.');}
   if(pc&&keyPlayer(p)&&pc.skill>=c.skill-4){f*=1.28;why.push('Es un jugador clave de su equipo.');}
-  if(p.ce<=S.Y){f*=0.55;why.push('Le queda 1 año de contrato: el precio baja.');}
-  else if(p.ce===S.Y+1){f*=0.85;}
+  if(p.ce<=expY(p)){f*=0.55;why.push('Le queda 1 año de contrato: el precio baja.');}
+  else if(p.ce===expY(p)+1){f*=0.85;}
   if(p.age<=21&&p.pot-p.ovr>=10){f*=1.1;}
   f*=dif().ask;
   return {fee:Math.round(v*f/1000)*1000,why};
@@ -157,7 +157,7 @@ function doSigning(p,o){
   news(`Fichaje: ${p.name} (${POSL[p.pos]} ${p.ovr}) por ${EUR(o.fee)}.`,'t');
 }
 const lockDays=p=>(p.since!=null&&!p.h)?Math.max(0,84-(S.t-p.since)):0;
-const contractF=p=>p.ce<=S.Y?0.55:p.ce===S.Y+1?0.85:1;
+const contractF=p=>p.ce<=expY(p)?0.55:p.ce===expY(p)+1?0.85:1;
 /* durante un año, nadie paga mucho más de lo que acabas de pagar salvo que el jugador haya subido de nivel */
 function resaleCap(p){
   if(p.paidAt==null||S.t-p.paidAt>365||proven(p))return Infinity;

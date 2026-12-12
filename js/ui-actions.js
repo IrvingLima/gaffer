@@ -233,7 +233,7 @@ document.addEventListener('click',e=>{
   if(a==='sellp2'){const p=S.players[id],price=sellPrice(p);ask(`¿Vender a ${p.name} por ${EUR(price)}?`,()=>{const err=sellPlayer(id,price);if(err)toast(err);else{news(`Venta: ${p.name} por ${EUR(price)}.`,'t');toast(`${p.name} vendido.`);}save();},'Vender');return;}
   if(a==='release2'){const p=S.players[id];ask(`¿Liberar a ${p.name}? Pagarás ${EUR(releaseCost(p))} de indemnización.`,()=>{const err=releasePlayer(id);if(err)toast(err);save();},'Liberar',true);return;}
   /* --- cantera --- */
-  if(a==='sign'){const p=S.ac.intake.find(x=>x.id===id),err=signProspect(p);toast(err||`${p.name} ficha por la cantera.`);save();render();return;}
+  if(a==='sign'){const p=S.ac.intake.find(x=>x.id===id);if(!p){render();return;}const err=signProspect(p);toast(err||`${p.name} ficha por la cantera.`);save();render();return;}
   if(a==='skipintake'){skipIntake();save();render();return;}
   if(a==='promote'){const err=promote(id);if(err)toast(err);else{toast('Asciende al primer equipo.');if(UI.m&&UI.m.type==='player')UI.m=null;}save();render();return;}
   if(a==='loanm'){UI.loanRole='rotacion';openModal({type:'loan',pid:id});return;}

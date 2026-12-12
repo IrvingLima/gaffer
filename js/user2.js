@@ -243,7 +243,7 @@ function contractsWeek(){
   const c=userClub(),mo=dateOf(S.t).getUTCMonth()+1;
   if(![3,5].includes(mo))return;
   const sorted=c.players.map(i=>S.players[i]).sort((a,b)=>b.ovr-a.ovr),cut=sorted[Math.floor(sorted.length*0.6)].ovr;
-  c.players.map(i=>S.players[i]).filter(p=>p.ce<=S.Y&&p.remind!==mo&&p.letGo!==S.Y&&!S.inbox.some(m=>m.ty==='contract'&&m.pid===p.id&&!m.done)&&(p.ovr>=cut||p.pot>=p.ovr+8)).forEach(p=>{
+  c.players.map(i=>S.players[i]).filter(p=>p.ce<=expY(p)&&p.remind!==mo&&p.letGo!==S.Y&&!S.inbox.some(m=>m.ty==='contract'&&m.pid===p.id&&!m.done)&&(p.ovr>=cut||p.pot>=p.ovr+8)).forEach(p=>{
     p.remind=mo;
     inbox({ty:'contract',title:`Contrato por expirar: ${p.name}`,body:`El contrato de ${p.name} (${POSL[p.pos]} ${p.ovr}) termina el 30 de junio. Si no renuevas, se marchará libre.`,pid:p.id,ch:[{k:'renew',l:'Negociar renovación'},{k:'ignore',l:'Dejar marchar'}]});
   });

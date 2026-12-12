@@ -107,7 +107,7 @@ function actionBar(){
 function calEvents(){
   const c=userClub(),out=[],lg=leagueOf(c.id);let n=0;
   for(let i=lg.rd;i<lg.sched.length&&n<7;i++){const r=lg.sched[i],m=r.m.find(([h,a])=>h===c.id||a===c.id);if(m){const o=m[0]===c.id?m[1]:m[0];out.push({t:r.t,k:'m',a:(m[0]===c.id?'vs ':'@ ')+S.clubs[o].short,b:'J'+(i+1)});n++;}}
-  userTournEvents().slice(0,4).forEach(e=>out.push({t:e.t,k:'m',a:e.h!=null?((e.h===c.id?'vs ':'@ ')+S.clubs[e.h===c.id?e.a:e.h].short):'Copa',b:e.kind==='cont'?'Europa':'Copa'}));
+  userTournEvents().slice(0,4).forEach(e=>out.push({t:e.t,k:'m',a:e.h!=null?((e.h===c.id?'vs ':'@ ')+S.clubs[e.h===c.id?e.a:e.h].short):'Copa',b:e.kind==='cont'?'Europa':e.kind==='lig'?'Liguilla':'Copa'}));
   const w=winInfo(c.cc,S.t);if(w.open)out.push({t:w.closes,k:'c',a:'Cierra',b:'mercado'});else out.push({t:w.opens,k:'w',a:'Abre',b:'mercado'});
   const j30=dayOf(S.Y+1,6,30);if(j30-S.t<=120&&j30>=S.t)out.push({t:j30,k:'c',a:'Fin',b:'contratos'});
   return out.sort((a,b)=>a.t-b.t).slice(0,12);
@@ -188,7 +188,7 @@ function vTeam(){
     ${UI.f.cards?`<div class="fcs">${pl.map(p=>fcard(p,{tag:xi.has(p.id)?'<span class="chip acc">XI</span>':'',extra:p.inj?`lesión ${p.inj}s`:''})).join('')}</div>`:
     `<div class="scroll"><table><tr><th>Pos</th><th>Jugador</th><th class="n">Edad</th><th class="n">Nivel</th><th class="n">Pot.</th><th>Cond.</th><th class="n">Part.</th><th class="n">G</th><th class="n">Contrato</th></tr>
     ${pl.map(p=>`<tr class="click" data-act="player" data-id="${p.id}"><td>${posTag(p.pos,p)}</td><td><div class="pname"><b>${esc(p.name)} ${xi.has(p.id)?'<span class="chip acc">XI</span>':''}${p.h?' <span class="chip gold">Cantera</span>':''}${p.lock?` <span class="chip">${p.lock==='start'?'Titular':'Descanso'}</span>`:''}${p.tl?' <span class="chip info">En venta</span>':''}</b><span class="sub">${flag(p.nat,11)} ${p.nat} · ${traitOf(p)}${p.inj?` · <span class="bad">Lesión ${p.inj} sem</span>`:''}</span></div></td>
-    <td class="n">${p.age}</td><td class="n">${ovrChip(p)}</td><td class="n mute">${p.pot}</td><td style="min-width:70px">${fitBar(p.fit)}</td><td class="n">${p.ap}</td><td class="n">${p.g}</td><td class="n ${p.ce<=S.Y?'warn':''}">${p.ce+1}</td></tr>`).join('')}</table></div>`}
+    <td class="n">${p.age}</td><td class="n">${ovrChip(p)}</td><td class="n mute">${p.pot}</td><td style="min-width:70px">${fitBar(p.fit)}</td><td class="n">${p.ap}</td><td class="n">${p.g}</td><td class="n ${p.ce<=expY(p)?'warn':''}">${p.ce+1}</td></tr>`).join('')}</table></div>`}
     <p class="sub" style="margin-bottom:0">Toca un jugador para ver su ficha, renovar, vender o fijar su rol.</p></div>`;
     h+=trainReportHTML();
   }else if(UI.sub.team==='lineup'){
@@ -205,9 +205,9 @@ function vTeam(){
     <div class="panel"><h2 style="margin-bottom:6px">Fuerza por línea</h2>${bar('Ataque',r.att)}${bar('Medio',r.mid)}${bar('Defensa',r.def)}${bar('Portero',r.gk)}</div></div></div>`;
   }else{
     const pl=c.players.map(i=>S.players[i]).sort((a,b)=>a.ce-b.ce||b.ovr-a.ovr),W=wageBill(c);
-    h+=`<div class="grid g3 keep"><div class="stat"><div class="lbl">Masa salarial</div><div class="num" style="font-size:24px">${EUR(W)}</div></div><div class="stat"><div class="lbl">Límite directiva</div><div class="num" style="font-size:24px">${EUR(c.wageCap)}</div></div><div class="stat"><div class="lbl">Expiran</div><div class="num">${pl.filter(p=>p.ce<=S.Y).length}</div></div></div>
+    h+=`<div class="grid g3 keep"><div class="stat"><div class="lbl">Masa salarial</div><div class="num" style="font-size:24px">${EUR(W)}</div></div><div class="stat"><div class="lbl">Límite directiva</div><div class="num" style="font-size:24px">${EUR(c.wageCap)}</div></div><div class="stat"><div class="lbl">Expiran</div><div class="num">${pl.filter(p=>p.ce<=expY(p)).length}</div></div></div>
     <div class="panel"><div class="hd"><h2>Contratos</h2><span class="sub">Los contratos terminan el 30 de junio</span></div><div class="scroll"><table><tr><th>Jugador</th><th class="n">Salario/sem</th><th class="n">Termina</th><th class="n">Valor</th><th></th></tr>
-    ${pl.map(p=>`<tr><td><div class="club">${posTag(p.pos,p)}<span><b>${esc(p.name)}</b> <span class="sub">${p.age} · ${p.ovr}</span></span></div></td><td class="n">${EUR(p.w)}</td><td class="n ${p.ce<=S.Y?'warn':''}">30 jun ${p.ce+1}</td><td class="n">${EUR(valueOf(p))}</td><td class="n"><button class="btn xs ${p.ce<=S.Y?'pri':''}" data-act="renew" data-id="${p.id}">Renovar</button></td></tr>`).join('')}</table></div></div>`;
+    ${pl.map(p=>`<tr><td><div class="club">${posTag(p.pos,p)}<span><b>${esc(p.name)}</b> <span class="sub">${p.age} · ${p.ovr}</span></span></div></td><td class="n">${EUR(p.w)}</td><td class="n ${p.ce<=expY(p)?'warn':''}">30 jun ${p.ce+1}</td><td class="n">${EUR(valueOf(p))}</td><td class="n"><button class="btn xs ${p.ce<=expY(p)?'pri':''}" data-act="renew" data-id="${p.id}">Renovar</button></td></tr>`).join('')}</table></div></div>`;
   }
   return h;
 }
@@ -273,7 +273,7 @@ function vScout(){
       const n=NATS.find(q=>q[5]===x&&q[6]===y);
       if(!n){cells.push('<div></div>');continue;}
       const cc=n[0],lvl=natKnowLevel(cc),pin=sc.some(s=>S.scout.miss[s.id]&&S.scout.miss[s.id].nat===cc);
-      cells.push(`<button class="tile k${lvl} ${hasLeague(cc)?'lg':''} ${UI.sel.nat===cc?'sel':''}" data-act="nat" data-v="${cc}" aria-label="${NAT[cc].nm}${pin?', con ojeador':''}">${cc}${pin?'<span class="pin"></span>':''}</button>`);
+      cells.push(`<button class="tile k${lvl} ${hasLeague(cc)?'lg':''} ${UI.sel.nat===cc?'sel':''}" data-act="nat" data-v="${cc}" aria-label="${NAT[cc].nm}${pin?', con ojeador':''}">${flag(cc,14)}<span>${cc}</span>${pin?'<span class="pin"></span>':''}</button>`);
     }
     h+=`<div class="panel"><div class="hd"><h2>Mapa de ojeo</h2><div class="legend"><span><i style="background:var(--s1);border:1px solid var(--line)"></i>sin informes</span><span><i style="background:color-mix(in srgb,var(--acc) 42%,var(--s1))"></i>conocida</span><span><i style="background:var(--acc)"></i>bien cubierta</span><span><i style="background:var(--gold)"></i>liga simulada</span></div></div>
     ${worldMapHTML(sc)}<details class="mapfold" ${typeof innerWidth!=='undefined'&&innerWidth<640?'open':''}><summary class="sub">Lista de naciones (más fácil de tocar en el móvil)</summary><div class="map">${(typeof innerWidth!=='undefined'&&innerWidth<640?cells.filter(x=>x!=='<div></div>'):cells).join('')}</div></details><p class="sub" style="margin-bottom:0">Toca una nación del mapa para ver su talento y asignar un ojeador. Tus ${sc.length} ojeadores trabajan una nación cada uno; sus viajes se ven animados.</p></div>`;
@@ -296,7 +296,7 @@ function natPanel(cc){
   const known=S.reports.filter(r=>r.nat===cc).map(r=>S.players[r.pid]).filter(p=>p&&p.where!=='retired'&&p.club!==S.user);
   const uniq=[...new Map(known.map(p=>[p.id,p])).values()].sort((a,b)=>midPot(b)-midPot(a)).slice(0,6);
   return `<div class="panel"><div class="hd"><h2>${N.nm}</h2><span class="chip">${REGIONS[N.reg]}</span></div>
-  <div class="grid g3 keep"><div><div class="lbl">Cantera local</div><div class="stars">${starsFor(N.yq*60+20)}</div></div><div><div class="lbl">Liga simulada</div><b>${hasLeague(cc)?'Sí · 2 divisiones':'No · pool de jóvenes'}</b></div><div><div class="lbl">Informes</div><b>${S.reports.filter(r=>r.nat===cc).length}</b></div></div>
+  <div class="grid g3 keep"><div><div class="lbl">Cantera local</div><div class="stars">${starsFor(N.yq*60+20)}</div></div><div><div class="lbl">Liga simulada</div><b>${hasLeague(cc)?'Sí · 4 divisiones':'No · pool de jóvenes'}</b></div><div><div class="lbl">Informes</div><b>${S.reports.filter(r=>r.nat===cc).length}</b></div></div>
   <div class="row" style="margin:12px 0">${m.length?m.map(s=>`<span class="chip good">${esc(s.nm)} ojeando</span>`).join(''):'<span class="chip bad">Sin ojeador asignado</span>'}<button class="btn sm pri" data-act="missionnat" data-v="${cc}" ${sc.length?'':'disabled'}>Asignar ojeador aquí</button></div>
   ${uniq.length?`<div class="lbl" style="margin-bottom:8px">Mejores hallazgos</div><div class="fcs">${uniq.map(p=>fcard(p,{extra:p.club!=null&&S.clubs[p.club]?S.clubs[p.club].short:''})).join('')}</div>`:'<div class="empty">Aún no hay informes de esta nación.</div>'}</div>`;
 }

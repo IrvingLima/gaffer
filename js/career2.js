@@ -81,7 +81,7 @@ function shiftFunds(deltaWeek){
 }
 /* partidas anteriores: se ajusta la economía una sola vez */
 const _applyIdentity=applyIdentity;
-applyIdentity=function(){_applyIdentity();const c=userClub();if(c&&S.eco!==1&&S.staff&&S.ac)initEconomy(c);};
+applyIdentity=function(){_applyIdentity();fillLeagues();const c=userClub();if(c&&S.eco!==1&&S.staff&&S.ac)initEconomy(c);};
 
 /* ---------- ofertas por tus jugadores: llegan solas, sobre todo si rinden ---------- */
 /* la temporada con la que te juzgan: la actual, o la anterior mientras la nueva apenas empieza */
