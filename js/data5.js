@@ -5,7 +5,7 @@
 const mk=(cc,nm,names,sizes,rng,start,end,brk,win,ud,tv,cal)=>({cc,nm,cal:!!cal,t:sizes.map((n,i)=>[names[i],n,rng[i]]),start,end,brk,win,ud,tv});
 LEAGUES.push(
  mk('JP','Japón',['J1 League','J2 League','J3 League','Liga Regional'],[20,20,14,14],[[60,74],[50,60],[40,50],[32,40]],[2,22],[12,6],[],[[1,9,3,31],[7,15,8,20]],3,0.8,true),
- mk('SA','Arabia Saudí',['Liga Profesional','Primera División','Segunda División','Tercera División'],[18,14,10,10],[[58,76],[46,58],[36,46],[28,36]],[8,25],[5,30],[],[[7,1,9,2],[1,1,2,2]],2,1.2),
+ mk('SA','Arabia Saudí',['Liga Profesional','Primera División','Segunda División','Tercera División'],[18,14,10,10],[[58,76],[46,58],[36,46],[28,36]],[8,25],[5,30],[],[[7,1,9,2],[1,1,2,2]],3,1.2),
  mk('QA','Catar',['Liga de las Estrellas','Segunda División','Tercera División','Cuarta División'],[12,8,8,8],[[52,68],[42,52],[34,42],[28,34]],[8,15],[5,15],[],[[7,1,9,1],[1,1,1,31]],2,0.9)
 );
 LEAGUES.forEach(L=>{LG_BY_CC[L.cc]=L;});LG_BY_CC.QA.spread=true; // 22 jornadas repartidas de agosto a mayo

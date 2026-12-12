@@ -262,6 +262,7 @@ function dayTick(){
   LEAGUES.forEach(L=>{if(!L.cal||S.pend)return;const ls=S.leagues.filter(l=>l.cc===L.cc);if(!ls.length||!ls.every(l=>l.rd>=l.sched.length))return;
     const cup=S.tn['cup:'+L.cc];if(cup&&cup.Y===ls[0].Y&&cup.champion==null&&cup.rounds[cup.rounds.length-1].dates[0]>=t)return;
     if(ligPending(L,ls.find(l=>l.tier===1)))return;
+    if(Object.values(S.tn).some(T=>T.kind==='po'&&T.cc===L.cc&&T.Y===ls[0].Y&&T.champion==null))return;
     const last=Math.max(...ls.map(l=>l.sched[l.sched.length-1].t));if(t>=last+3)closeCalYear(L.cc);});
   if(mo===6&&dd===30)endSeason();
 }

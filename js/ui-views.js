@@ -107,7 +107,7 @@ function actionBar(){
 function calEvents(){
   const c=userClub(),out=[],lg=leagueOf(c.id);let n=0;
   for(let i=lg.rd;i<lg.sched.length&&n<7;i++){const r=lg.sched[i],m=r.m.find(([h,a])=>h===c.id||a===c.id);if(m){const o=m[0]===c.id?m[1]:m[0];out.push({t:r.t,k:'m',a:(m[0]===c.id?'vs ':'@ ')+S.clubs[o].short,b:'J'+(i+1)});n++;}}
-  userTournEvents().slice(0,4).forEach(e=>out.push({t:e.t,k:'m',a:e.h!=null?((e.h===c.id?'vs ':'@ ')+S.clubs[e.h===c.id?e.a:e.h].short):'Copa',b:e.kind==='cont'?'Europa':e.kind==='lig'?'Liguilla':e.kind==='po'?'Playoff':'Copa'}));
+  userTournEvents().slice(0,4).forEach(e=>out.push({t:e.t,k:'m',a:e.h!=null?((e.h===c.id?'vs ':'@ ')+S.clubs[e.h===c.id?e.a:e.h].short):'Copa',b:e.kind==='cont'?'Internac.':e.kind==='lig'?'Liguilla':e.kind==='po'?'Playoff':'Copa'}));
   const w=winInfo(c.cc,S.t);if(w.open)out.push({t:w.closes,k:'c',a:'Cierra',b:'mercado'});else out.push({t:w.opens,k:'w',a:'Abre',b:'mercado'});
   const j30=dayOf(S.Y+1,6,30);if(j30-S.t<=120&&j30>=S.t)out.push({t:j30,k:'c',a:'Fin',b:'contratos'});
   return out.sort((a,b)=>a.t-b.t).slice(0,12);
@@ -362,7 +362,7 @@ function vLeague(){
   if(UI.sub.league==='table'||UI.sub.league==='world'){
     const t=sortedTable(lg),L=LG_BY_CC[lg.cc],n=t.length;
     /* zonas: ascenso y descenso directos, playoff y arranque de cada grupo de la fase final */
-    const above=lg.tier>1&&PO[lg.cc]&&POF[PO[lg.cc][lg.tier-2]],below=PO[lg.cc]&&POF[PO[lg.cc][lg.tier-1]],dirUp=lg.tier>1?L.ud-(above&&!above.extra?1:0):0,dirDn=lg.tier<4?L.ud-(below&&!below.extra?1:0):0;
+    const above=lg.tier>1&&PO[lg.cc]&&POF[PO[lg.cc][lg.tier-2]],below=PO[lg.cc]&&POF[PO[lg.cc][lg.tier-1]],dirUp=lg.tier>1&&!L.closed?L.ud-(above&&!above.extra?1:0):0,dirDn=lg.tier<4&&!L.closed?L.ud-(below&&!below.extra?1:0):0;
     const zoneOf=i=>i>=n-dirDn?'zone-dn':i<dirUp?'zone-up':(above&&i<dirUp+above.m)||(below&&below.u&&i===n-dirDn-1)?'zone-po':'';
     const cut=i=>lg.grp&&i&&lg.grp[t[i].id]!==lg.grp[t[i-1].id]?'grp':'';
     h+=`<div class="panel"><div class="hd"><h2>${LG_BY_CC[lg.cc].nm} · ${lg.nm}</h2><span class="sub">${lg.rd}/${lg.sched.length} jornadas</span></div>${UI.sub.league==='world'?sel:''}<div class="scroll"><table><tr><th>#</th><th>Club</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">DG</th><th class="n">Pts</th></tr>
@@ -382,7 +382,7 @@ function vLeague(){
     <div class="panel"><div class="hd"><h2>Mejor once de la liga</h2><span class="sub">por nivel</span></div>${best.map(([pos,l])=>`<div class="kv"><span>${posTag(pos)}</span><span style="text-align:right">${l.map(p=>`<a href="#" data-act="player" data-id="${p.id}">${esc(sname(p))}</a> ${p.ovr}`).join(' · ')}</span></div>`).join('')}</div></div>`;
   }else{
     const ch=S.hist.champs.filter(x=>S.leagues[x.lg].cc===lg.cc&&S.leagues[x.lg].tier===lg.tier).slice().reverse();
-    h+=`${sel}<div class="panel"><div class="hd"><h2>Copas y torneos</h2></div>${(S.hist.tn||[]).slice().reverse().slice(0,18).map(x=>`<div class="kv"><span>${seasonLabel(x.Y,x.cal)} · ${esc(x.nm)}</span><span class="row nw" style="gap:8px">${clubTag(x.cid,20)}</span></div>`).join('')||'<div class="empty">Aún no se ha jugado ninguna final.</div>'}</div><div class="panel"><div class="hd"><h2>Campeones de liga</h2></div>${ch.map(x=>`<div class="kv"><span>${seasonLabel(x.Y)}</span><span class="row nw" style="gap:8px">${clubTag(x.cid,20)}<b>${x.pts} pts</b></span></div>`).join('')||'<div class="empty">Aún no hay campeones: la historia empieza con tu primera temporada.</div>'}</div>`;
+    h+=`${sel}<div class="panel"><div class="hd"><h2>Copas y torneos</h2></div>${(S.hist.tn||[]).slice().reverse().slice(0,18).map(x=>`<div class="kv"><span>${seasonLabel(x.Y,x.cal)} · ${esc(x.nm)}</span><span class="row nw" style="gap:8px">${clubTag(x.cid,20)}</span></div>`).join('')||'<div class="empty">Aún no se ha jugado ninguna final.</div>'}</div>${(S.hist.nc||[]).length?`<div class="panel"><div class="hd"><h2>Selecciones</h2></div>${S.hist.nc.slice().reverse().map(x=>`<div class="kv"><span>${x.y} · ${esc(x.nm)}</span><span class="row nw" style="gap:8px">${flag(x.cc,12)} ${esc(NAT[x.cc].nm)}</span></div>`).join('')}</div>`:''}<div class="panel"><div class="hd"><h2>Campeones de liga</h2></div>${ch.map(x=>`<div class="kv"><span>${seasonLabel(x.Y)}</span><span class="row nw" style="gap:8px">${clubTag(x.cid,20)}<b>${x.pts} pts</b></span></div>`).join('')||'<div class="empty">Aún no hay campeones: la historia empieza con tu primera temporada.</div>'}</div>`;
   }
   return h;
 }

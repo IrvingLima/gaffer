@@ -12,6 +12,7 @@ function mainGoal(c,lg){
   const top=r=>r===1?'Ganar el título':`Terminar entre los ${r} primeros`;
   if(last.champion&&c.tier===1)set(2,'Defender el título: acabar entre los 2 primeros');
   else if(last.mv==='up')expectedRank(c)<=n*0.35?set(Math.round(n/2),'Recién ascendidos y con equipo: acabar en la mitad alta'):set(safe,'Consolidarse tras el ascenso: evitar el descenso');
+  else if(L.closed&&c.tier>1)return;
   else if(last.mv==='down')set(L.ud,'Volver a subir a la primera oportunidad');
   else if(c.tier>1&&last.pos>L.ud&&last.pos<=L.ud+4)set(L.ud,'El año pasado faltó poco: toca ascender');
   else if(last.pos<=4&&c.tier===1&&o.rank>last.pos){const r=Math.max(2,last.pos);set(r,`Confirmar el ${last.pos}º puesto: ${top(r).toLowerCase()}`);}

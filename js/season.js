@@ -4,7 +4,10 @@ function inbox(m){m.id=S.uid++;m.t=S.t;m.done=false;S.inbox.unshift(m);if(S.inbo
 function genObjectives(){
   const c=userClub();if(!c){S.obj={};return;}
   const lg=leagueOf(c.id),n=lg.ids.length,r=expectedRank(c),L=LG_BY_CC[c.cc];let target,txt;
-  if(c.tier===1){
+  if(L.closed&&(c.tier>1||r>Math.round(n/2))){
+    if(r<=Math.round(n/2)){target=r<=3?3:Math.round(n/2);txt=r<=3?'Terminar entre los 3 primeros':'Acabar en la mitad alta de la tabla';}
+    else{target=n-3;txt='No acabar en los tres últimos puestos';}
+  }else if(c.tier===1){
     if(r<=2){target=3;txt='Terminar entre los 3 primeros';}
     else if(r<=6){target=Math.max(5,r-1);txt=`Terminar entre los ${target} primeros`;}
     else if(r<=Math.round(n/2)){target=Math.round(n/2);txt='Acabar en la mitad alta de la tabla';}
@@ -54,7 +57,7 @@ function leagueClose(sum,sel){
   S.nextQual=S.nextQual||{};LEAGUES.forEach(L=>{if(sel(L.cc))S.nextQual[L.cc]=S.leagues.find(l=>l.cc===L.cc&&l.tier===1).final.slice();});
   const tnSum=[];
   const ucIn=!!(uc&&sel(uc.cc)),ucY=ucIn?leagueOf(uc.id).Y:0;
-  if(ucIn&&S.tn){Object.values(S.tn).forEach(T=>{if(T.kind==='po'||(T.kind!=='cont'&&T.cc!==uc.cc))return;if(T.kind==='lig'&&(!T.teams.includes(uc.id)||T.Y!==ucY))return;if(T.kind==='cup'&&calOf(uc.cc)&&T.Y!==ucY)return;if(T.kind==='cont'&&!T.teams.includes(uc.id))return;const o=T.champion===uc.id?1:(T.out[uc.id]!=null?T.out[uc.id]:99);tnSum.push({nm:T.nm,champ:T.champion===uc.id,out:o,txt:T.champion===uc.id?'Campeón':o===99?'No disputada':o===32&&T.kind==='cont'?'Fase de grupos':'Eliminado en '+roundNameBySize(T,o)});});}
+  if(ucIn&&S.tn){Object.values(S.tn).forEach(T=>{if(T.kind==='po'||(T.kind!=='cont'&&T.cc!==uc.cc))return;if(T.kind==='lig'&&(!T.teams.includes(uc.id)||T.Y!==ucY))return;if(T.kind==='cup'&&calOf(uc.cc)&&T.Y!==ucY)return;if(T.kind==='cont'&&(!T.teams.includes(uc.id)||(T.cal&&T.Y!==ucY)))return;const o=T.champion===uc.id?1:(T.out[uc.id]!=null?T.out[uc.id]:99);tnSum.push({nm:T.nm,champ:T.champion===uc.id,out:o,txt:T.champion===uc.id?'Campeón':o===99?'No disputada':o===32&&T.kind==='cont'?'Fase de grupos':'Eliminado en '+roundNameBySize(T,o)});});}
   sum.tn=tnSum;
   const cupPlayed=ucIn&&(!calOf(uc.cc)||(S.tn['cup:'+uc.cc]&&S.tn['cup:'+uc.cc].Y===ucY));
   if(cupPlayed&&S.obj&&S.obj.cup){const co=userCupOut();sum.cupOk=co<=S.obj.cup.out;uc.board=clamp(Math.round(uc.board+(sum.cupOk?3:0)),0,100);}
@@ -63,7 +66,7 @@ function leagueClose(sum,sel){
   LEAGUES.forEach(L=>{
     if(!sel(L.cc))return;
     const lgs=S.leagues.filter(l=>l.cc===L.cc).sort((a,b)=>a.tier-b.tier),k=L.ud,mv={cc:L.cc,up:[],down:[]};
-    for(let i=0;i<lgs.length-1;i++){
+    for(let i=0;i<(L.closed?0:lgs.length-1);i++){
       const U=lgs[i],D=lgs[i+1],{up,down}=promoSpots(U,D,i);
       U.ids=U.ids.filter(id=>!down.includes(id)).concat(up);D.ids=D.ids.filter(id=>!up.includes(id)).concat(down);
       up.forEach(id=>{const c=S.clubs[id];c.tier=U.tier;c.lg=U.id;c.rep=Math.min(95,c.rep+6);c.tv=Math.round(c.tv*1.5);});
@@ -75,7 +78,7 @@ function leagueClose(sum,sel){
 }
 function endSeason(){
   const Y=S.Y,sum={Y,label:seasonLabel(Y),user:null,moves:[],champs:[],lost:[],grads:0};
-  const uc=userClub();S.nextQual={};
+  const uc=userClub();S.nextQual=S.nextQual||{};Object.keys(S.nextQual).forEach(cc=>{if(!calOf(cc))delete S.nextQual[cc];});
   leagueClose(sum,cc=>!calOf(cc));
   if(uc)loanInSeasonEnd();
   // 3. jugadores: edad, desarrollo, retiros

@@ -9,6 +9,8 @@ LEAGUES.push(
  mk('US','EE. UU.',[20,18,16,16],[[56,70],[46,56],[38,46],[30,38]],[2,22],[11,1],[[1,15,4,24],[7,1,8,31]],2,0.9)
 );
 LEAGUES.forEach(L=>{LG_BY_CC[L.cc]=L;});
+LG_BY_CC.MX.closed=LG_BY_CC.US.closed=1;
+LG_BY_CC.AR.ud=2;
 LG_BY_CC.MX.lig={halves:2,legs:2,nm:['Liguilla del Clausura','Liguilla del Apertura']};
 LG_BY_CC.AR.lig={halves:2,legs:1,nm:['Playoffs del Apertura','Playoffs del Clausura']};
 LG_BY_CC.US.lig={halves:1,legs:1,nm:['Playoffs de la MLS']};

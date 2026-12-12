@@ -60,7 +60,7 @@ function vCups(){
   let h=`<select id="tnsel" aria-label="Competición" style="margin-bottom:10px">${all.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.nm)}</option>`).join('')}</select>`;
   if(!T)return h+'<div class="empty">Esta competición empieza el próximo año.</div>';
   const u=S.user;
-  h+=`<div class="panel"><div class="hd"><h2>${esc(T.nm)} ${seasonLabel(T.Y,T.kind!=='cont'&&calOf(T.cc))}</h2><span class="sub">${T.champion!=null?'Campeón: '+esc(S.clubs[T.champion].name):T.kind==='cup'?T.n+' clubes':T.kind==='lig'||T.kind==='po'?T.n+' clubes · eliminatorias':T.n+' clubes · fase de grupos y eliminatorias'}</span></div>`;
+  h+=`<div class="panel"><div class="hd"><h2>${esc(T.nm)} ${seasonLabel(T.Y,T.kind==='cont'?T.cal:calOf(T.cc))}</h2><span class="sub">${T.champion!=null?'Campeón: '+esc(S.clubs[T.champion].name):T.kind==='cup'?T.n+' clubes':T.kind==='lig'||T.kind==='po'?T.n+' clubes · eliminatorias':T.n+' clubes · fase de grupos y eliminatorias'}</span></div>`;
   if(T.kind==='cont'&&T.stage==='group'){
     h+=`<div class="grid g2" style="align-items:start">${T.groups.map((G,gi)=>`<div><div class="lbl" style="margin-bottom:6px">Grupo ${'ABCDEFGH'[gi]}</div><table><tr><th>Club</th><th class="n">PJ</th><th class="n">DG</th><th class="n">Pts</th></tr>${G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga)).map(id=>`<tr class="${id===u?'me':''}"><td>${clubTag(id,18)}</td><td class="n">${G.tab[id].p}</td><td class="n">${G.tab[id].gf-G.tab[id].ga}</td><td class="n"><b>${G.tab[id].pts}</b></td></tr>`).join('')}</table></div>`).join('')}</div>`;
   }
