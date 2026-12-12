@@ -12,10 +12,11 @@ function pickForeign(cc){for(let i=0;i<8;i++){const n=pickNat(cc);if(n!==cc)retu
 function randAge(){const r=Math.random();return r<0.2?ri(17,21):r<0.78?ri(22,29):ri(30,35);}
 function genSched(lg,Y){
   const n=lg.ids.length,L=LG_BY_CC[lg.cc];
-  const rounds=[];let ids=shuffle(lg.ids.slice());
-  for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];m.push(r%2?[b,a]:[a,b]);}rounds.push(m);ids=[ids[0],ids[n-1],...ids.slice(1,n-1)];}
-  const all=rounds.concat(rounds.map(r=>r.map(([h,a])=>[a,h])));
-  const R=all.length;
+  const rounds=roundRobin(shuffle(lg.ids.slice()));
+  const sp=lg.tier===1?SPLIT[lg.cc]:null;
+  const all=rounds.concat(rounds.map(r=>r.map(([h,a])=>[a,h])),sp&&sp.base===3?rounds:[]);
+  const R=all.length,X=sp?Math.max(...sp.g.map(g=>(g-1)*sp.legs)):0;
+  delete lg.grp;lg.sp=X?R:0;
   const brk=L.brk.map(([m1,d1,m2,d2])=>[dayOf(L.cal||m1>=7?Y:Y+1,m1,d1),dayOf(L.cal||m2>=7?Y:Y+1,m2,d2)]);
   const inBrk=d=>brk.some(([a,b])=>d>=a&&d<=b);
   const fill=(s,e,R)=>{
@@ -30,8 +31,25 @@ function genSched(lg,Y){
   lg.lig=L.lig&&lg.tier===1?1:0;
   const s=dayOf(Y,L.start[0],L.start[1]),e=dayOf(L.cal?Y:Y+1,L.end[0],L.end[1]);
   /* Apertura/Clausura: cada mitad es una vuelta completa con su liguilla */
-  const dates=lg.lig&&L.lig.halves===2?fill(s,dayOf(Y,5,8),n-1).concat(fill(dayOf(Y,7,10),dayOf(Y,11,20),n-1)):fill(s,e,R);
-  return all.map((m,i)=>({t:dates[i],m}));
+  const dates=lg.lig&&L.lig.halves===2?fill(s,dayOf(Y,5,8),n-1).concat(fill(dayOf(Y,7,10),dayOf(Y,11,20),n-1)):fill(s,e,R+X);
+  return all.concat(Array.from({length:X},()=>[])).map((m,i)=>({t:dates[i],m}));
+}
+function roundRobin(ids){
+  const n=ids.length,out=[];
+  for(let r=0;r<n-1;r++){const m=[];for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];m.push(r%2?[b,a]:[a,b]);}out.push(m);ids=[ids[0],ids[n-1],...ids.slice(1,n-1)];}
+  return out;
+}
+/* acabada la fase regular, la tabla se parte en grupos y se rellenan las jornadas reservadas */
+function fillSplit(lg){
+  if(!lg.sp||lg.grp||lg.rd<lg.sp)return;
+  const F=SPLIT[lg.cc],order=sortedTable(lg).map(r=>r.id);let k=0;lg.grp={};
+  F.g.forEach((size,gi)=>{
+    const ids=order.slice(k,k+size);k+=size;
+    ids.forEach(id=>{lg.grp[id]=gi;if(F.half===gi)lg.tab[id].pts=Math.ceil(lg.tab[id].pts/2);});
+    const rr=roundRobin(ids.slice());
+    for(let l=0;l<F.legs;l++)rr.forEach((m,i)=>{lg.sched[lg.sp+l*rr.length+i].m.push(...m.map(([h,a])=>l%2?[a,h]:[h,a]));});
+  });
+  news(`${lg.nm} (${LG_BY_CC[lg.cc].nm}): termina la fase regular y empieza la fase final por grupos.`,'s');
 }
 function resetTables(lg){lg.tab={};lg.ids.forEach(id=>{lg.tab[id]={p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};});lg.yt={};lg.ids.forEach(id=>{lg.yt[id]={p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0};});}
 function shortFor(city,suf,seen){
@@ -157,7 +175,8 @@ function clubLabel(p){
 /* ================= tablas, partidos, resultados ================= */
 const leagueOf=cid=>S.leagues[S.clubs[cid].lg];
 function sortedTable(lg){
-  return lg.ids.map(id=>({id,...lg.tab[id]})).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.id-b.id);
+  const g=lg.grp||{};
+  return lg.ids.map(id=>({id,...lg.tab[id]})).sort((a,b)=>(g[a.id]||0)-(g[b.id]||0)||b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.id-b.id);
 }
 const posOf=cid=>sortedTable(leagueOf(cid)).findIndex(r=>r.id===cid)+1;
 function attendance(c){
@@ -210,7 +229,7 @@ function commitUserMatch(M){
   const p=S.pend;if(!p)return;const lg=S.leagues[p.lg];
   applyResult(lg,M);recordStats(M);matchBonus(M);
   {const r=lg.sched[lg.rd];if(r&&r.m.some(([h,a])=>h===M.hid&&a===M.aid))r.m.forEach(([h,a])=>{if(h!==S.user&&a!==S.user)quickSim(lg,h,a);});}
-  lg.rd++;S.pend=null;
+  lg.rd++;S.pend=null;fillSplit(lg);
   const my=M.hid===S.user?M.hg:M.ag,op=M.hid===S.user?M.ag:M.hg,c=userClub();
   challengeResult(M);
   if(my>op){c.rep=Math.min(95,c.rep+0.8);c.board=clamp(c.board+1.5,0,100);}
@@ -234,8 +253,9 @@ function nextUserMatch(){
 }
 function dayTick(){
   const t=S.t,d=dateOf(t),mo=d.getUTCMonth()+1,dd=d.getUTCDate();
+  S.leagues.forEach(fillSplit);
   S.leagues.forEach(lg=>{const r=lg.sched[lg.rd];if(r&&r.t===t)playRound(lg,r);else if(r&&r.t<t&&!(S.pend&&S.pend.lg===lg.id)){playRound(lg,r);}});
-  LEAGUES.forEach(ligDay);
+  LEAGUES.forEach(ligDay);LEAGUES.forEach(promoDay);
   tournDay();
   if(d.getUTCDay()===1)weeklyTick();
   windowDay(mo,dd);

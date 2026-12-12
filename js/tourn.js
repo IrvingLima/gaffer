@@ -73,6 +73,64 @@ function ligDay(L){
   }
 }
 const ligPending=(L,lg)=>{if(!L.lig||!lg.lig)return false;const T=S.tn['lig:'+L.cc+':'+(L.lig.halves-1)];return !(T&&T.Y===lg.Y&&T.champion!=null);};
+/* ----- formatos europeos 2026/27 -----
+   fase final por grupos: base = vueltas de la fase regular, g = tamaño de los grupos, half = grupo que parte los puntos */
+const SPLIT={SC:{base:3,g:[6,6],legs:1},CH:{base:3,g:[6,6],legs:1},AT:{base:2,g:[6,6],legs:2},DK:{base:2,g:[6,6],legs:2},GR:{base:2,g:[4,4,6],legs:2,half:1}};
+/* playoffs de ascenso: m = clubes de la división inferior, u = juega uno de la superior, extra = no quita plaza directa.
+   r = [partidos, cruces]; número = puesto entre los aspirantes, 'U' = el de arriba, 'w0' = ganador del cruce 0 anterior */
+const SEMI=[[0,3],[1,2]],FIN=[['w0','w1']],ELIM=[[2,5],[3,4]],SEM6=[[0,'w1'],[1,'w0']];
+const POF={
+  four:{m:4,r:[[2,SEMI],[1,FIN]]},four2:{m:4,r:[[2,SEMI],[2,FIN]]},
+  six:{m:6,r:[[1,ELIM],[2,SEM6],[1,FIN]]},sixIT:{m:6,r:[[1,ELIM],[2,SEM6],[2,FIN]]},
+  tie:{m:1,u:1,r:[[2,[['U',0]]]]},tiex:{m:1,u:1,extra:1,r:[[2,[['U',0]]]]},
+  fr:{m:3,u:1,r:[[1,[[1,2]]],[1,[[0,'w0']]],[2,[['U','w0']]]]},
+  sc:{m:3,u:1,extra:1,r:[[2,[[1,2]]],[2,[[0,'w0']]],[2,[['U','w0']]]]}
+};
+/* un formato por frontera entre divisiones (1ª-2ª, 2ª-3ª, 3ª-4ª) */
+const PO={EN:['six','four','four'],ES:['four2','four2','four2'],IT:['sixIT','four2','four2'],PL:['four','four','four'],TR:['four','four','four'],
+  DE:['tie','tie'],PT:['tie'],CH:['tiex'],NL:['tiex'],FR:['fr'],SC:['sc','sc','sc']};
+const lgsOf=cc=>S.leagues.filter(l=>l.cc===cc).sort((a,b)=>a.tier-b.tier);
+function tiesOf(T,r){
+  const [legs,ties]=T.br[r];
+  const who=v=>v==='U'?T.up:typeof v==='number'?T.seeds[v]:T.rounds[r-1].ties[+v.slice(1)].w;
+  return ties.map(([x,y])=>legs===2?{a:who(y),b:who(x),legs:[],w:null}:{a:who(x),b:who(y),legs:[],w:null});
+}
+function createPO(cc,i,U,D){
+  const f=POF[PO[cc][i]],k=LG_BY_CC[cc].ud,direct=f.extra?k:k-1,ut=sortedTable(U);
+  const seeds=sortedTable(D).slice(direct,direct+f.m).map(r=>r.id),up=f.u?ut[ut.length-direct-1].id:null,teams=f.u?seeds.concat(up):seeds.slice();
+  const T={id:`po:${cc}:${i}`,nm:(f.u?'Playoff por ':'Playoff de ascenso a ')+U.nm,kind:'po',cc,i,Y:S.Y,stage:'ko',br:f.r,seeds,up,teams,alive:teams.slice(),rounds:[],out:{},champion:null,n:teams.length};
+  let d=S.t+4;const R=f.r.length;
+  f.r.forEach(([legs,ties],r)=>{
+    const m=2**(R-r),dates=legs===2?[d,d+4]:[d];d+=legs===2?8:5;
+    T.rounds.push({nm:r===R-1?'Final':r===R-2?'Semifinales':'Primera ronda',m,after:m/2,legs,dates,ties:null,done:false,neutral:!f.u&&legs===1&&ties.length===1});
+    dates.forEach((t,leg)=>regEv(t,{tid:T.id,type:'ko',r,leg}));
+  });
+  T.rounds[0].ties=tiesOf(T,0);S.tn[T.id]=T;return T;
+}
+function promoDay(L){
+  if(L.cal||!PO[L.cc])return;
+  const lgs=lgsOf(L.cc),done=l=>l&&l.sched.length&&l.rd>=l.sched.length;
+  PO[L.cc].forEach((fmt,i)=>{
+    const U=lgs[i],D=lgs[i+1],T=S.tn['po:'+L.cc+':'+i];
+    if((T&&T.Y===S.Y)||!done(D)||(POF[fmt].u&&!done(U)))return;
+    createPO(L.cc,i,U,D);
+  });
+}
+/* quién sube y quién baja entre dos divisiones ya terminadas (si el playoff no llegó a jugarse, manda la tabla) */
+function promoSpots(U,D,i){
+  const k=LG_BY_CC[U.cc].ud,uf=sortedFinal(U),df=sortedFinal(D),plain={up:df.slice(0,k),down:uf.slice(-k)};
+  const fmt=PO[U.cc]&&PO[U.cc][i],T=fmt&&S.tn['po:'+U.cc+':'+i];
+  if(!T||T.Y!==S.Y||T.champion==null)return plain;
+  const f=POF[fmt],direct=f.extra?k:k-1,w=T.champion,up=df.slice(0,direct);
+  if(uf.includes(w))return {up,down:direct?uf.slice(-direct):[]};
+  return {up:up.concat(w),down:uf.slice(-(direct+1))};
+}
+function moveOf(c){
+  const lgs=lgsOf(c.cc),i=c.tier-1;
+  if(i>0&&promoSpots(lgs[i-1],lgs[i],i-1).up.includes(c.id))return 'up';
+  if(i<lgs.length-1&&promoSpots(lgs[i],lgs[i+1],i).down.includes(c.id))return 'down';
+  return '';
+}
 /* ----- competiciones continentales ----- */
 function qualifyBySkill(){
   const q={};LEAGUES.forEach(L=>{q[L.cc]=S.leagues.find(l=>l.cc===L.cc&&l.tier===1).ids.slice().sort((a,b)=>S.clubs[b].skill-S.clubs[a].skill||S.clubs[b].rep-S.clubs[a].rep);});return q;
@@ -160,7 +218,7 @@ function needsDecider(T,rd,tie,leg,M){
   return A===B;
 }
 function runKO(T,r,leg){
-  const rd=T.rounds[r];if(!rd.ties)drawKO(T,r);
+  const rd=T.rounds[r];if(!rd.ties){if(T.br)return regEv(S.t+1,{tid:T.id,type:'ko',r,leg});drawKO(T,r);}
   rd.ties.forEach((tie,i)=>{
     if(tie.bye||tie.legs[leg])return;
     const h=leg===0?tie.a:tie.b,a=leg===0?tie.b:tie.a;
@@ -182,9 +240,15 @@ function tryFinishRound(T,r,leg){
   const pm=T.kind!=='cont'?[0.25,0.3,0.4,0.55,0.8,1.2,2.0]:[2,3,4,6];
   T.alive.forEach(id=>{const c=S.clubs[id];if(rd.ties.find(t=>t.w===id&&t.bye))return;c.budget+=Math.round((c.tv+c.sp)*(pm[Math.min(r,pm.length-1)]));});
   if(r===T.rounds.length-1){T.champion=T.alive[0];T.out[T.champion]=1;crown(T);}
+  else if(T.br){const nx=T.rounds[r+1];nx.ties=tiesOf(T,r+1);T.alive=nx.ties.flatMap(t=>[t.a,t.b]);}
   else if(T.kind==='cup'||T.rounds[r+1]){T.alive=rd.ties.map(t=>t.w);drawKO(T,r+1);}
 }
 function crown(T){
+  if(T.kind==='po'){
+    const c=S.clubs[T.champion],stay=T.champion===T.up,txt=stay?`${c.name} gana el playoff y conserva la categoría.`:`${c.name} gana el playoff y asciende.`;
+    if(T.champion===S.user){(S.celebrate=S.celebrate||[]).push({champ:true,nm:'el playoff',txt});inbox({ty:'info',title:stay?'¡Permanencia!':'¡Ascenso!',body:txt});}
+    news(txt,'c');return;
+  }
   const c=S.clubs[T.champion];c.budget+=Math.round((c.tv+c.sp)*(T.kind!=='cont'?3:T.id==='CL'?10:5));
   S.hist.tn=S.hist.tn||[];S.hist.tn.push({Y:T.Y,id:T.id,nm:T.nm,champ:c.name,cid:c.id,cal:T.kind!=='cont'&&calOf(T.cc)});
   if(T.champion===S.user){(S.celebrate=S.celebrate||[]).push({champ:true,nm:'la '+T.nm,txt:'Tu club levanta el trofeo. La directiva está encantada.'});S.mgr.trophies=(S.mgr.trophies||0)+1;c.rep=Math.min(95,c.rep+(T.kind==='cup'?2:4));c.board=Math.min(100,c.board+(T.kind==='cup'?5:8));S.mgr.rep=Math.min(98,S.mgr.rep+(T.kind==='cup'?2:4));
@@ -239,7 +303,7 @@ function userTournEvents(){
       }else if(T.out[u]==null&&T.alive.includes(u)){
         for(let r=0;r<T.rounds.length;r++){const rd=T.rounds[r];if(rd.done)continue;if(!rd.ties)break;
           const tie=rd.ties.find(x=>x.a===u||x.b===u);
-          if(tie)rd.dates.forEach((t,leg)=>{if(!tie.legs[leg])out.push({t,kind:T.kind==='lig'?'lig':'cont',label:`${T.nm} · ${rd.nm}${rd.legs===2?(leg===0?' (ida)':' (vuelta)'):''}`,h:leg===0?tie.a:tie.b,a:leg===0?tie.b:tie.a,tid:T.id});});
+          if(tie)rd.dates.forEach((t,leg)=>{if(!tie.legs[leg])out.push({t,kind:T.kind==='cont'?'cont':T.kind,label:`${T.nm} · ${rd.nm}${rd.legs===2?(leg===0?' (ida)':' (vuelta)'):''}`,h:leg===0?tie.a:tie.b,a:leg===0?tie.b:tie.a,tid:T.id});});
           break;}
       }
     }
@@ -255,7 +319,7 @@ function userTournStatus(){
       out.push({nm:T.nm,st,ok:o==null,tid:T.id});
     }else if(T.teams.includes(u)){
       let st;
-      if(T.champion===u)st='Campeón';
+      if(T.champion===u)st=T.kind==='po'?'Superado':'Campeón';
       else if(T.stage==='group'){const G=T.groups.find(g=>g.ids.includes(u)),r=G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga))[0]===u?1:G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga)).indexOf(u)+1;st=`Grupo ${'ABCDEFGH'[T.groups.indexOf(G)]}: ${r}º (${G.tab[u].pts} pts)`;}
       else if(T.out[u]!=null)st=T.out[u]===32?'Eliminado en la fase de grupos':'Eliminado en '+roundNameBySize(T,T.out[u]);
       else st='En eliminatorias';

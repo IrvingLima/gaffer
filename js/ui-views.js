@@ -107,7 +107,7 @@ function actionBar(){
 function calEvents(){
   const c=userClub(),out=[],lg=leagueOf(c.id);let n=0;
   for(let i=lg.rd;i<lg.sched.length&&n<7;i++){const r=lg.sched[i],m=r.m.find(([h,a])=>h===c.id||a===c.id);if(m){const o=m[0]===c.id?m[1]:m[0];out.push({t:r.t,k:'m',a:(m[0]===c.id?'vs ':'@ ')+S.clubs[o].short,b:'J'+(i+1)});n++;}}
-  userTournEvents().slice(0,4).forEach(e=>out.push({t:e.t,k:'m',a:e.h!=null?((e.h===c.id?'vs ':'@ ')+S.clubs[e.h===c.id?e.a:e.h].short):'Copa',b:e.kind==='cont'?'Europa':e.kind==='lig'?'Liguilla':'Copa'}));
+  userTournEvents().slice(0,4).forEach(e=>out.push({t:e.t,k:'m',a:e.h!=null?((e.h===c.id?'vs ':'@ ')+S.clubs[e.h===c.id?e.a:e.h].short):'Copa',b:e.kind==='cont'?'Europa':e.kind==='lig'?'Liguilla':e.kind==='po'?'Playoff':'Copa'}));
   const w=winInfo(c.cc,S.t);if(w.open)out.push({t:w.closes,k:'c',a:'Cierra',b:'mercado'});else out.push({t:w.opens,k:'w',a:'Abre',b:'mercado'});
   const j30=dayOf(S.Y+1,6,30);if(j30-S.t<=120&&j30>=S.t)out.push({t:j30,k:'c',a:'Fin',b:'contratos'});
   return out.sort((a,b)=>a.t-b.t).slice(0,12);
@@ -361,9 +361,13 @@ function vLeague(){
   if(UI.sub.league==='cups')return h+vCups();
   if(UI.sub.league==='table'||UI.sub.league==='world'){
     const t=sortedTable(lg),L=LG_BY_CC[lg.cc],n=t.length;
+    /* zonas: ascenso y descenso directos, playoff y arranque de cada grupo de la fase final */
+    const above=lg.tier>1&&PO[lg.cc]&&POF[PO[lg.cc][lg.tier-2]],below=PO[lg.cc]&&POF[PO[lg.cc][lg.tier-1]],dirUp=lg.tier>1?L.ud-(above&&!above.extra?1:0):0,dirDn=lg.tier<4?L.ud-(below&&!below.extra?1:0):0;
+    const zoneOf=i=>i>=n-dirDn?'zone-dn':i<dirUp?'zone-up':(above&&i<dirUp+above.m)||(below&&below.u&&i===n-dirDn-1)?'zone-po':'';
+    const cut=i=>lg.grp&&i&&lg.grp[t[i].id]!==lg.grp[t[i-1].id]?'grp':'';
     h+=`<div class="panel"><div class="hd"><h2>${LG_BY_CC[lg.cc].nm} · ${lg.nm}</h2><span class="sub">${lg.rd}/${lg.sched.length} jornadas</span></div>${UI.sub.league==='world'?sel:''}<div class="scroll"><table><tr><th>#</th><th>Club</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">DG</th><th class="n">Pts</th></tr>
-    ${t.map((r,i)=>{const cl=S.clubs[r.id],zone=(lg.tier<4&&i>=n-L.ud)?'zone-dn':(lg.tier>1&&i<L.ud)?'zone-up':'';return `<tr class="${r.id===S.user?'me':''} ${zone} click" data-act="clubview" data-id="${r.id}"><td>${i+1}</td><td><div class="club">${crest(cl,24)}<span><b>${esc(cl.name)}</b></span></div></td><td class="n">${r.p}</td><td class="n">${r.w}</td><td class="n">${r.d}</td><td class="n">${r.l}</td><td class="n">${r.gf-r.ga}</td><td class="n"><b>${r.pts}</b></td></tr>`;}).join('')}</table></div>
-    <div class="legend" style="margin-top:10px">${lg.tier<4?`<span><i style="background:var(--bad)"></i>descenso (${L.ud})</span>`:''}${lg.tier>1?`<span><i style="background:var(--good)"></i>ascenso (${L.ud})</span>`:''}</div></div>`;
+    ${t.map((r,i)=>{const cl=S.clubs[r.id],zone=zoneOf(i);return `<tr class="${r.id===S.user?'me':''} ${zone} ${cut(i)} click" data-act="clubview" data-id="${r.id}"><td>${i+1}</td><td><div class="club">${crest(cl,24)}<span><b>${esc(cl.name)}</b></span></div></td><td class="n">${r.p}</td><td class="n">${r.w}</td><td class="n">${r.d}</td><td class="n">${r.l}</td><td class="n">${r.gf-r.ga}</td><td class="n"><b>${r.pts}</b></td></tr>`;}).join('')}</table></div>
+    <div class="legend" style="margin-top:10px">${dirDn?`<span><i style="background:var(--bad)"></i>descenso (${dirDn})</span>`:''}${dirUp?`<span><i style="background:var(--good)"></i>ascenso (${dirUp})</span>`:''}${above||(below&&below.u)?'<span><i style="background:var(--gold)"></i>playoff</span>':''}</div>${lg.sp?`<p class="sub">${lg.grp?'Fase final: la línea separa los grupos.':'Tras la jornada '+lg.sp+' la tabla se parte en grupos.'}</p>`:''}</div>`;
   }else if(UI.sub.league==='fixtures'){
     if(!c)return h+'<div class="empty">Sin club.</div>';
     const cl=leagueOf(c.id),res=(S.mres||[]).filter(r=>r.Y===userYear()).slice(-12).reverse(),nxt=[];

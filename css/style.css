@@ -533,3 +533,6 @@ tr[data-act=player]{height:44px}
 .sc-skills div{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center}.sc-skills b{text-align:right}
 .sc-knows{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .tile{gap:3px}.tile .flag{border-radius:2px}
+
+tr.zone-po td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+tr.grp td{border-top:2px solid var(--mute)}
