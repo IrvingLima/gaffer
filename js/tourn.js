@@ -205,7 +205,7 @@ function runGroup(T,md){
   T.groups.forEach((G,gi)=>{G.fx[md].forEach(([h,a],i)=>{
     if(G.tab[h].p>md)return;
     if(S.user!=null&&(h===S.user||a===S.user)){
-      if(!S.pend)S.pend={kind:'tn',tid:T.id,g:gi,md,i,h,a,t:S.t,nm:T.nm,rn:`Grupo ${'ABCDEFGH'[gi]} · jornada ${md+1}`};else regEv(S.t+1,{tid:T.id,type:'gd',md});
+      if(!S.pend)S.pend={kind:'tn',tid:T.id,g:gi,md,i,h,a,t:S.t,nm:T.nm,rn:`${T.lp?'Fase liga':'Grupo '+'ABCDEFGH'[gi]} · jornada ${md+1}`};else regEv(S.t+1,{tid:T.id,type:'gd',md});
       return;}
     const M=newMatch(h,a,false);runMinutes(M,90);settleGroup(T,G,M);applyLite(M,false);
   });});
@@ -337,8 +337,8 @@ function userTournStatus(){
     }else if(T.teams.includes(u)){
       let st;
       if(T.kind==='po'&&(T.winners||[]).includes(u))st='Superado';else if(T.champion===u)st='Campeón';
-      else if(T.stage==='group'){const G=T.groups.find(g=>g.ids.includes(u)),r=G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga))[0]===u?1:G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga)).indexOf(u)+1;st=`Grupo ${'ABCDEFGH'[T.groups.indexOf(G)]}: ${r}º (${G.tab[u].pts} pts)`;}
-      else if(T.out[u]!=null)st=T.out[u]===32?'Eliminado en la fase de grupos':'Eliminado en '+roundNameBySize(T,T.out[u]);
+      else if(T.stage==='group'){const G=T.groups.find(g=>g.ids.includes(u)),r=G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga))[0]===u?1:G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga)).indexOf(u)+1;st=`${T.lp?'Fase liga':'Grupo '+'ABCDEFGH'[T.groups.indexOf(G)]}: ${r}º (${G.tab[u].pts} pts)`;}
+      else if(T.out[u]!=null)st=T.out[u]===32?(T.lp?'Eliminado en la fase liga':'Eliminado en la fase de grupos'):'Eliminado en '+roundNameBySize(T,T.out[u]);
       else st='En eliminatorias';
       out.push({nm:T.nm,st,ok:T.out[u]==null,tid:T.id});
     }

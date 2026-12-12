@@ -60,16 +60,16 @@ function vCups(){
   let h=`<select id="tnsel" aria-label="Competición" style="margin-bottom:10px">${all.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.nm)}</option>`).join('')}</select>`;
   if(!T)return h+'<div class="empty">Esta competición empieza el próximo año.</div>';
   const u=S.user;
-  h+=`<div class="panel"><div class="hd"><h2>${esc(T.nm)} ${seasonLabel(T.Y,T.kind==='cont'?T.cal:calOf(T.cc))}</h2><span class="sub">${T.champion!=null?'Campeón: '+esc(S.clubs[T.champion].name):T.kind==='cup'?T.n+' clubes':T.kind==='lig'||T.kind==='po'?T.n+' clubes · eliminatorias':T.n+' clubes · fase de grupos y eliminatorias'}</span></div>`;
+  h+=`<div class="panel"><div class="hd"><h2>${esc(T.nm)} ${seasonLabel(T.Y,T.kind==='cont'?T.cal:calOf(T.cc))}</h2><span class="sub">${T.champion!=null?'Campeón: '+esc(S.clubs[T.champion].name):T.kind==='cup'?T.n+' clubes':T.kind==='lig'||T.kind==='po'?T.n+' clubes · eliminatorias':T.n+(T.lp?' clubes · fase liga y eliminatorias':T.stage==='group'||T.groups.length?' clubes · fase de grupos y eliminatorias':' clubes · eliminatorias')}</span></div>`;
   if(T.kind==='cont'&&T.stage==='group'){
-    h+=`<div class="grid g2" style="align-items:start">${T.groups.map((G,gi)=>`<div><div class="lbl" style="margin-bottom:6px">Grupo ${'ABCDEFGH'[gi]}</div><table><tr><th>Club</th><th class="n">PJ</th><th class="n">DG</th><th class="n">Pts</th></tr>${G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga)).map(id=>`<tr class="${id===u?'me':''}"><td>${clubTag(id,18)}</td><td class="n">${G.tab[id].p}</td><td class="n">${G.tab[id].gf-G.tab[id].ga}</td><td class="n"><b>${G.tab[id].pts}</b></td></tr>`).join('')}</table></div>`).join('')}</div>`;
+    h+=`<div class="grid g2" style="align-items:start">${T.groups.map((G,gi)=>`<div><div class="lbl" style="margin-bottom:6px">${T.lp?'Fase liga':'Grupo '+'ABCDEFGH'[gi]}</div><table><tr><th>Club</th><th class="n">PJ</th><th class="n">DG</th><th class="n">Pts</th></tr>${G.ids.slice().sort((a,b)=>G.tab[b].pts-G.tab[a].pts||(G.tab[b].gf-G.tab[b].ga)-(G.tab[a].gf-G.tab[a].ga)).map(id=>`<tr class="${id===u?'me':''}"><td>${clubTag(id,18)}</td><td class="n">${G.tab[id].p}</td><td class="n">${G.tab[id].gf-G.tab[id].ga}</td><td class="n"><b>${G.tab[id].pts}</b></td></tr>`).join('')}</table></div>`).join('')}</div>`;
   }
   const rounds=T.rounds.filter(r=>r.ties);
   if(rounds.length){
     h+=rounds.slice().reverse().map(rd=>`<h3 style="margin-top:14px">${esc(rd.nm)} <span class="mute">· ${rd.dates.map(d=>fmtD(d)).join(' / ')}</span></h3>${rd.ties.filter(t=>!t.bye).slice(0,rd.ties.length>40?40:99).map(t=>{
       const sc=t.legs.filter(Boolean).map(L=>`${L.hg}-${L.ag}`).join(' · ');
       return `<div class="kv ${t.a===u||t.b===u?'me2':''}"><span class="row nw" style="gap:6px;min-width:0">${clubTag(t.a,18)} <span class="mute">vs</span> ${t.b!=null?clubTag(t.b,18):''}</span><span class="${t.w!=null?'':'mute'}">${sc||'—'}${t.pen?` (pen. ${t.pen.h}-${t.pen.a})`:''}${t.w!=null?` ▸ ${esc(S.clubs[t.w].short)}`:''}</span></div>`;}).join('')}${rd.ties.filter(t=>t.bye).length?`<div class="sub">${rd.ties.filter(t=>t.bye).length} clubes exentos${rd.ties.some(t=>t.bye&&t.a===u)?' (incluido el tuyo)':''}.</div>`:''}`).join('');
-  }else h+='<div class="empty">El cuadro se sortea al terminar la fase de grupos.</div>';
+  }else h+=`<div class="empty">El cuadro se sortea al terminar la ${T.lp?'fase liga':'fase de grupos'}.</div>`;
   return h+'</div>';
 }
 /* ----- eventos de la nueva capa ----- */

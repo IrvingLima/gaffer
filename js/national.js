@@ -35,8 +35,10 @@ function ntWeek(){
   if(!inIntl(S.t))return;
   const key=Math.floor(S.t/20);if(S.nt.win===key)return;S.nt.win=key;
   // lo que quedó sin jugar se simula
-  (S.nt.fix||[]).slice().forEach(f=>ntAuto(f));S.nt.fix=[];
-  const kinds=['Amistoso','Clasificación'];
+  (S.nt.fix||[]).filter(f=>!f.cup).forEach(f=>ntAuto(f));S.nt.fix=(S.nt.fix||[]).filter(f=>f.cup);
+  /* en clasificatorias o torneo oficial no hay amistosos */
+  if((S.ncs||[]).some(C=>C.ph!=='done'&&C.ph!=='wait'&&(C.groups||[]).some(G=>G.ids.includes(S.nt.cc))))return;
+  const kinds=['Amistoso','Amistoso'];
   for(let i=0;i<2;i++)S.nt.fix.push({opp:ntOpponent(),label:kinds[i%2],t:S.t+3+i*4,home:Math.random()<0.5});
   news(`Parón de selecciones: ${NAT[S.nt.cc].nm} juega ${S.nt.fix.map(f=>NAT[f.opp].nm).join(' y ')}.`,'g');
 }
