@@ -72,7 +72,7 @@ function ratings(cid,L,home,mod){
   if(ins.width==='wide'){r.att+=1;r.mid-=1.2;}
   if(ins.width==='narrow'){r.mid+=1;r.att-=1;}
   if(mod&&mod.late){if(ins.press){r.mid-=4.5;r.att-=2.5;r.def-=1;}if(ins.tempo==='fast'){r.mid-=2;r.att-=1.2;}}
-  {const a=sAb(cid,'asst'),g=sAb(cid,'gk');r.att+=a*0.1;r.mid+=a*0.1;r.def+=a*0.1;r.gk+=g*0.12;r.def+=g*0.02;}
+  {const a=sAb(cid,'asst'),g=sAb(cid,'gk');r.att+=a*0.3;r.mid+=a*0.3;r.def+=a*0.2;r.gk+=g*0.35;r.def+=g*0.04;}
   if(home){r.att+=3;r.mid+=3;}
   if(mod&&mod.talk){r.att+=mod.talk.att;r.mid+=mod.talk.mid;r.def+=mod.talk.def;}
   if(isU&&typeof preBonus==='function'){const pb=preBonus(cid);if(pb){r.att+=pb;r.mid+=pb;r.def+=pb*0.5;}}
@@ -123,7 +123,7 @@ function runMinutes(M,to){
     const fitC=(hu?staffAb('fit'):au?0:0);
     if(Math.random()<0.0042){
       const home=Math.random()<0.5,x=pick((home?M.H:M.A).xi),isU=(home?hu:au);
-      const prot=1-sAb(isU?S.user:(home?M.hid:M.aid),'fit')*0.02;
+      const prot=1-sAb(isU?S.user:(home?M.hid:M.aid),'fit')*0.03;
       if(!x.p._hurt&&Math.random()<prot*(traitOf(x.p)==='Frágil'?1.5:1)){x.p._hurt=true;M.inj.push(x.p.id);if(M.detail)M.ev.push({m,t:'inj',home,pid:x.p.id,txt:`${sname(x.p)} se lesiona.`});}
     }
   }

@@ -185,7 +185,7 @@ function attendance(c){
 }
 function injuryWeeks(p,isUser){
   let w=ri(1,6);if(Math.random()<0.15)w+=ri(3,10);
-  w=Math.max(1,Math.round(w*(1-(isUser?staffAb('phys'):aiAb(S.clubs[p.club]||{skill:60}))*0.03)));
+  w=Math.max(1,Math.round(w*(1-(isUser?staffAb('phys'):aiAb(S.clubs[p.club]||{skill:60}))*0.04)*(isUser&&typeof facL==='function'?1-(facL('medical')-3)*0.1:1)));
   return w;
 }
 function applyResult(lg,M){
@@ -294,10 +294,10 @@ function weeklyTick(){
   S.clubs.forEach(c=>{
     const W=wageBill(c);let staff=c.staffC;
     if(c.id===S.user){staff=S.staff.hired.reduce((s,x)=>s+x.w,0)+academyCost();}
-    const inc=c.tv+c.sp+(c.id===S.user&&c.incRef?gateWeek(c):0);c.budget+=inc-W-staff;
+    const inc=c.tv+c.sp+(c.id===S.user&&c.incRef?gateWeek(c):0);c.budget+=inc-W-staff+(c.id===S.user&&typeof facUpkeep==='function'&&S.fac&&S.fac.cid===c.id?commIncome(S.fac.comm.l)-facUpkeep():0);
     c.players.forEach(id=>{const p=S.players[id];if(!p)return;
       if(p.inj>0)p.inj--;
-      let rec=6+sAb(c.id,'fit')*0.4;
+      let rec=6+sAb(c.id,'fit')*0.6+(c.id===S.user&&typeof facL==='function'?(facL('medical')-3)*2:0);
       if(c.train==='fit'&&c.id===S.user)rec+=5;
       p.fit=clamp(p.fit+rec,0,100);
     });
@@ -409,16 +409,8 @@ function mgrWeek(){
       c.vac++;
       if(c.vac>=7||Math.random()<0.1){
         const cand=S.mgrs.filter(m=>m.rep>=c.rep-30&&m.rep<=c.rep+12).sort((a,b)=>Math.abs(a.rep-c.rep)-Math.abs(b.rep-c.rep));
-        const app=S.apps&&S.apps.find(a=>a.cid===c.id&&!a.done);
-        let hire=cand[0];
-        if(app){
-          const u=S.mgr,us=u.rep-Math.abs(u.rep-c.rep)*0.5+rnd(-5,5),them=hire?hire.rep-Math.abs(hire.rep-c.rep)*0.5+rnd(-5,5):-99;
-          app.done=true;
-          if(us>=them&&u.rep>=c.rep-22){
-            inbox({ty:'jobOffer',title:`${c.name} acepta tu candidatura`,body:`La directiva de ${c.name} (${S.leagues[c.lg].nm}, ${LG_BY_CC[c.cc].nm}) te ofrece el puesto de entrenador.`,cid:c.id,ch:[{k:'accept',l:'Aceptar el puesto'},{k:'reject',l:'Rechazar'}],exp:S.t+10});
-            return;
-          }else{inbox({ty:'info',title:`${c.name} elige a otro entrenador`,body:`Tu candidatura no ha convencido: se ha contratado a ${hire?hire.n+' (reputación '+Math.round(hire.rep)+')':'otro perfil'}.`});}
-        }
+        if(S.apps&&S.apps.some(a=>a.cid===c.id&&!a.done))return;
+        const hire=cand[0];
         if(hire){c.mg={n:hire.n,rep:hire.rep,since:S.Y};S.mgrs=S.mgrs.filter(m=>m!==hire);news(`${c.name} ficha a ${hire.n} como entrenador.`,'j');c.vac=0;}
         else if(c.vac>20){c.mg={n:genName(pick([c.cc,'EN','ES'])),rep:Math.round(c.rep+ri(-12,4)),since:S.Y};c.vac=0;}
       }

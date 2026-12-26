@@ -194,7 +194,7 @@ function growPro(p,o){
   if(p.age>29)return false;
   let up=false;
   const played=playsLately(p)?(p.age<=21?4:p.age<=23?2:1):0.7;
-  const mult=GROW_K*(1+o.tech*0.02)*rateOf(p)*o.focus*played*(p.plan!=null?1.5:1)*(p.pos==='GK'?(1+o.gk*0.015):1);
+  const mult=GROW_K*(o.user?(1+(o.tech-10)*0.05)*1.2*(typeof facL==='function'?1+(facL('train')-3)*0.1:1):1+o.tech*0.02)*rateOf(p)*o.focus*played*(p.plan!=null?1.5:1)*(p.pos==='GK'?(1+o.gk*0.015):1);
   const elite=p.ovr>=87?0.3:p.ovr>=83?0.6:1; /* cada escalón de la élite cuesta más */
   if(p.age<=24){
     if(tickDev(p,mult*1.2*elite))up=true;

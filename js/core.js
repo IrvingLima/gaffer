@@ -10,7 +10,7 @@ const hsh=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;retu
 const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
 const EUR=n=>{const a=Math.abs(n),s=a>=1e9?(a/1e9).toFixed(2)+'MM':a>=1e6?(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?Math.round(a/1e3)+'k':String(Math.round(a));return (n<0?'-':'')+'€'+s;};
 /* sin repetir la ciudad si el nombre ya la lleva («Cantera FC» en «Cantera City») */
-const clubNameOf=(city,suf)=>{const a=strip(String(city)).toLowerCase().trim(),b=strip(String(suf)).toLowerCase().trim();return !a||b.includes(a)||b.split(' ')[0]===a.split(' ')[0]?String(suf):city+' '+suf;};
+const clubNameOf=(city,suf)=>{const a=strip(String(city)).toLowerCase().trim(),b=strip(String(suf)).toLowerCase().trim();return typeof REAL_SET!=='undefined'&&REAL_SET.has(String(suf))?String(suf):!a||b.includes(a)||b.split(' ')[0]===a.split(' ')[0]?String(suf):city+' '+suf;};
 const EXACT=v=>((v||0)<0?'-':'')+'€'+Math.round(Math.abs(v||0)).toLocaleString('de-DE');
 const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};

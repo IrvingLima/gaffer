@@ -80,11 +80,11 @@ function mOffer(pid){
         <div><div id="dsum">${dealSummary(pid)}</div><div id="analyst">${analystInner(pid)}</div>${patience(n,'del club')}${n.rival?`<div class="why bad">Rival interesado: ${esc(S.clubs[n.rival].name)}. Si tardas, puede adelantarse.</div>`:''}</div></div>`+res+chat+foot('negclub','Enviar oferta');
     }
   }else if(n.stage==='player'){
-    const ask=wageAsk(p).w;
+    const A=agentTerms(p,n),ask=A.wage(O.sign,O.years);
     body+=`<div class="verdict good"><div class="lbl">${n.pre?'Pre-contrato':'Club de acuerdo'}</div><div>${n.pre?'Llegaría gratis el 1 de julio.':free?'Es agente libre.':`${esc(clubLabel(p))} acepta ${EXACT((n.agreed||{}).fee||0)}${(n.agreed&&n.agreed.sellOn)?` con ${n.agreed.sellOn}% de venta futura`:''}.`} Ahora convence al jugador.</div></div>
-      <div class="dgrid"><div>${moneyBox('wage','Salario semanal',{unit:'por semana',chips:[['Lo que pide ≈',ask],['−8 %',ask*0.92],['+10 %',ask*1.1]]})}
+      <div class="dgrid"><div>${moneyBox('wage','Salario semanal',{unit:'por semana',chips:[['Lo que pide',ask],['−8 %',ask*0.92],['+10 %',ask*1.1]]})}
         <div class="money"><div class="row spread"><label>Duración del contrato</label></div><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${O.years===v?'on':''}" data-act="dyears" data-v="${v}">${v} año${v===1?'':'s'}</button>`).join('')}</div></div>
-        ${moneyBox('sign','Prima de fichaje (pago único)',{chips:[['Sin prima',0],['4 semanas',ask*4],['6 semanas',ask*6],['10 semanas',ask*10]]})}</div>
+        ${moneyBox('sign','Prima de fichaje (pago único)',{chips:[['Sin prima',0],['Lo mínimo',A.minSign],['4 semanas',ask*4],['6 semanas',ask*6],['10 semanas',ask*10]]})}</div>
         <div><div id="wmeter">${wageMeter(O.wage)}</div><div id="dsum">${dealSummary(pid)}</div><div id="analyst">${analystInner(pid)}</div>${patience(n,'del agente')}</div></div>`+res+chat+foot('negplayer','Proponer contrato');
   }else body+=`<div class="verdict good"><div class="lbl">Trato cerrado</div></div><div class="dfoot"><button class="btn pri" data-act="mclose">Cerrar</button></div>`;
   return modalShell(title,body,'wide deal');
@@ -119,7 +119,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S||!UI.m)return;const a=b.dataset.act,k=b.dataset.k;
   const stop=()=>{e.stopImmediatePropagation();e.preventDefault();};
   if(a==='mstep'){const v=dealVal(k),d=+b.dataset.d,st=stepFor(d<0?Math.max(0,v-1):v);setDealVal(k,(d>0?Math.floor(v/st):Math.ceil(v/st))*st+d*st);syncMoney(k);stop();}
-  else if(a==='mpick'){const v=+b.dataset.v,st=stepFor(v),exact=/Todo mi|Su valor|Lo que pide|Actual|Estimado/.test(b.textContent);setDealVal(k,exact?v:Math.round(v/st)*st);syncMoney(k);stop();}
+  else if(a==='mpick'){const v=+b.dataset.v,st=stepFor(v),exact=/Lo mínimo|Todo mi|Su valor|Lo que pide|Actual|Estimado/.test(b.textContent);setDealVal(k,exact?v:Math.round(v/st)*st);syncMoney(k);stop();}
   else if(a==='dsell'){UI.offer.sellOn=+b.dataset.v;renderModal();stop();}
   else if(a==='dyears'){UI.offer.years=+b.dataset.v;renderModal();stop();}
   else if(a==='ryears'){UI.renewO.years=+b.dataset.v;renderModal();stop();}
