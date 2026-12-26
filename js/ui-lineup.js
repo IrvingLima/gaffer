@@ -92,11 +92,11 @@ function fixSlot(i,pid){
   const c=userClub(),fk=c.form,p=S.players[pid];if(!p||outWhy(p))return false;
   const L=lineup(c.id),old=(c.fix=c.fix||{})[fk]||{},f={};
   L.xi.forEach(x=>{if(x.p.id>=0)f[x.idx]=x.p.id;});
-  /* tus elegidos que hoy no pueden jugar conservan su sitio para cuando vuelvan */
-  Object.keys(old).forEach(k=>{const q=S.players[old[k]];if(q&&c.players.includes(q.id)&&outWhy(q)&&+k!==i)f[k]=q.id;});
   const prev=f[i],j=Object.keys(f).find(k=>f[k]===pid);
   f[i]=pid;
   if(j!==undefined&&+j!==i){if(prev!==undefined)f[j]=prev;else delete f[j];}
+  /* tus elegidos que hoy no pueden jugar conservan su sitio para cuando vuelvan (salvo en los puestos que acabas de tocar) */
+  Object.keys(old).forEach(k=>{const q=S.players[old[k]];if(q&&c.players.includes(q.id)&&outWhy(q)&&+k!==i&&k!==j)f[k]=q.id;});
   if(p.lock==='rest')p.lock=null;
   c.fix[fk]=f;c.picked=[pid].concat((c.picked||[]).filter(x=>x!==pid)).slice(0,10);
   return true;
