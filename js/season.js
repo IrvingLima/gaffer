@@ -160,19 +160,21 @@ function capFree(){
   if(S.free.length>900){S.free.sort((a,b)=>S.players[b].ovr-S.players[a].ovr);S.free.slice(900).forEach(id=>{S.players[id].where='retired';S.players[id].club=null;});S.free=S.free.slice(0,900);}
 }
 function expireContracts(sum,Y,sel){
+  /* primero salen los tuyos que acaban contrato: así liberan plaza antes de que entren los pre-contratos */
+  const u=userClub();
+  if(u&&sel(u.cc))u.players.map(i=>S.players[i]).filter(p=>p.ce<=Y).forEach(p=>{u.players=u.players.filter(i=>i!==p.id);p.club=null;p.where='free';S.free.push(p.id);p.fa=S.t;sum.lost.push(p.name);});
   applyPrecontracts(sum,sel);
   S.clubs.forEach(c=>{
     if(!sel(c.cc))return;
     const leave=[];
     c.players.forEach(id=>{const p=S.players[id];
       if(p.ce<=Y){
-        if(c.id===S.user)leave.push(p);
-        else if(Math.random()<0.72){p.ce=Y+ri(1,4);p.w=Math.round(p.w*1.08/100)*100;}
+        if(c.id===S.user)return;
+        if(Math.random()<0.72){p.ce=Y+ri(1,4);p.w=Math.round(p.w*1.08/100)*100;}
         else leave.push(p);
       }
     });
-    leave.forEach(p=>{c.players=c.players.filter(i=>i!==p.id);p.club=null;p.where='free';S.free.push(p.id);p.fa=S.t;
-      if(c.id===S.user){sum.lost.push(p.name);}});
+    leave.forEach(p=>{c.players=c.players.filter(i=>i!==p.id);p.club=null;p.where='free';S.free.push(p.id);p.fa=S.t;});
   });
 }
 function closeCalYear(cc){
