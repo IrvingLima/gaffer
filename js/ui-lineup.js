@@ -26,7 +26,7 @@ function pitchInteractive(c,L){
       <circle r="5.4" fill="${c.c1}" stroke="${col}" stroke-width="1.3"/>
       <text y="1.7" text-anchor="middle" font-size="4.8" font-weight="800" style="fill:${ink}">${x.p.ovr}</text>
       <rect x="-5.6" y="-10.2" width="11.2" height="4.4" rx="1.4" fill="${col}"/>
-      <text y="-6.9" text-anchor="middle" font-size="3.2" font-weight="800" style="fill:#0b0f0e">${SPL[x.spos]}${x.fixed?'★':''}</text>
+      <text y="-6.9" text-anchor="middle" font-size="3.2" font-weight="800" style="fill:#0b0f0e">${SPL[x.spos]}</text>
       <rect class="nbg" x="${(-w/2).toFixed(1)}" y="6.4" width="${w.toFixed(1)}" height="5" rx="1.5"/>
       <text y="10" text-anchor="middle" font-size="3.25" class="nm">${esc(nm)}</text></g>`;
   }).join('');
@@ -35,7 +35,7 @@ function pitchInteractive(c,L){
 /* la misma alineación en lista: se lee sin esfuerzo en el móvil */
 function lineupList(L){
   const order=['GK','DEF','MID','FWD'],nm={GK:'Portería',DEF:'Defensa',MID:'Mediocampo',FWD:'Ataque'};
-  return `<div class="xilist">${order.map(g=>{const rows=L.xi.filter(x=>x.slot===g).sort((a,b)=>(a.lat||0)-(b.lat||0));return rows.length?`<div class="lbl xig" style="color:${GRP_COL[g]}">${nm[g]}</div>`+rows.map(x=>`<button class="xirow" data-act="slot" data-i="${x.idx}"><span class="xipos" style="background:${x.pen>=4?'#e5484d':x.pen>0?'#f2c200':GRP_COL[g]}">${SPL[x.spos]}</span><span class="xinm"><b class="ellip">${esc(x.p.name)}${x.fixed?' ★':''}</b><span class="sub ellip">${x.pen>0?`Natural: ${SPL[x.p.sp]||POSL[x.p.pos]} · pierde ${x.pen.toFixed(1)}`:'En su posición'} · condición ${Math.round(x.p.fit)}%</span></span><span class="xiovr">${x.p.ovr}</span><span class="xichg">Cambiar</span></button>`).join(''):'';}).join('')}</div>`;
+  return `<div class="xilist">${order.map(g=>{const rows=L.xi.filter(x=>x.slot===g).sort((a,b)=>(a.lat||0)-(b.lat||0));return rows.length?`<div class="lbl xig" style="color:${GRP_COL[g]}">${nm[g]}</div>`+rows.map(x=>`<button class="xirow" data-act="slot" data-i="${x.idx}"><span class="xipos" style="background:${x.pen>=4?'#e5484d':x.pen>0?'#f2c200':GRP_COL[g]}">${SPL[x.spos]}</span><span class="xinm"><b class="ellip">${esc(x.p.name)}</b><span class="sub ellip">${x.pen>0?`Natural: ${SPL[x.p.sp]||POSL[x.p.pos]} · pierde ${x.pen.toFixed(1)}`:'En su posición'} · condición ${Math.round(x.p.fit)}%</span></span><span class="xiovr">${x.p.ovr}</span><span class="xichg">Cambiar</span></button>`).join(''):'';}).join('')}</div>`;
 }
 function lineupAdvice(c,L){
   const tips=[],xiIds=new Set(L.xi.map(x=>x.p.id));
@@ -62,42 +62,70 @@ function lineupMainHTML(c,L){
    <details class="formfold" ${UI.formOpen?'open':''}><summary data-act="formfold">Sistema: <b>${c.form}</b> <span class="sub">· toca para ver los ${Object.keys(FORMS).length}</span></summary>${chips}</details>
    ${show?`<div class="reco"><div><b>Recomendado: ${best.fk}</b><div class="sub">${best.nat}/11 en su posición · fuerza ${best.score.toFixed(1)} (ahora ${cur.score.toFixed(1)})</div></div><button class="btn sm pri" data-act="form" data-v="${best.fk}">Usar</button></div>`:`<div class="sub" style="margin:6px 0">Tu sistema actual es de los mejores para esta plantilla (★ = el que mejor encaja).</div>`}
    ${pitchInteractive(c,L)}
-   <div class="plegend"><span><i style="background:#c59bff"></i>Portería</span><span><i style="background:#6aa5ff"></i>Defensa</span><span><i style="background:#4fd08a"></i>Medio</span><span><i style="background:#ff8f5c"></i>Ataque</span><span><i style="background:#f2c200"></i>Algo fuera de posición</span><span><i style="background:#e5484d"></i>Muy fuera</span></div><p class="sub" style="margin:6px 0 0">Toca un jugador (en el campo o en la lista) para cambiarlo. <b>★</b> = lo fijaste tú.</p>${lineupList(L)}</div>
+   <div class="plegend"><span><i style="background:#c59bff"></i>Portería</span><span><i style="background:#6aa5ff"></i>Defensa</span><span><i style="background:#4fd08a"></i>Medio</span><span><i style="background:#ff8f5c"></i>Ataque</span><span><i style="background:#f2c200"></i>Algo fuera de posición</span><span><i style="background:#e5484d"></i>Muy fuera</span></div><p class="sub" style="margin:6px 0 0">Toca un jugador (en el campo o en la lista) para cambiarlo.</p>${c.fix&&c.fix[c.form]&&Object.keys(c.fix[c.form]).length?'<div class="row spread" style="margin-top:6px"><span class="chip acc">Once elegido por ti</span><button class="btn xs" data-act="autoxi">Volver a automático</button></div>':''}${lineupList(L)}</div>
    <div class="panel"><div class="hd"><h2>Consejos del asistente</h2></div>${tips.map(t=>`<div class="tip ${t.ic}"><span class="ti">${t.ic==='up'?'▲':t.ic==='warn'?'!':t.ic==='ok'?'✓':'i'}</span><div><div>${t.t}</div>${t.s?`<div class="sub">${t.s}</div>`:''}</div>${t.pid?`<button class="btn xs pri" data-act="tostart" data-id="${t.pid}">Titular</button>`:''}</div>`).join('')}</div>
    <div class="panel"><div class="hd"><h2>Banquillo y reservas</h2><span class="sub">${bench.length} jugadores</span></div>
     <p class="sub" style="margin-top:0">Los que juegan crecen y mantienen su nivel. Toca <b>A titular</b> para meterlos en el once o la ficha para ver su evolución.</p>
     ${bench.map(p=>`<div class="benchrow"><div class="row nw" style="gap:8px;min-width:0;flex:1" data-act="player" data-id="${p.id}">${posTag(p.pos,p)}<div style="min-width:0"><b class="ellip">${esc(p.name)}</b><div class="sub">${p.age} años · cond. ${Math.round(p.fit)}%${p.inj?` · <span class="bad">lesión ${p.inj}s</span>`:''}${p.age<=21&&p.pot-p.ovr>=8?' · <span class="good">crece jugando</span>':''}${p.lock==='rest'?' · descanso':''}</div></div>${ovrChip(p)}</div>
-     ${p.inj?'':`<button class="btn xs pri" data-act="tostart" data-id="${p.id}">A titular</button>`}</div>`).join('')}</div>
+     ${outWhy(p)?`<span class="chip warn">${outWhy(p)}</span>`:`<button class="btn xs pri" data-act="tostart" data-id="${p.id}">A titular</button>`}</div>`).join('')}</div>
    <details class="mapfold"><summary class="sub">Sistema sin balón (avanzado)</summary><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm ${!c.formOut?'on':''}" data-act="formout" data-v="">Igual</button>${Object.keys(FORMS).map(f=>`<button class="btn sm ${c.formOut===f?'on':''}" data-act="formout" data-v="${f}">${f}</button>`).join('')}</div><p class="sub">Más defensas sin balón suben tu defensa y bajan tu ataque.</p></details>`;
 }
 document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('formfold'))UI.formOpen=e.target.open;},true);
 /* línea a la que pertenece una posición concreta (un carrilero es defensa; un extremo, delantero) */
 const lineOf=sp=>SPG[sp];
 const LINE_NAME={GK:'porteros',DEF:'defensas',MID:'medios',FWD:'delanteros'};
+/* por qué un jugador no puede alinearse ahora mismo */
+const outWhy=p=>p.inj?`lesionado ${p.inj} sem.`:p.away&&p.away>=S.t?'con su selección':'';
 function mSlotPick(i){
-  const c=userClub(),L=lineup(c.id),fk=c.form,sp=FSLOTS[fk][i],cur=L.xi[i],grp=cur.slot;
-  const all=c.players.map(i2=>S.players[i2]).filter(p=>!p.inj&&((grp==='GK')===(p.pos==='GK'))).map(p=>({p,pen:posPen(p,sp),s:eff(p)-posPen(p,sp)+psBonus(p,grp)})).sort((a,b)=>b.s-a.s);
-  /* solo la línea del puesto: delanteros para la delantera, medios para el medio, defensas para la defensa */
-  const line=lineOf(sp),cands=all.filter(x=>x.p.pos===line||x.p.id===cur.p.id),others=cands.filter(x=>x.p.id!==cur.p.id).length;
-  return modalShell(`Elegir ${SPN[sp]}`,`<p class="sub" style="margin-top:0">Hueco <b>${SPL[sp]}</b> en el ${fk}. Ahora: <b>${esc(cur.p.name)}</b>. Entre paréntesis, su nivel real jugando ahí.</p><p class="sub">${others?`Solo aparecen tus ${LINE_NAME[line]}.`:`No tienes más ${LINE_NAME[line]} disponibles (revisa lesionados o ficha uno).`}</p>
-   <div class="pickl">${cands.map(({p,pen,s})=>`<div class="pickrow ${p.id===cur.p.id?'cur':''}"><div class="row nw" style="gap:8px;min-width:0;flex:1">${posTag(p.pos,p)}<div style="min-width:0"><b class="ellip">${esc(p.name)}</b><div class="sub">${natChip(pen)} · cond. ${Math.round(p.fit)}%${p.age<=21&&p.pot-p.ovr>=8?' · <span class="good">crece jugando</span>':''}</div></div></div>${ovrChip(p)}<span class="sub" title="Nivel efectivo en este hueco">(${Math.round(s)})</span>
-     <button class="btn xs ${p.id===cur.p.id?'':'pri'}" data-act="fixslot" data-i="${i}" data-id="${p.id}">${p.id===cur.p.id?'Fijar':'Poner'}</button></div>`).join('')}</div>
+  const c=userClub(),L=lineup(c.id),fk=c.form,sp=FSLOTS[fk][i],cur=L.xi[i],grp=cur.slot,line=lineOf(sp);
+  const all=c.players.map(i2=>S.players[i2]).filter(p=>(grp==='GK')===(p.pos==='GK')).map(p=>({p,pen:posPen(p,sp),s:eff(p)-posPen(p,sp)+psBonus(p,grp)})).sort((a,b)=>(!!outWhy(a.p)-!!outWhy(b.p))||b.s-a.s);
+  const row=({p,pen,s})=>{const no=outWhy(p),at=L.xi.find(x=>x.p.id===p.id),mine=p.id===cur.p.id;
+    return `<div class="pickrow ${mine?'cur':''}"><div class="row nw" style="gap:8px;min-width:0;flex:1">${posTag(p.pos,p)}<div style="min-width:0"><b class="ellip">${esc(p.name)}</b><div class="sub">${no?`<span class="bad">${no}</span>`:natChip(pen)} · cond. ${Math.round(p.fit)}%${at&&!mine?` · ahora de ${SPL[at.spos]} (se intercambian)`:''}${p.lock==='rest'?' · en descanso':''}</div></div></div>${ovrChip(p)}<span class="sub" title="Nivel efectivo en este hueco">(${Math.round(s)})</span>
+     <button class="btn xs ${mine||no?'':'pri'}" data-act="fixslot" data-i="${i}" data-id="${p.id}" ${no||mine?'disabled':''}>${mine?'Titular':no?'No puede':'Poner'}</button></div>`;};
+  const own=all.filter(x=>x.p.pos===line),rest=all.filter(x=>x.p.pos!==line);
+  return modalShell(`Elegir ${SPN[sp]}`,`<p class="sub" style="margin-top:0">Hueco <b>${SPL[sp]}</b> en el ${fk}. Ahora: <b>${esc(cur.p.name)}</b>. Entre paréntesis, su nivel real jugando ahí.</p>
+   <div class="pickl"><div class="lbl">Tus ${LINE_NAME[line]}</div>${own.map(row).join('')||'<p class="sub">No te quedan.</p>'}${rest.length?`<div class="lbl" style="margin-top:12px">Otras líneas</div>${rest.map(row).join('')}`:''}</div>
    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-act="autoslot" data-i="${i}">Que decida el entrenador</button><button class="btn" data-act="mclose">Cerrar</button></div>`,'narrow');
 }
+/* un cambio a mano congela el once que ves y solo mueve a quien tocas */
 function fixSlot(i,pid){
-  const c=userClub(),fk=c.form;c.fix=c.fix||{};const f=(c.fix[fk]=c.fix[fk]||{});
-  Object.keys(f).forEach(k=>{if(f[k]===pid)delete f[k];});f[i]=pid;
+  const c=userClub(),fk=c.form,p=S.players[pid];if(!p||outWhy(p))return false;
+  const L=lineup(c.id),old=(c.fix=c.fix||{})[fk]||{},f={};
+  L.xi.forEach(x=>{if(x.p.id>=0)f[x.idx]=x.p.id;});
+  /* tus elegidos que hoy no pueden jugar conservan su sitio para cuando vuelvan */
+  Object.keys(old).forEach(k=>{const q=S.players[old[k]];if(q&&c.players.includes(q.id)&&outWhy(q)&&+k!==i)f[k]=q.id;});
+  const prev=f[i],j=Object.keys(f).find(k=>f[k]===pid);
+  f[i]=pid;
+  if(j!==undefined&&+j!==i){if(prev!==undefined)f[j]=prev;else delete f[j];}
+  if(p.lock==='rest')p.lock=null;
+  c.fix[fk]=f;c.picked=[pid].concat((c.picked||[]).filter(x=>x!==pid)).slice(0,10);
+  return true;
+}
+/* al cambiar de sistema, tus titulares elegidos pasan al nuevo dibujo */
+function carryFix(from,to){
+  const c=userClub(),f=c.fix&&c.fix[from];if(!f||from===to||!Object.keys(f).length)return;
+  const ids=Object.values(f),locks=ids.map(id=>[S.players[id],S.players[id]&&S.players[id].lock]),bak=c.form;
+  c.form=to;delete c.fix[to];locks.forEach(([p])=>{if(p&&p.lock!=='rest')p.lock='start';});
+  const L=lineup(c.id);locks.forEach(([p,l])=>{if(p)p.lock=l;});
+  c.fix[to]={};L.xi.forEach(x=>{if(x.p.id>=0)c.fix[to][x.idx]=x.p.id;});c.form=bak;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S||UI.menu)return;const a=b.dataset.act;
   if(a==='slot'){openModal({type:'slotpick',i:+b.dataset.i});e.stopImmediatePropagation();e.preventDefault();return;}
-  if(a==='fixslot'){fixSlot(+b.dataset.i,+b.dataset.id);closeModal();save();render();toast('Jugador fijado en el once.');e.stopImmediatePropagation();e.preventDefault();return;}
+  if(a==='fixslot'){const ok=fixSlot(+b.dataset.i,+b.dataset.id);closeModal();save();render();toast(ok?'Once actualizado.':'Ese jugador no está disponible.');e.stopImmediatePropagation();e.preventDefault();return;}
+  if(a==='autoxi'){const c=userClub();if(c.fix)delete c.fix[c.form];c.picked=[];save();render();toast('Once automático: el asistente elige a los mejores.');e.stopImmediatePropagation();e.preventDefault();return;}
   if(a==='autoslot'){const c=userClub();if(c.fix&&c.fix[c.form])delete c.fix[c.form][+b.dataset.i];closeModal();save();render();e.stopImmediatePropagation();e.preventDefault();return;}
   if(a==='tostart'){
     const c=userClub(),p=S.players[+b.dataset.id],L=lineup(c.id),grp=p.pos;
-    let best=null,bl=1e9;
-    L.xi.forEach(x=>{if(x.p.id<0)return;if(x.slot!==p.pos)return;const pen=posPen(p,x.spos);const loss=x.e-(eff(p)-pen);if(loss<bl){bl=loss;best=x;}});
-    if(!best){toast('No hay un hueco razonable para él ahora mismo.');}
-    else{fixSlot(best.idx,p.id);save();render();toast(`${p.name} entra de titular como ${SPL[best.spos]}.`);}
+    const no=outWhy(p),picked=c.picked||[];
+    /* primero un puesto de su línea que no hayas elegido tú */
+    let pool=L.xi.filter(x=>(x.slot==='GK')===(grp==='GK'));
+    const line=pool.filter(x=>x.slot===grp);if(line.length)pool=line;
+    const free=pool.filter(x=>!picked.includes(x.p.id));if(free.length)pool=free;
+    let best=null,bl=1e9;pool.forEach(x=>{const loss=x.e-(eff(p)-posPen(p,x.spos));if(loss<bl){bl=loss;best=x;}});
+    if(no)toast(`${p.name} no puede jugar: ${no}.`);
+    else if(L.xi.some(x=>x.p.id===p.id))toast(`${p.name} ya es titular.`);
+    else if(best&&fixSlot(best.idx,p.id)){save();render();toast(`${p.name} entra de ${SPL[best.spos]} por ${best.p.name}.`);}
+    else toast('No hay un puesto para él.');
     e.stopImmediatePropagation();e.preventDefault();return;}
 },true);

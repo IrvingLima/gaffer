@@ -228,7 +228,7 @@ document.addEventListener('click',e=>{
   if(a==='renew'){const p=S.players[id];UI.renewO={wage:renewAsk(p),years:2,msg:''};openModal({type:'renew',pid:id});return;}
   if(a==='rnsend'){const p=S.players[UI.m.pid],O=UI.renewO,err=renewPlayer(p.id,O.wage,O.years);if(err){O.msg=err;renderModal();toast(err);return;}save();UI.m=null;$('#modalRoot').innerHTML='';render();toast(`${p.name} renueva.`);return;}
   if(a==='short'){toggleShort(id);save();render();return;}
-  if(a==='lock'){const p=S.players[id];p.lock=!p.lock?'start':p.lock==='start'?'rest':null;save();render();return;}
+  if(a==='lock'){const p=S.players[id];p.lock=!p.lock?'start':p.lock==='start'?'rest':null;const u=userClub();if(p.lock==='rest'&&u.fix)Object.values(u.fix).forEach(f=>Object.keys(f).forEach(k=>{if(f[k]===p.id)delete f[k];}));toast(p.lock==='start'?`${p.name}: titular siempre que pueda.`:p.lock==='rest'?`${p.name} descansa.`:`${p.name}: decide el asistente.`);save();render();return;}
   if(a==='tl'){const p=S.players[id];p.tl=!p.tl;toast(p.tl?`${p.name} en la lista de traspasos.`:'Retirado de la lista de traspasos.');save();render();return;}
   if(a==='sellp2'){const p=S.players[id],price=sellPrice(p);ask(`¿Vender a ${p.name} por ${EUR(price)}?`,()=>{const err=sellPlayer(id,price);if(err)toast(err);else{news(`Venta: ${p.name} por ${EUR(price)}.`,'t');toast(`${p.name} vendido.`);}save();},'Vender');return;}
   if(a==='release2'){const p=S.players[id];ask(`¿Liberar a ${p.name}? Pagarás ${EUR(releaseCost(p))} de indemnización.`,()=>{const err=releasePlayer(id);if(err)toast(err);save();},'Liberar',true);return;}
@@ -251,7 +251,7 @@ document.addEventListener('click',e=>{
   if(a==='sfilter'){UI.f.sq=v;render();return;}
   if(a==='cards'){UI.f.cards=v==='1';render();return;}
   const c=userClub();
-  if(a==='form'){c.form=v;save();render();return;}
+  if(a==='form'){carryFix(c.form,v);c.form=v;save();render();return;}
   if(a==='formout'){c.formOut=v||null;save();render();return;}
   if(a==='tactic'){c.tactic=v;save();render();return;}
   if(a==='ins'){c.ins=c.ins||{};const g=t.dataset.g;if(g==='press'){c.ins.press=v==='high';c.ins.low=v==='low';}else c.ins[g]=v;save();render();return;}

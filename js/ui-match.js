@@ -134,7 +134,7 @@ document.addEventListener('click',e=>{
 function fillSubs(){
   const ms=UI.ms,out=$('#ht_out'),inn=$('#ht_in');if(!ms||!out||!inn)return;
   const L=ms.side==='h'?ms.M.H:ms.M.A,x=L.xi.find(q=>q.p.id===+out.value);if(!x)return;
-  const line=lineOf(x.spos),list=L.bench.filter(p=>p.pos===line).map(p=>({p,pen:posPen(p,x.spos)})).sort((a,b)=>a.pen-b.pen||b.p.ovr-a.p.ovr);
+  const line=lineOf(x.spos),list=L.bench.filter(p=>(p.pos==='GK')===(x.slot==='GK')).map(p=>({p,pen:posPen(p,x.spos)})).sort((a,b)=>(a.p.pos!==line)-(b.p.pos!==line)||a.pen-b.pen||b.p.ovr-a.p.ovr);
   inn.innerHTML=list.map(({p})=>`<option value="${p.id}">Entra: ${esc(sname(p))} (${p.sp?SPL[p.sp]:POSL[p.pos]} ${p.ovr})</option>`).join('')||`<option value="">No hay ${LINE_NAME[line]} en el banquillo</option>`;
   const b=document.querySelector('[data-act="htsub"]');if(b)b.disabled=!list.length||ms.M.subs[ms.side]>=3;
 }
