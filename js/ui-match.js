@@ -117,7 +117,7 @@ function keyHTML(M){
   const evs=M.ev.filter(e=>e.t==='goal'||(e.xg||0)>=0.2).map(e=>({e,w:(e.t==='goal'?1:0)+(e.xg||0)})).sort((a,b)=>b.w-a.w).slice(0,3).sort((a,b)=>a.e.m-b.e.m);
   const log=M.keyLog||[];
   let h=chancesHTML(M)+`<div class="lbl" style="margin-top:12px">Los momentos que decidieron el partido</div>`;
-  h+=evs.length?evs.map(({e})=>`<div class="ev ${e.t==='goal'?'goal':''}"><span class="m">${e.m}'</span><span>${esc(e.txt)} <span class="mute">(xG ${e.xg})${e.key?' · lo jugaste tú':''}</span></span></div>`).join(''):'<div class="sub">Sin ocasiones claras.</div>';
+  h+=evs.length?evs.map(({e})=>`<div class="ev ${e.t==='goal'?'goal':''}"><span class="m">${e.m}'</span><span>${esc(e.txt)} <span class="mute">${/xG/.test(e.txt)?'':`(xG ${e.xg})`}${e.key?' · lo jugaste tú':''}</span></span></div>`).join(''):'<div class="sub">Sin ocasiones claras.</div>';
   if(log.length){
     const mine=log.filter(x=>x.mine&&!x.auto),goals=mine.filter(x=>x.res==='goal').length,autoN=log.filter(x=>x.auto).length;
     h+=`<div class="lbl" style="margin-top:10px">Momentos clave: ${log.length-autoN} decididos por ti${autoN?` · ${autoN} por el asistente`:''}</div>`+log.map(x=>`<div class="kv"><span>${x.m}' · ${esc(x.who)} · ${esc(x.choice)}${x.auto?' <span class="chip">asistente</span>':''}</span><b class="${x.res==='goal'?(x.mine?'good':'bad'):''}">${x.res==='goal'?'Gol':x.res==='save'?'Parada':'Fuera'}</b></div>`).join('')+`<div class="sub">El resto del partido se simuló. Tus ocasiones jugadas dieron ${goals} gol${goals===1?'':'es'}.</div>`;

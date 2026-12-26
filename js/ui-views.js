@@ -38,7 +38,7 @@ function renderSetup(){
   applyAccent();const U=UI.setup;
   let h=`<div class="setup"><div class="row spread"><div class="wordmark">Gaffer<i>.</i></div><button class="btn sm ghost" data-act="theme" aria-label="Cambiar tema">${ic('sun')}</button></div>`;
   if(U.step==='country'){
-    h+=`<div class="tag">Elige tu<br><i>liga</i></div><p class="sub" style="max-width:560px">Estructura de ligas basada en las pirámides reales. Los clubes son inventados; las ciudades, reales.</p>
+    h+=`<div class="tag">Elige tu<br><i>liga</i></div><p class="sub" style="max-width:560px">Estructura de ligas basada en las pirámides reales. La primera división usa nombres reales.</p>
     <div class="cgrid">${LEAGUES.map(L=>{const c=S.clubs.filter(x=>x.cc===L.cc&&x.tier===1);const top=Math.max(...c.map(x=>x.skill));
       return `<button class="ccard" data-act="country" data-v="${L.cc}"><span class="code">${L.cc}</span><b>${L.nm}</b><span class="sub">${L.t.map(x=>x[1]).join(' + ')} clubes · ${L.t.length} divisiones</span><span class="stars">${starsFor(top-4)}</span></button>`;}).join('')}
       <button class="ccard glory" data-act="glory"><span class="code">★</span><b>Carretera a la gloria</b><span class="sub">Empieza en 4ª división con presupuesto corto y escala hasta la élite. Tu historia queda guardada.</span></button>
