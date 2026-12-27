@@ -162,3 +162,15 @@ input[type=file]{margin-top:6px}label.btn input{min-height:0}
 .porque{text-align:center}.porque p{margin:4px 0 8px}.porq{display:block;font-size:12px;opacity:.85;margin-top:4px}
 .btn.reinicia{display:block;width:100%;margin-top:14px;background:none;font-size:13px}
 .lower{height:auto;min-height:38px}.lower b{padding-top:8px;padding-bottom:8px;font-size:20px}
+
+/* vida social y lectura del partido */
+.msj{padding:8px 0;border-bottom:1px solid var(--line)}.msj>small{color:var(--mute);font-weight:700}.globo{background:var(--s3);border-radius:12px 12px 12px 3px;padding:8px 12px;margin:4px 0;max-width:88%;width:fit-content;font-size:15px}.globo small{display:block;font-size:11px;color:var(--mute)}.globo.yo{margin-left:auto;border-radius:12px 12px 3px 12px;background:var(--s2);border:1px solid var(--gold)}
+.resp{display:block;width:100%;text-align:left;background:var(--s2);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;margin-top:6px;cursor:pointer;color:inherit;font:inherit}.resp .chips{justify-content:flex-start;margin:4px 0 0}
+button.persona{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer}.hilo{padding:8px 0 12px}.renom{display:flex;gap:8px;margin-top:8px}.renom input{flex:1;min-width:0}
+.cronica{text-align:center;font:700 19px var(--display);margin:6px 0 10px}.desg{margin-bottom:10px}
+.caliente,.enracha{font-weight:700;font-size:14px;border-left:4px solid var(--gold);padding:4px 10px;margin:8px 0;background:var(--s2)}
+.renom .btn{width:auto;flex:none;margin:0}.renom input{background:var(--s2);border:1px solid var(--line2);border-radius:8px;color:inherit;font:inherit;padding:8px 10px}
+.nota+.cronica{margin-top:14px}
+.rolof{font-weight:700;color:var(--gold)}.puja{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0}.puja>b{font:700 26px var(--display)}.puja small{color:var(--mute)}.puja em{font-style:normal}
+.cotiza{list-style:none;margin:0;padding:0}.cotiza li{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}.cotiza i{font:700 16px var(--display);width:24px;font-style:normal}.cotiza span{flex:1;min-width:0}.cotiza small{display:block;font-size:11px;color:var(--mute)}.cotiza li.yo{background:var(--s3);border-left:4px solid var(--gold)}
+.tliga{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.tliga th,.tliga td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:center}.tliga th:first-child,.tliga td:first-child{width:24px}.tliga th:nth-child(2),.tliga td:nth-child(2){width:auto;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tliga th:nth-child(n+3),.tliga td:nth-child(n+3){width:36px}.tliga tr.mia{background:var(--s3)}.tliga td>*{vertical-align:middle}

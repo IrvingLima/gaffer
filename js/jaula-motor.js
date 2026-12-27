@@ -113,7 +113,7 @@ JA.accion=function(g,id){
 JA.nuevaSemana=function(g){g.bloques=0;g.subida=0;g.usados={};g.sinConv=false;g.fat=Math.max(0,g.fat-(g.recupera?12:8));};
 
 /* dureza: cuánto suben los rivales y cuánto suma en promedio el resto del ranking por partido */
-JA.DURO=10;JA.MEDIA_RESTO=22;JA.AJUSTE={POR:4,DFC:-3.2,LAT:-.2,MCD:-.2,MED:-4.3,EXT:.9,DEL:0};
+JA.DURO=10;JA.MEDIA_RESTO=30;JA.AJUSTE={POR:4,DFC:-3.2,LAT:-.2,MCD:-.2,MED:-4.3,EXT:.9,DEL:0};
 /* ---------- partido ---------- */
 JA.partido=function(g,o){
   const riv=o.rival+(g.pro||o.tipo==='prueba'?0:JA.DURO+JA.AJUSTE[g.pos]+(g.dif==='historia'?-4:0)),n=o.n||6,sit=JA.sits(g);
@@ -128,7 +128,7 @@ JA.partido=function(g,o){
     azar:JA.r()-JA.r(),huecos:Array.from({length:n},()=>JA.barajar(['s','a','e']).slice(0,2)),hist:[],lesion:g.fat>80&&JA.r()<.08*(1-JA.bono(g,'les')/100),temp:g.temp,ojo:''};
   g.temp=0;return m;
 };
-JA.OBJ={nota:['Nota de 6.8 o más',(g,m)=>m.nota>=6.8],acciones:['2 jugadas de arma o ego con éxito',(g,m)=>m.exitos>=2],ego:['No perder ego',(g,m)=>g.ego>=m.ego0],quim:['No perder química con tu socio de partido',(g,m)=>JA.rival(g,m.comp).quim>=m.quim0],limpio:['Sin errores que cuesten gol',(g,m)=>!m.graves]};
+JA.OBJ={nota:['Nota de 7 o más',(g,m)=>(m.final||m.nota)>=7],acciones:['2 jugadas de arma o ego con éxito',(g,m)=>m.exitos>=2],ego:['No perder ego',(g,m)=>g.ego>=m.ego0],quim:['No perder química con tu socio de partido',(g,m)=>JA.rival(g,m.comp).quim>=m.quim0],limpio:['Sin errores que cuesten gol',(g,m)=>!m.graves]};
 JA.puedeTrance=function(g,m,p){
   if(m.tranceUsado||m.trance||p<40||p>60||g.ego<(g.pers==='explosivo'?60:50))return false;
   return g.pers==='frio'?m.suyo>m.mio:g.pers==='explosivo'?m.fallos>0:g.pers==='estratega'?g.video>0:JA.quimMedia(g)>40;
@@ -184,31 +184,31 @@ JA.jugar=function(g,m,op){
 JA.fin=function(g,m){
   let [mio,suyo]=(m.i=m.n,JA.marcador(m));
   /* el resultado depende de la nota y de la fuerza del rival, no de la posición */
-  const adv=(m.nota-6)*1.1+m.azar*2.6+(JA.media(g)+6-m.riv)/25,d=Math.round(adv);
+  const adv=(m.nota-6)*1.1+(m.goles+m.asis)*.5+m.azar*2.6+(JA.media(g)+6-m.riv)/25,d=Math.round(adv);
   let extra=0;
   if(d>0&&mio-suyo<1){extra=suyo+1-mio;mio+=extra;}
   else if(d<0&&suyo-mio<1)suyo=mio+1;
   else if(d===0){if(mio<suyo)mio=suyo;else suyo=mio;}
   m.mio=mio-m.fondo.filter(f=>f[1]==='mio').length;m.suyo=suyo-m.fondo.filter(f=>f[1]==='suyo').length;
-  let nota=JA.clamp(m.nota,1,10);const gana=mio>suyo,def=['POR','DFC','LAT'].includes(g.pos);
-  if(gana&&def&&!m.graves)nota=Math.max(6.3,nota);
+  const gana=mio>suyo,dg=JA.desglose(g,m,gana);let nota=dg.nota;m.partes=dg.partes;m.final=nota;const def=['POR','DFC','LAT'].includes(g.pos);
+  if(gana&&def&&!m.graves)nota=Math.max(6.6,nota);
   const objs=m.objs.map(k=>[JA.OBJ[k][0],!!JA.OBJ[k][1](g,m)]);
   const cumplidos=objs.filter(x=>x[1]).length;
-  g.dt=JA.clamp(g.dt+cumplidos*4-(2-cumplidos)*2+(nota>=7?2:0),0,100);
-  const pts=Math.round((nota-6)*20+(gana?10:0)+Math.min(15,m.acc)+m.egoRank+cumplidos*5+JA.bono(g,'rank')-JA.MEDIA_RESTO);
+  g.dt=JA.clamp(g.dt+cumplidos*4-(2-cumplidos)*2+(nota>=7.8?2:0),0,100);
+  const pts=Math.round((nota-6)*14+(gana?10:0)+Math.min(15,m.acc)+m.egoRank+cumplidos*5+JA.bono(g,'rank')-JA.MEDIA_RESTO);
   const antes=g.rank;
   if(!g.pro)JA.crecer(g,JA.ptsPartido(nota));
   if(!g.pro){g.pts=Math.max(g.ini-299,g.pts+pts);JA.rank(g);}
   g.partidos++;g.notas+=nota;g.video=0;
   g.fat=JA.clamp(g.fat+12+(g.pesada?3:0)-(g.atr.resistencia-50)/8-JA.bono(g,'fis'),0,100);
-  g.fama=JA.clamp(Math.round(g.fama+(nota-6.3)*6+m.goles*2+JA.bono(g,'fama')),0,100);
+  g.fama=JA.clamp(Math.round(g.fama+(nota-6.8)*5+m.goles*2+JA.bono(g,'fama')),0,100);
   if(g.ego<g.fama/2)g.fama=Math.max(0,g.fama-3);
   const herido=m.lesion;JA.despertar(g,nota);const nuevas=g.nuevas||[];g.nuevas=[];
   return {titulo:m.titulo,tipo:m.tipo,nota:+nota.toFixed(1),pts,antes,despues:g.rank,gana,empate:mio===suyo,mio,suyo,goles:m.goles,asis:m.asis,exitos:m.exitos,lesion:herido,objs,extra,nuevas};
 };
 
 /* jugar también desarrolla: según la nota, sube atributos de los que forman tu media (aparte del entrenamiento) */
-JA.ptsPartido=nota=>nota>=8?3:nota>=7?2:nota>=6?1:0;
+JA.ptsPartido=nota=>nota>=8.8?2:nota>=7?1:0;
 JA.crecer=function(g,n){
   const p=JA.POS[g.pos],w=p.armas[g.arma],k=[...new Set([...p.clave,w[1],w[2],'temple','vision','control','resistencia'])];
   for(let i=0;i<n;i++){const l=k.filter(a=>g.atr[a]<JA.techo(g));if(!l.length)break;g.atr[JA.pick(l)]+=1;}

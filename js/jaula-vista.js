@@ -83,7 +83,7 @@ function filaRk(x){
   ${abierta&&a?`<div class="ficha-rk"><b class="sincrest">${esc(a.nombre)}</b><span>${esc(JA.sede(a.slug))} · ${esc(a.filo)}</span><span>${esc(x.pais)} · media ${x.media} (${x.yo?'tú':x.media>JA.media(G)?`${x.media-JA.media(G)} más que tú`:`${JA.media(G)-x.media} menos que tú`})</span></div>`:''}</li>`;
 }
 function vRanking(){
-  if(G.pro)return vHistorial();
+  if(G.pro)return vLiga();
   if(!G.acad)return heroe(['fase-0'],{dato:'?',label:'Sin ranking todavía',sub:'Se abre cuando firmas con una academia.'})+ticker(G.ticker);
   const R=JA.filas(G,RK,RKP),a=JA.acad(G.acad);
   const titulo={acad:a.nombre,cont:JA.CONT[a.cont],global:'Mundo'}[RK];
@@ -109,11 +109,14 @@ function vRanking(){
 /* ---------- vida personal ---------- */
 const animoTxt=n=>n>=85?'En las nubes':n>=65?'Bien':n>=45?'Normal':n>=25?'Bajo':'Muy mal';
 function vVida(){
+  if(G.pro)JA.GENTE[6][1]='Tu entrenador';else JA.GENTE[6][1]='Director de la academia';
   const v=JA.vida(G),an=JA.animo(G),ef=Math.round((an-60)/10);
-  return msg(V.msg)+heroe([`cuarto-${G.rank<=35?4:G.rank<=100?3:G.rank<=200?2:1}`],{dato:an,label:`Ánimo · ${animoTxt(an)}`,sub:ef?`${ef>0?'+':'−'}${Math.abs(ef)}% en todas tus jugadas`:'Sin efecto en tus jugadas'})
-    +`<div class="tiles"><div class="tile"><small>Dinero</small><b>$${num(v.dinero)}</b></div><div class="tile"><small>Seguidores</small><b>${num(v.seg)}</b></div><div class="tile"><small>Tiempo libre</small><b>${v.libres}/2</b></div></div>`
+  const S=JA.soc(G),buzon=S.buzon;
+  const mensajes=card(buzon.length?`Mensajes · ${buzon.length}`:'Mensajes',buzon.length?buzon.map((x,i)=>{const d=JA.MSJ.find(z=>z[0]===x.id);return `<div class="msj"><small>${esc(JA.nombreChat(G,x.k,x.q))}</small><p class="globo">${esc(x.t)}</p>${d[4].map((o,j)=>`<button type="button" class="resp" data-a="responder" data-v="${i}:${j}">${esc(JA.txt(G,o[0],x.c,x.q))}<span class="chips">${JA.efTxt(o[1]).map(chip).join('')}</span></button>`).join('')}</div>`;}).join('')+'<p class="sub c2">Si no contestas en tres partidos, se enfría.</p>':'<p class="sub">Nada nuevo. Te escriben según lo que pasa en la cancha.</p>');
+  return msg(V.msg)+mensajes+heroe([`cuarto-${G.pro||G.rank<=35?4:G.rank<=100?3:G.rank<=200?2:1}`],{dato:an,label:`Ánimo · ${animoTxt(an)}`,sub:ef?`${ef>0?'+':'−'}${Math.abs(ef)}% en todas tus jugadas`:'Sin efecto en tus jugadas'})
+    +`<div class="tiles"><div class="tile"><small>Dinero</small><b>${v.dinero>=1e6?JA.dolar(v.dinero):'$'+num(v.dinero)}</b></div><div class="tile"><small>Seguidores</small><b>${num(v.seg)}</b></div><div class="tile"><small>Tiempo libre</small><b>${v.libres}/2</b></div></div>`
     +card('Tu tiempo libre',`<div class="planes">${JA.PLANES.map(p=>`<button type="button" class="plan" data-a="plan" data-v="${p[0]}" ${v.libres<1||v.dinero<p[2]?'disabled':''}>${objeto(p[3],40)}<span><b>${p[1]}</b><small>${p[2]?`$${p[2]} · `:''}${JA.efTxt(p[4]).join(' · ')}</small></span></button>`).join('')}</div>`)
-    +card('Tu gente',JA.GENTE.map(([k,rol,grupo])=>{const n=v.rel[k],nom=JA.nombreRel(G,k);return `<div class="persona"><span class="ini">${esc(nom.replace(/^Tu /,'').slice(0,2).toUpperCase())}</span><div><b>${esc(nom)}</b><small>${k==='mama'||k==='papa'?grupo:rol}</small><div class="bar ${n>=60?'':n>=35?'mid':'low'}"><i style="width:${n}%"></i></div></div><em>${n}</em></div>`;}).join(''))
+    +card('Tu gente · toca para ver la conversación',JA.GENTE.map(([k,rol,grupo])=>{const n=v.rel[k],nom=JA.nombreRel(G,k),h=S.hist[k]||[],etapa=n>=85?'Inseparables':n>=65?'Muy cerca':n>=45?'Bien':n>=25?'Distantes':'Rota';return `<button type="button" class="persona" data-a="chat" data-v="${k}" aria-expanded="${V.chat===k}"><span class="ini">${esc(nom.replace(/^Tu /,'').slice(0,2).toUpperCase())}</span><div><b>${esc(nom)}</b><small>${k==='mama'||k==='papa'?grupo:rol} · ${etapa}</small><div class="bar ${n>=60?'':n>=35?'mid':'low'}"><i style="width:${n}%"></i></div></div><em>${n}</em></button>${V.chat===k?`<div class="hilo">${h.length?h.slice(-10).map(x=>`<p class="globo ${x.yo?'yo':''}">${x.q&&!x.yo?`<small>${esc(x.q)}</small>`:''}${esc(x.t)}</p>`).join(''):'<p class="sub">Todavía no hay mensajes.</p>'}${k!=='mentor'?`<div class="renom"><input id="nom_${k}" maxlength="18" value="${esc(v.nom[k]||nom)}" aria-label="Nombre de este contacto">${btn('Guardar nombre','renombrar',k,'')}</div>`:''}</div>`:''}`;}).join(''))
     +((G.decisiones||[]).length?card('Lo que has decidido',G.decisiones.slice(0,6).map(x=>`<p class="s">${esc(x)}</p>`).join('')):'');
 }
 function vDecision(){

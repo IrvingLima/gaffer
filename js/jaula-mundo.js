@@ -122,7 +122,7 @@ JA.PLANES=[
  ['mentor','Pedir consejo al director',0,'silbato',{mentor:10,temple:1},'Te escucha más de lo que habla.'],
  ['dormir','Desconectar y dormir',0,'hielo',{fat:-14,animo:3},'Sin teléfono. Diez horas seguidas.']];
 JA.EFN={mama:'Mamá',papa:'Papá',hermano:'Hermano',amigo:'Amigo',pareja:'Pareja',agente:'Representante',mentor:'Director',animo:'Ánimo',fat:'Fatiga',quim:'Química del grupo',seg:'Seguidores',fama:'Fama',ego:'Ego',dt:'Técnico',dinero:'Dinero',botas:'Botines',temple:'Temple',vision:'Visión',pase:'Pase',tiro:'Tiro',defensa:'Defensa',control:'Control',velocidad:'Velocidad',resistencia:'Resistencia',regate:'Regate',temp:'Próximo partido',rank:'Ranking'};
-JA.efTxt=e=>Object.entries(e).map(([k,n])=>k==='botas'?'botines nuevos':k==='seg'?'más seguidores':k==='temp'?`próximo partido ${n>0?'+':'−'}${Math.abs(n)}%`:k==='rank'?`ranking ${n>0?'sube':'baja'} ${Math.abs(n)}`:`${JA.EFN[k]} ${n>0?'+':'−'}${Math.abs(n)}`);
+JA.efTxt=e=>Object.entries(e).map(([k,n])=>k==='botas'?'botines nuevos':k==='seg'?'más seguidores':k==='dinero'?`Dinero ${n>0?'+':'−'}$${Math.abs(n).toLocaleString('es-MX')}`:k==='temp'?`próximo partido ${n>0?'+':'−'}${Math.abs(n)}%`:k==='rank'?`ranking ${n>0?'sube':'baja'} ${Math.abs(n)}`:`${JA.EFN[k]} ${n>0?'+':'−'}${Math.abs(n)}`);
 JA.aplicar=function(g,e){
   const v=JA.vida(g);
   for(const [k,n] of Object.entries(e)){
