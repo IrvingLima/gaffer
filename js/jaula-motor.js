@@ -20,6 +20,8 @@ JA.POS={
  DEL:{n:'Delantero',pl:'delanteros',cupo:62,clave:['tiro','potencia'],armas:[['Remate','tiro','control','Goles contra reloj'],['Desmarque','velocidad','vision','Romper el fuera de juego'],['Potencia','potencia','salto','Ganar de espaldas']],
   sit:[['Centro al área','salto','Bajarla al compañero','Cabezazo picado','Chilena','gol'],['Quedas solo ante el portero','tiro','Asegurar al palo','Definir cruzado','Vaselina','gol'],['Recibes de espaldas','potencia','Descargar','Girar sobre el central','Autopase y disparo','gol'],['Corres al hueco','velocidad','Aguantar la línea','Desmarque de ruptura','Ir solo contra dos','gol'],['Rebote en la frontal','control','Tocar y moverte','Volea','Regatear a todos','gol']]}
 };
+JA.FALLOS={gol:['El portero la saca con la punta.','Se va por encima del travesaño.','El central se cruza justo a tiempo.','Pega en el poste y sale.'],asistencia:['El centro pasa de largo.','El defensa la intercepta.','Se te va por la línea de fondo.'],pase:['El pase se queda corto.','Te cortan la línea.','Sale largo, saque de meta.'],regate:['Te esperó y te la quitó.','Se te va larga.','Te cierran entre dos.'],centro:['Centro al primer defensa.','Se te va detrás del arco.'],atajada:['La tocas pero entra la segunda jugada.','No llegas al palo.'],alto:['Te ganan el salto.','Sales en falso.'],saque:['El saque cae en pies rivales.'],despeje:['Despeje corto, segunda jugada rival.','Llegas tarde al cruce.'],aereo:['Cabecea el nueve antes que tú.'],salida:['Te roban en la salida.'],robo:['Te gira y se va.','Falta tuya, amonestación verbal.'],corte:['El pase te pasa entre las piernas.'],recuperacion:['Saltas tarde a la presión.'],duelo:['Te gana por fuera.','El extremo te dobla.'],x:['Te ganan el duelo.','Se te escapa por centímetros.','Te leen la intención.']};
+JA.ACIERTOS={gol:['Remate limpio que obliga al portero.','Ganas el área.'],asistencia:['Pase atrás medido.','El centro cae perfecto.'],pase:['Rompes una línea con el pase.','Balón al pie, sin esfuerzo.'],regate:['Lo dejas clavado.','Sales por fuera con ventaja.'],centro:['Centro tenso al punto penal.'],atajada:['¡Manos firmes!','Vuelas y la sacas.'],alto:['Descuelgas el centro entre todos.'],despeje:['Despeje limpio y respira el equipo.'],aereo:['Ganas por arriba.'],salida:['Sales jugando y se abre la cancha.'],robo:['Robo limpio, la grada lo canta.'],corte:['Adivinas el pase.'],recuperacion:['Recuperas en campo rival.'],duelo:['Ganas el mano a mano.'],x:['Ganas la jugada.','La grada ruge.','Sale perfecto.']};
 /* valor de cada acción por posición (tope +15 por partido) */
 JA.VAL={DEL:{gol:6,asistencia:4},EXT:{gol:5,asistencia:5,regate:2},MED:{gol:5,asistencia:4,pase:3,recuperacion:2},MCD:{robo:3,corte:3},LAT:{centro:3,duelo:2,asistencia:4},DFC:{aereo:3,despeje:2,salida:2},POR:{atajada:3,alto:2,saque:3}};
 JA.OPC={s:{n:'Segura',ok:.20,ko:-.15,rk:0,rf:0},a:{n:'De arma',ok:.45,ko:-.42,rk:0,rf:0},e:{n:'De ego',ok:.90,ko:-.45,rk:6,rf:-2}};
@@ -115,13 +117,14 @@ JA.DURO=10;JA.MEDIA_RESTO=22;JA.AJUSTE={POR:4,DFC:-3.2,LAT:-.2,MCD:-.2,MED:-4.3,
 /* ---------- partido ---------- */
 JA.partido=function(g,o){
   const riv=o.rival+(g.pro||o.tipo==='prueba'?0:JA.DURO+JA.AJUSTE[g.pos]+(g.dif==='historia'?-4:0)),n=o.n||6,sit=JA.sits(g);
+  const extra=sit.length<n?JA.barajar(JA.EXTRA_SIT).slice(0,n-sit.length):[];sit.push(...extra);
   const orden=JA.barajar([...sit.keys()]);
   const comp=JA.pick(g.rivales),enf=JA.pick(g.rivales.filter(x=>x!==comp));
   const minutos=Array.from({length:n},(_,i)=>Math.round((i+.3+JA.r()*.6)*90/n));
   const fondo=[];for(let i=JA.int(0,1);i>0;i--)fondo.push([JA.int(3,88),'mio']);for(let i=JA.int(0,1);i>0;i--)fondo.push([JA.int(3,88),'suyo']);
   const posibles=['nota','acciones','ego','quim','limpio'];
   const m={titulo:o.titulo,tipo:o.tipo||'',lista:o.lista||null,vs:o.vs||'',n,i:0,riv,nota:6,acc:0,exitos:0,goles:0,asis:0,egoRank:0,ult:'',rep:0,fallos:0,trance:0,tranceUsado:false,graves:0,mio:0,suyo:0,minutos,fondo,
-    sits:Array.from({length:n},(_,k)=>orden[k%orden.length]),comp:comp.n,enf:enf.n,enfPos:enf.pos,objs:JA.barajar(posibles).slice(0,2),ego0:g.ego,quim0:comp.quim,
+    lista2:Array.from({length:n},(_,k)=>sit[orden[k%orden.length]]),sits:[],comp:comp.n,enf:enf.n,enfPos:enf.pos,objs:JA.barajar(posibles).slice(0,2),ego0:g.ego,quim0:comp.quim,
     azar:JA.r()-JA.r(),huecos:Array.from({length:n},()=>JA.barajar(['s','a','e']).slice(0,2)),hist:[],lesion:g.fat>80&&JA.r()<.08*(1-JA.bono(g,'les')/100),temp:g.temp,ojo:''};
   g.temp=0;return m;
 };
@@ -130,7 +133,8 @@ JA.puedeTrance=function(g,m,p){
   if(m.tranceUsado||m.trance||p<40||p>60||g.ego<(g.pers==='explosivo'?60:50))return false;
   return g.pers==='frio'?m.suyo>m.mio:g.pers==='explosivo'?m.fallos>0:g.pers==='estratega'?g.video>0:JA.quimMedia(g)>40;
 };
-JA.sit=(g,m)=>m.lista?m.lista[m.i]:JA.sits(g)[m.sits[m.i]];
+JA.EXTRA_SIT=[['Te cae un rechace con la grada en pie','control','Asegurar la posesión','Acomodarla y decidir','Jugarla de primera','x'],['Saque de banda rápido del rival','vision','Volver al puesto','Leer al receptor','Adelantarte a todos','x'],['Último minuto y balón dividido','temple','No arriesgar','Ir con todo','Ganarlo y salir solo','x'],['Carrera de cuarenta metros tras pérdida','resistencia','Trotar y ordenar','Volver a fondo','Cazarlo tú solo','x']];
+JA.sit=(g,m)=>m.lista?m.lista[m.i]:m.lista2?m.lista2[m.i]:JA.sits(g)[m.sits[m.i]];
 JA.PASE=['pase','asistencia','centro','saque','salida'];
 JA.HUECO=18;
 JA.prob=function(g,m,op,aCiegas){
@@ -163,17 +167,18 @@ JA.jugar=function(g,m,op){
     const tipo=s[5];
     if(tipo==='gol'&&op!=='s'){m.goles++;m.mio++;if(m.tipo!=='prueba')g.goles++;gol=true;txt+=`GOL de ${g.apodo}. ${g.cel}.`;}
     else if(tipo==='asistencia'&&op!=='s'){m.asis++;m.mio++;g.asis++;txt+=`Asistencia tuya: ${x.n} la empuja.`;}
-    else txt+=JA.pick(['Sale limpio.','La grada virtual ruge.','Ganas la jugada.','Perfecto.']);
+    else txt+=JA.pick(JA.ACIERTOS[tipo]||JA.ACIERTOS.x);
     if(op!=='s'){m.exitos++;m.acc+=JA.VAL[g.pos][tipo]||0;}
     if(op==='a')JA.arma(g,4);
     if(op==='e'&&m.enfPos===g.pos){const k=m.enf;g.devora[k]=(g.devora[k]||0)+1;if(g.devora[k]===2&&g.trazos.length<3){g.trazos.push(k);const a=JA.pick(JA.POS[g.pos].clave);g.atr[a]=Math.min(99,g.atr[a]+3);g.rivales.forEach(r=>r.quim=Math.min(r.quim,100-10*g.trazos.length));txt+=` Devoras a ${k}: ${JA.ATRN[a]} +3.`;}}
     JA.quim(g,x,pareja?5:2);
   }else{
-    m.fallos++;if(op==='a')JA.arma(g,1);if(pareja)JA.quim(g,x,-4);
-    txt+=JA.pick(['No sale.','Te leen la intención.','Se te escapa.','Fallas.']);
+    const tipoDe=s[5];m.fallos++;if(op==='a')JA.arma(g,1);if(pareja)JA.quim(g,x,-4);
+    txt+=JA.pick(JA.FALLOS[tipoDe]||JA.FALLOS.x);
     const def=['POR','DFC','LAT','MCD'].includes(g.pos);
     if(def&&JA.r()<(op==='e'?.4:op==='a'?.22:.15)){m.suyo++;txt+=' Cuesta un gol.';if(op==='e')m.graves++;}
   }
+  if(op==='e'&&m.tipo==='prueba'){JA.quim(g,x,ok?-1:-3);txt+=ok?` ${x.n} aplaude a medias: la querías tú solo (química −1).`:` ${x.n} te reclama: estaba libre (química −3).`;}
   const min=JA.minuto(m);m.i++;m.hist.push({min,txt,ok,atr:s[1],op});return {ok,txt,p,gol,tr};
 };
 JA.fin=function(g,m){

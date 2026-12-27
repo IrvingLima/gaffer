@@ -63,7 +63,8 @@ JA.ofertasAcademia=function(g){
   const l=orden.slice(0,n);if(l.every(a=>a.cont===mio))l[n-1]=orden.find(a=>a.cont!==mio);
   return l.map(a=>{const clave=a.bonus.find(b=>w[1]===b||w[2]===b),top=a.bonus.find(b=>nota[b]>=.5);
     const rank=g.dif==='dura'?JA.int(280,300):JA.clamp(Math.round(g.ini+(55-S)*.6+JA.int(-8,8)),200,300);
-    return {slug:a.slug,rank,rol:S>=70?'Proyecto principal':S>=50?'Titular de celda':'Por demostrar',lejos:a.cont!==mio,
+    const nivel=JA.clamp(Math.floor((S-25)/18)+(clave?1:0)+(a.cont===mio?0:-1)+(orden.indexOf(a)===0?1:0),0,3);
+    return {slug:a.slug,rank,rol:['Por demostrar','Rotación de celda','Titular de celda','Proyecto principal'][nivel],lejos:a.cont!==mio,
       razon:clave?`«Tu ${w[0].toLowerCase()} encaja en ${a.nombre}».`:top?`«Vimos tu ${JA.ATRN[top].toLowerCase()} en las pruebas. La queremos».`:`«Con ${JA.ATRN[v[0].a].toLowerCase()} así, aquí puedes crecer».`};});
 };
 JA.firmarAcademia=function(g,o){

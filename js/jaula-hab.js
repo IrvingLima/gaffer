@@ -197,19 +197,20 @@ JA.equipar=function(g,o){
 
 /* ---------- pruebas: resultado de cada intento (0-100) y su resolución automática ---------- */
 JA.MINI=[
- {tipo:'reaccion',n:'Arrancada',d:'Espera la luz verde y toca. Gana quien sale antes y corre más.',r:[['velocidad','Sprint de 30 metros'],['velocidad','Balón al espacio'],['potencia','Choque hombro a hombro']]},
- {tipo:'barra',n:'Técnica bajo presión',d:'Detén el marcador dentro de la zona. Tu atributo decide lo ancha que es.',r:[['control','Control orientado'],['pase','Pase entre conos'],['vision','Cambio de frente'],['regate','Salir de dos'],['temple','La última, todos miran']]}
+ {n:'Velocidad y duelo',d:'Gana tres duelos: corre, choca y sal antes que él.',r:[['velocidad','Sprint de 30 metros','sprint'],['potencia','Hombro a hombro','carga'],['velocidad','Salida a la señal','reaccion']]},
+ {n:'Técnica bajo presión',d:'Cuatro retos con balón: regatea, controla, pasa y define.',r:[['regate','Uno contra uno','regate'],['control','Control orientado','barra'],['pase','Pase entre conos','barra'],['temple','Penal que todos miran','esquina']]}
 ];
+JA.tipoMini=a=>({tiro:'esquina',porteria:'esquina',salto:'carga',potencia:'carga',velocidad:'sprint',regate:'regate',defensa:'regate'})[a]||'barra';
 JA.anchoZona=(g,atr)=>JA.clamp(12+(g.atr[atr]-50)*.7,8,34);
 /* pos: 0-100 sobre la barra, la zona está centrada en centro */
 JA.puntosBarra=(pos,centro,ancho)=>{const d=Math.abs(pos-centro),m=ancho/2;return d<=m*.35?100:d<=m?75:d<=m*2?35:0;};
 /* ms de reacción: -1 si salió antes de tiempo */
-JA.puntosReaccion=(g,atr,ms)=>ms<0?0:JA.clamp(Math.round(100-(ms-220)/4+(g.atr[atr]-58)*2),10,100);
-JA.intentos=(g,i)=>{if(i===3){const w=JA.POS[g.pos].armas[g.arma];return ['Primer intento','Segundo','Con defensa encima','Con piernas cansadas','El que miran'].map((t,k)=>[w[1+k%2],`${w[3]} · ${t.toLowerCase()}`]);}return JA.MINI[i].r;};
+JA.puntosReaccion=(g,atr,ms)=>ms<0?0:JA.clamp(Math.round(100-(ms-250)/5+(g.atr[atr]-58)*1.5),0,100);
+JA.intentos=(g,i)=>{if(i===3){const w=JA.POS[g.pos].armas[g.arma];return ['Primer intento','Segundo','Con defensa encima','Con piernas cansadas','El que miran'].map((t,k)=>[w[1+k%2],`${w[3]} · ${t.toLowerCase()}`,JA.tipoMini(w[1+k%2])]);}return JA.MINI[i].r;};
 JA.finMini=function(g,i,res){
   const por={};res.forEach(x=>(por[x.a]||(por[x.a]=[])).push(x.p));
   const score=Math.round(res.reduce((s,x)=>s+x.p,0)/res.length);
-  const informe=Object.entries(por).map(([a,l])=>({a,v:l.reduce((s,x)=>s+x,0)/l.length/100}));
+  const informe=Object.entries(por).map(([a,l])=>({a,v:l.reduce((s,x)=>s+x,0)/l.length/100,n:l.length}));
   g.pruebas.push({i,n:i===3?'Reto de tu arma':JA.MINI[i].n,score,informe});g.fat=JA.clamp(g.fat+6,0,100);
   return {t:'informe',i:g.pruebas.length-1};
 };
