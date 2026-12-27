@@ -1,175 +1,215 @@
 "use strict";
-/* La Jaula · motor (sin pantalla): reglas, fases y números. Guardado propio, no toca las partidas de Gaffer. */
-const JA={};
+/* La Jaula · motor (sin pantalla): jugador, semana, partido por jugadas y ranking. Guardado propio. */
+var JA={};
 JA.ATR=['velocidad','potencia','resistencia','salto','control','pase','regate','tiro','defensa','porteria','vision','temple'];
 JA.ATRN={velocidad:'Velocidad',potencia:'Potencia',resistencia:'Resistencia',salto:'Salto',control:'Control',pase:'Pase',regate:'Regate',tiro:'Tiro',defensa:'Defensa',porteria:'Portería',vision:'Visión',temple:'Temple'};
-/* posición: armas [nombre, atributo, atributo], situaciones [texto, atributo, segura, arma, ego, tipo si sale bien (arma/ego)] */
+/* armas [nombre, atributo, atributo, reto] · situaciones [texto, atributo, segura, arma, ego, tipo] */
 JA.POS={
- POR:{n:'Portero',clave:['porteria','salto'],armas:[['Reflejos','porteria','velocidad'],['Mando de área','salto','temple'],['Saque largo','pase','potencia']],ret:'Racha de tiros del portero virtual',
-  sit:[['Disparo raso al primer palo','porteria','Bloquear al centro','Estirada de reflejo','Salir a achicar','atajada'],['Centro cerrado al área chica','salto','Quedarte en la línea','Salir a descolgar','Volar entre todos','alto'],['Mano a mano con el delantero','porteria','Aguantar de pie','Cubrir el ángulo','Lanzarte a sus pies','atajada'],['Balón en tus manos, rival desordenado','pase','Jugar en corto','Saque al extremo','Saque de área a área','saque'],['Penal en contra','temple','Ir a tu lado fuerte','Leer su carrera','Quedarte en el centro','atajada']]},
- DFC:{n:'Central',clave:['defensa','salto'],armas:[['Anticipación','defensa','vision'],['Juego aéreo','salto','potencia'],['Salida limpia','pase','control']],ret:'Aguantar oleadas de atacantes',
+ POR:{n:'Portero',pl:'porteros',cupo:30,clave:['porteria','salto'],armas:[['Reflejos','porteria','velocidad','Racha de tiros a quemarropa'],['Mando de área','salto','temple','Lluvia de centros'],['Saque','pase','potencia','Saques a blancos móviles']],
+  sit:[['Disparo raso al primer palo','porteria','Bloquear al centro','Estirada de reflejo','Salir a achicar','atajada'],['Centro cerrado al área chica','salto','Quedarte en la línea','Salir a descolgar','Volar entre todos','alto'],['Mano a mano con el delantero','porteria','Aguantar de pie','Cubrir el ángulo','Lanzarte a sus pies','atajada'],['Balón en tus manos, rival desordenado','pase','Jugar en corto','Saque al extremo','Saque de área a área','saque'],['Penal en contra','temple','Ir a tu lado fuerte','Leer su carrera','Quedarte en el centro','atajada'],['Tiro libre por encima de la barrera','porteria','Ordenar y esperar','Volar al ángulo','Adivinar antes','atajada']]},
+ DFC:{n:'Central',pl:'centrales',cupo:45,clave:['defensa','salto'],armas:[['Anticipación','defensa','vision','Cortar antes del control'],['Juego aéreo','salto','potencia','Duelo aéreo sin descanso'],['Salida limpia','pase','control','Salir con dos encima']],
   sit:[['El nueve recibe de espaldas','defensa','Contenerlo','Anticipar','Barrida limpia','despeje'],['Córner en contra','salto','Marcar a tu hombre','Atacar el balón','Ganar y lanzar la contra','aereo'],['Contra rival, dos contra uno','velocidad','Retroceder','Cortar el pase','Ir al choque','despeje'],['Presión alta sobre ti','pase','Despejar lejos','Pase filtrado','Salir regateando','salida'],['Pelotazo largo a tu espalda','velocidad','Cubrir el hueco','Medir el salto','Dejarlo en fuera de juego','aereo']]},
- LAT:{n:'Lateral',clave:['velocidad','pase'],armas:[['Zancada','velocidad','resistencia'],['Centro','pase','control'],['Motor','resistencia','defensa']],ret:'Ida y vuelta contra reloj',
+ LAT:{n:'Lateral',pl:'laterales',cupo:40,clave:['velocidad','pase'],armas:[['Zancada','velocidad','resistencia','Carril completo contra reloj'],['Centro','pase','control','Centros a la carrera'],['Resistencia','resistencia','defensa','Ida y vuelta hasta reventar']],
   sit:[['Tienes la banda libre','velocidad','Apoyar y tocar','Ganar la línea','Meterte al área','centro'],['El extremo rival te encara','defensa','Aguantar','Cerrarle su pierna buena','Robar de frente','duelo'],['Llegas al fondo','pase','Pase atrás','Centro tenso','Centro de rabona','centro'],['Cambio de juego hacia ti','control','Controlar y esperar','Control orientado','Volea de primeras','centro'],['Contra en tu banda','resistencia','Volver a tu zona','Carrera de cobertura','Anticipar arriba','duelo']]},
- MCD:{n:'Contención',clave:['defensa','vision'],armas:[['Robo','defensa','potencia'],['Lectura','vision','defensa'],['Pase de ruptura','pase','vision']],ret:'Cortar líneas de pase',
+ MCD:{n:'Contención',pl:'contenciones',cupo:40,clave:['defensa','vision'],armas:[['Robo','defensa','potencia','Rondo en inferioridad'],['Lectura','vision','defensa','Adivinar el pase'],['Ruptura','pase','vision','Romper dos líneas']],
   sit:[['Su diez gira entre líneas','defensa','Temporizar','Robar limpio','Ir a morder','robo'],['Buscan un pase filtrado','vision','Cerrar el carril','Cortar el pase','Interceptar y salir','corte'],['Sales con balón bajo presión','control','Tocar atrás','Girar y superar línea','Caño al primero','corte'],['Segunda jugada en la frontal','potencia','Despejar','Ganar el rebote','Disparar de lejos','robo'],['Contraataque rival','velocidad','Replegar','Falta táctica a tiempo','Perseguir y robar','robo']]},
- MED:{n:'Medio',clave:['vision','pase'],armas:[['Visión','vision','pase'],['Control orientado','control','regate'],['Tiro lejano','tiro','potencia']],ret:'Circuito de pases con presión',
+ MED:{n:'Medio',pl:'medios',cupo:55,clave:['vision','pase'],armas:[['Visión','vision','pase','Pases a ciegas'],['Control orientado','control','regate','Recibir y girar'],['Tiro lejano','tiro','potencia','Blancos desde 25 metros']],
   sit:[['Recibes entre líneas','vision','Jugar a un toque','Pase al espacio','Pase sin mirar','pase'],['Te presionan dos','control','Proteger y tocar','Salir con el giro','Sombrero','pase'],['Balón suelto a 25 metros','tiro','Abrir a la banda','Tiro colocado','Misil a la escuadra','gol'],['Contra a favor','pase','Pausar el juego','Lanzar al delantero','Conducir y definir','pase'],['Pierden la salida','defensa','Ocupar tu zona','Robar arriba','Robar y disparar','recuperacion']]},
- EXT:{n:'Extremo',clave:['regate','velocidad'],armas:[['Regate','regate','control'],['Velocidad','velocidad','resistencia'],['Diagonal','tiro','regate']],ret:'Duelos 1v1 encadenados',
-  sit:[['Uno contra uno en banda','regate','Frenar y apoyar','Encarar por fuera','Doble bicicleta','regate'],['Balón al espacio','velocidad','Controlar y esperar','Ganar en carrera','Picar sobre el portero','gol'],['Llegas a línea de fondo','pase','Retrasar','Centro al punto penal','Entrar y definir sin ángulo','asistencia'],['Recortas hacia dentro','tiro','Tocar al medio','Rosca al segundo palo','Romper la red','gol'],['Tres defensas te rodean','control','Proteger el balón','Pared y desmarque','Eliminar a los tres','asistencia']]},
- DEL:{n:'Delantero',clave:['tiro','potencia'],armas:[['Remate','tiro','control'],['Desmarque','velocidad','vision'],['Potencia','potencia','salto']],ret:'Meter goles contra reloj',
+ EXT:{n:'Extremo',pl:'extremos',cupo:28,clave:['regate','velocidad'],armas:[['Regate','regate','control','Uno contra uno en cadena'],['Velocidad','velocidad','resistencia','Carrera al espacio'],['Diagonal','tiro','regate','Recorte y rosca']],
+  sit:[['Uno contra uno en banda','regate','Frenar y apoyar','Encarar por fuera','Doble bicicleta','regate'],['Balón al espacio','velocidad','Controlar y esperar','Ganar en carrera','Picar sobre el portero','gol'],['Llegas a línea de fondo','pase','Retrasar','Centro al punto penal','Definir sin ángulo','asistencia'],['Recortas hacia dentro','tiro','Tocar al medio','Rosca al segundo palo','Romper la red','gol'],['Tres defensas te rodean','control','Proteger el balón','Pared y desmarque','Eliminar a los tres','asistencia']]},
+ DEL:{n:'Delantero',pl:'delanteros',cupo:62,clave:['tiro','potencia'],armas:[['Remate','tiro','control','Goles contra reloj'],['Desmarque','velocidad','vision','Romper el fuera de juego'],['Potencia','potencia','salto','Ganar de espaldas']],
   sit:[['Centro al área','salto','Bajarla al compañero','Cabezazo picado','Chilena','gol'],['Quedas solo ante el portero','tiro','Asegurar al palo','Definir cruzado','Vaselina','gol'],['Recibes de espaldas','potencia','Descargar','Girar sobre el central','Autopase y disparo','gol'],['Corres al hueco','velocidad','Aguantar la línea','Desmarque de ruptura','Ir solo contra dos','gol'],['Rebote en la frontal','control','Tocar y moverte','Volea','Regatear a todos','gol']]}
 };
-JA.PUNTOS={gol:5,asistencia:4,regate:4,pase:4,recuperacion:4,robo:4,corte:4,centro:4,duelo:4,aereo:4,despeje:4,salida:4,atajada:4,alto:4,saque:4};
-JA.OPC={s:{n:'Segura',mod:15,ok:.15,ko:-.25,ro:1,rk:0},a:{n:'De arma',mod:0,ok:.45,ko:-.30,ro:0,rk:0},e:{n:'De ego',mod:-15,ok:.90,ko:-.45,ro:5,rk:-3}};
-JA.PERS={frio:['Frío','+temple · química sube más lento'],explosivo:['Explosivo','ego rápido · el trance pide ego 60'],estratega:['Estratega','+visión · −potencia'],lider:['Líder','química rápida · ego sube más lento']};
-JA.PAISES=['México','Argentina','Brasil','Colombia','Uruguay','Chile','Perú','Ecuador','Paraguay','EE. UU.','Canadá','Costa Rica'];
-JA.RIVALES=[['Dante Uribe','El Cuchillo'],['Renzo Paz','Zorro'],['Thiago Moura','Relámpago'],['Iker Salvatierra','El Muro'],['Caleb Stone','Iceman'],['Nahuel Ferreyra','Fiera']];
-JA.ESCUELAS=['Española (pase)','Inglesa (ritmo)','Italiana (orden)','Alemana (presión)','Francesa (físico)'];
+/* valor de cada acción por posición (tope +15 por partido) */
+JA.VAL={DEL:{gol:6,asistencia:4},EXT:{gol:5,asistencia:5,regate:2},MED:{gol:5,asistencia:4,pase:3,recuperacion:2},MCD:{robo:3,corte:3},LAT:{centro:3,duelo:2,asistencia:4},DFC:{aereo:3,despeje:2,salida:2},POR:{atajada:3,alto:2,saque:3}};
+JA.OPC={s:{n:'Segura',ok:.20,ko:-.15,rk:0,rf:0},a:{n:'De arma',ok:.45,ko:-.42,rk:0,rf:0},e:{n:'De ego',ok:.90,ko:-.45,rk:6,rf:-2}};
+JA.PERS={frio:['Frío','Más temple','La química sube 15% más lento','vas perdiendo'],explosivo:['Explosivo','El ego sube 25% más rápido','El trance pide ego 60','vienes de fallar'],estratega:['Estratega','Más visión','Menos potencia','ya estudiaste al rival'],lider:['Líder','La química sube 25% más rápido','El ego sube 15% más lento','tu química media pasa de 40']};
+JA.DIF={historia:['Historia','Rivales −4 · corte de Los Cinco #70'],normal:['Normal','Corte de Los Cinco #35 · un repechaje en El Sótano'],dura:['Sin segunda oportunidad','Sin Sótano · −5% en cada jugada · empiezas entre #280 y #300 · corte #25']};
 
 JA.r=Math.random;
 JA.pick=a=>a[Math.floor(JA.r()*a.length)];
+JA.int=(a,b)=>a+Math.floor(JA.r()*(b-a+1));
 JA.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+JA.barajar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(JA.r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 JA.media=g=>{const p=JA.POS[g.pos],w=p.armas[g.arma];const k=[...p.clave,w[1],w[2],'temple','vision','control','resistencia'];return Math.round(k.reduce((s,a)=>s+g.atr[a],0)/k.length);};
 
 JA.nuevo=function(o){
-  const atr={};JA.ATR.forEach(a=>atr[a]=50+Math.floor(JA.r()*6));
+  const atr={};JA.ATR.forEach(a=>atr[a]=50+JA.int(0,5));
   if(o.pos!=='POR')atr.porteria=30;
   const w=JA.POS[o.pos].armas[o.arma];atr[w[1]]+=8;atr[w[2]]+=8;
-  Object.entries(o.extra||{}).forEach(([a,n])=>atr[a]+=n);
+  let libres=30;for(const [a,n] of Object.entries(o.extra||{})){const v=Math.max(0,Math.min(n,libres));atr[a]+=v;libres-=v;}
   const alto=JA.clamp(((o.altura||178)-178)/22,-1,1),def=o.pos==='POR'||o.pos==='DFC',ban=o.pos==='EXT'||o.pos==='LAT';
-  atr.salto+=Math.round(alto*(def?10:5));atr.velocidad-=Math.round(alto*(ban?10:5));
+  atr.salto+=Math.round(alto*(def?12:6));atr.velocidad-=Math.round(alto*(ban?12:6));
+  const masa=JA.clamp(((o.peso||72)-((o.altura||178)-106))/12,-1,1);atr.potencia+=Math.round(masa*4);atr.resistencia-=Math.round(masa*4);
   if(o.pers==='frio')atr.temple+=6;if(o.pers==='estratega'){atr.vision+=6;atr.potencia-=5;}
   JA.ATR.forEach(a=>atr[a]=JA.clamp(atr[a],25,72));
-  const g={v:1,nombre:o.nombre||'Sin nombre',apodo:o.apodo||'El Nuevo',pais:o.pais||'México',num:o.num||9,pos:o.pos,arma:o.arma,pers:o.pers||'frio',dif:o.dif||'normal',
-    altura:o.altura||178,pie:o.pie||'Derecho',cel:o.cel||'Puño al cielo',piel:o.piel||'#c99468',pelo:o.pelo||'#2b2018',
-    atr,pot:75+Math.floor(JA.r()*21),ego:30,fat:0,fama:0,ap:0,nivel:1,trazos:[],pts:0,fase:0,paso:0,bloques:0,subida:0,usados:{},quim:{},devora:{},eventos:[],log:[],sotano:0,repechaje:false,partidos:0,goles:0,video:false};
-  JA.RIVALES.forEach(x=>g.quim[x[0]]=20+Math.floor(JA.r()*15));
-  g.ini=g.dif==='dura'?280+Math.floor(JA.r()*21):JA.clamp(Math.round(300-(JA.media(g)-50)*7),220,300);
-  g.rank=g.ini;return g;
+  const g={v:3,acad:null,sinAcademia:true,pruebas:[],segunda:false,seed:JA.int(1,99999),nombre:o.nombre||'Sin nombre',apodo:o.apodo||'El Nuevo',pais:o.pais||'México',ciudad:o.ciudad||'',num:o.num||9,pos:o.pos,pos2:o.pos2||'',arma:o.arma,arma2:null,pers:o.pers||'frio',dif:o.dif||'normal',
+    altura:o.altura||178,peso:o.peso||72,pie:o.pie||'Derecho',cel:o.cel||'Puño al cielo',piel:o.piel||'#c99468',pelo:o.pelo||'#2b2018',peinado:o.peinado||'corto',cuerpo:o.cuerpo||'Atlético',botas:o.botas||'#00c8b4',
+    atr,pot:JA.int(75,95),ego:30,fat:0,fama:0,ap:0,nivel:1,dt:50,temp:0,trazos:[],pts:0,fase:0,paso:0,bloques:0,subida:0,usados:{},usadosEv:{},devora:{},partidos:0,goles:0,asis:0,notas:0,video:0,
+    ticker:[],hitos:[],vivos:300,sotano:0,repechaje:false,pro:null,fin:null};
+  g.ini=g.dif==='dura'?JA.int(280,300):JA.clamp(Math.round(300-(JA.media(g)-50)*7),220,280);
+  g.rank=g.ini;
+  const otros=JA.barajar(Object.keys(JA.POS).filter(k=>k!==g.pos));
+  g.rivales=JA.RIVALES.map((r,i)=>({n:r[0],apodo:r[1],frase:r[3],pos:i<2?g.pos:(r[2]!==g.pos?r[2]:otros[i-2]),media:JA.media(g)+JA.int(-3,3),quim:JA.int(20,34),dif:JA.int(-30,30)}));
+  return g;
 };
 JA.rank=g=>g.rank=JA.clamp(Math.round(g.ini-g.pts),1,300);
-JA.rankPos=g=>Math.max(1,Math.ceil(g.rank*(g.pos==='POR'?32:g.pos==='DEL'?56:42)/300));
-JA.quimMedia=g=>Object.values(g.quim).reduce((a,b)=>a+b,0)/6;
+JA.rankPos=g=>Math.max(1,Math.ceil(g.rank*JA.POS[g.pos].cupo/300));
+JA.quimMedia=g=>g.rivales.reduce((a,x)=>a+x.quim,0)/g.rivales.length;
+JA.relacion=x=>x.quim>=70?'socio':x.quim>=45?'amigo':'rival';
+JA.socio=g=>g.rivales.filter(x=>x.quim>=70).sort((a,b)=>b.quim-a.quim)[0];
+JA.rival=(g,n)=>g.rivales.find(x=>x.n===n);
+JA.evolucionar=g=>g.rivales.forEach(x=>x.media=JA.media(g)+JA.int(-3,3));
 
-/* ---------- semana ---------- */
+/* ---------- efectos ---------- */
+JA.ego=function(g,n){if(n>0&&g.pers==='explosivo')n*=1.25;if(n>0&&g.pers==='lider')n*=.85;g.ego=Math.round(JA.clamp(g.ego+n,0,100));};
+JA.quim=function(g,x,n){if(typeof x==='string')x=JA.rival(g,x);if(!x)return;if(n>0&&g.pers==='lider')n*=1.25;if(n>0&&g.pers==='frio')n*=.85;if(n>0&&g.qlento)n*=.85;x.quim=Math.round(JA.clamp(x.quim+n,0,100-10*g.trazos.length));};
+JA.arma=function(g,n){g.ap+=n;const nv=g.ap>=220?3:g.ap>=80?2:1;if(nv>g.nivel){g.nivel=nv;return ' Tu arma subió a nivel '+nv+'.';}return '';};
+/* techo: nadie supera su potencial antes de la fase 6 */
+JA.techo=g=>g.pro?Math.min(99,g.pot+2):g.fase>=6?99:g.pot;
 JA.subir=function(g,a,n){
   if(g.subida>=3)return 0;
-  const media=JA.media(g);
   if(g.usados[a])n=n/2;
-  if(g.atr[a]>=media+10)n=g.usados[a]?.5:1;
-  if(g.atr[a]>=70&&g.pot>=95)n*=2;
-  n=Math.min(n,3-g.subida,(g.fase<6?g.pot:99)-g.atr[a]);
+  if(g.atr[a]>=JA.media(g)+10)n=g.usados[a]?(JA.r()<.5?.5:0):1;
+  if(g.atr[a]>=70&&g.pot>=90)n*=2;
+  n=Math.min(n,3-g.subida,JA.techo(g)-g.atr[a]);
   if(n<=0)return 0;
   g.atr[a]+=n;g.subida+=n;g.usados[a]=1;return n;
 };
-JA.arma=function(g,n){g.ap+=n;const nv=g.ap>=220?3:g.ap>=80?2:1;if(nv>g.nivel){g.nivel=nv;return ' ¡Tu arma subió a nivel '+nv+'!';}return '';};
-JA.quim=function(g,quien,n){if(n>0&&g.pers==='lider')n*=1.25;if(n>0&&g.pers==='frio')n*=.85;const max=100-10*g.trazos.length;g.quim[quien]=Math.round(JA.clamp(g.quim[quien]+n,0,max));};
-JA.ego=function(g,n){if(n>0&&g.pers==='explosivo')n*=1.25;if(n>0&&g.pers==='lider')n*=.85;g.ego=Math.round(JA.clamp(g.ego+n,0,100));};
-JA.bloques=g=>g.fase===6?2:3;
-JA.accion=function(g,id,ultimo){
-  const p=JA.POS[g.pos],w=p.armas[g.arma];let msg='';
-  const entreno=(lista,doble)=>{const a=JA.pick(lista),n=JA.subir(g,a,(JA.r()<.5?1:2)*(doble?2:1));return n?`${JA.ATRN[a]} +${+n.toFixed(1)}.`:'Sin mejora: llegaste al tope de la semana.';};
+JA.fx=function(g,codigo,quien){
+  const t=[],signo=n=>(n>0?'+':'−')+Math.abs(n);
+  for(const c of codigo.split(',')){
+    const k=c[0],n=+c.slice(1);
+    if(k==='e'){JA.ego(g,n);t.push('ego '+signo(n));}
+    else if(k==='q'){const x=quien||JA.pick(g.rivales);JA.quim(g,x,n);t.push(`química con ${x.n} ${signo(n)}`);}
+    else if(k==='f'){g.fat=JA.clamp(g.fat+n,0,100);t.push('fatiga '+signo(n));}
+    else if(k==='p'){t.push('arma +'+n+JA.arma(g,n));}
+    else if(k==='m'){g.fama=JA.clamp(g.fama+n,0,100);t.push('fama '+signo(n));}
+    else if(k==='d'){g.dt=JA.clamp(g.dt+n,0,100);t.push('técnico '+signo(n));}
+    else if(k==='t'){g.temp+=n;t.push(`${n>0?'inspirado':'tocado'} (${signo(n)}% próximo partido)`);}
+    else if(k==='a'){const a=c.slice(2),m=JA.subir(g,a,1);t.push(m?`${JA.ATRN[a]} +${+m.toFixed(1)}`:`${JA.ATRN[a]} en su tope`);}
+  }
+  return t.join(' · ');
+};
+
+/* ---------- semana ---------- */
+JA.bloques=g=>g.fase===6&&!g.pro?2:3;
+JA.accion=function(g,id){
+  const p=JA.POS[g.pos],w=p.armas[g.arma],ultimo=g.bloques===JA.bloques(g)-1;let msg='';
+  const entreno=(lista,doble)=>{const a=JA.pick(lista),n=JA.subir(g,a,JA.int(1,2)*(doble?2:1));return n?`${JA.ATRN[a]} +${+n.toFixed(1)}. `:'Sin mejora: tope alcanzado. ';};
   if(id==='fisico'){msg=entreno(['velocidad','potencia','resistencia','salto']);g.fat+=15;}
   if(id==='tecnica'){msg=entreno([...p.clave,w[1],w[2],'control','temple']);g.fat+=15;}
   if(id==='arma'){msg='Puntos de arma +15.'+JA.arma(g,15);g.fat+=15;}
-  if(id==='extra'){msg=entreno([...p.clave,w[1],w[2]],true)+' '+(entreno([...p.clave,'control'],true));g.fat+=35;g.sinConv=true;}
-  if(id==='video'){g.video=true;msg='Estudiaste al rival: tu radar sube un nivel.';g.fat+=5;}
+  if(id==='extra'){msg=entreno([...p.clave,w[1],w[2]],true)+entreno([...p.clave,'control'],true);g.fat+=35;g.sinConv=true;}
+  if(id==='video'){g.video=Math.min(2,g.video+1);msg='Estudiaste al rival: tu radar sube un nivel.';g.fat+=5;}
   if(id==='descanso'){const n=ultimo?25:15;g.fat-=n;msg='Fatiga −'+n+'.';}
   g.fat=JA.clamp(g.fat,0,100);g.bloques++;return msg;
 };
-JA.nuevaSemana=function(g){g.bloques=0;g.subida=0;g.usados={};g.sinConv=false;g.fat=Math.max(0,g.fat-8);};
+JA.nuevaSemana=function(g){g.bloques=0;g.subida=0;g.usados={};g.sinConv=false;g.fat=Math.max(0,g.fat-(g.recupera?12:8));};
 
-/* ---------- partidos ---------- */
+/* dureza: cuánto suben los rivales y cuánto suma en promedio el resto del ranking por partido */
+JA.DURO=10;JA.MEDIA_RESTO=22;JA.AJUSTE={POR:4,DFC:-2.8,LAT:.5,MCD:.4,MED:-2.5,EXT:-.5,DEL:0};
+/* ---------- partido ---------- */
 JA.partido=function(g,o){
-  const riv=o.rival+(g.dif==='historia'?-4:0);
-  const n=o.n||6,sit=JA.POS[g.pos].sit;
-  const orden=[...sit.keys()].sort(()=>JA.r()-.5);
-  return {titulo:o.titulo,n,i:0,riv,nota:6,acc:0,goles:0,asis:0,egoRank:0,racha:{},seguidas:0,fallos:0,trance:0,tranceUsado:false,graves:0,mio:0,suyo:0,
-    sits:Array.from({length:n},(_,k)=>orden[k%orden.length]),companero:JA.pick(JA.RIVALES)[0],rivalNombre:JA.pick(JA.RIVALES)[0],
-    base:{mio:JA.r(),suyo:JA.r()},hist:[],lesion:g.fat>80&&JA.r()<.08};
+  const riv=o.rival+(g.pro||o.tipo==='prueba'?0:JA.DURO+JA.AJUSTE[g.pos]+(g.dif==='historia'?-4:0)),n=o.n||6,sit=JA.POS[g.pos].sit;
+  const orden=JA.barajar([...sit.keys()]);
+  const comp=JA.pick(g.rivales),enf=JA.pick(g.rivales.filter(x=>x!==comp));
+  const minutos=Array.from({length:n},(_,i)=>Math.round((i+.3+JA.r()*.6)*90/n));
+  const fondo=[];for(let i=JA.int(0,1);i>0;i--)fondo.push([JA.int(3,88),'mio']);for(let i=JA.int(0,1);i>0;i--)fondo.push([JA.int(3,88),'suyo']);
+  const posibles=['nota','acciones','ego','quim','limpio'];
+  const m={titulo:o.titulo,tipo:o.tipo||'',lista:o.lista||null,vs:o.vs||'',n,i:0,riv,nota:6,acc:0,exitos:0,goles:0,asis:0,egoRank:0,ult:'',rep:0,fallos:0,trance:0,tranceUsado:false,graves:0,mio:0,suyo:0,minutos,fondo,
+    sits:Array.from({length:n},(_,k)=>orden[k%orden.length]),comp:comp.n,enf:enf.n,enfPos:enf.pos,objs:JA.barajar(posibles).slice(0,2),ego0:g.ego,quim0:comp.quim,
+    azar:JA.r()-JA.r(),huecos:Array.from({length:n},()=>JA.barajar(['s','a','e']).slice(0,2)),hist:[],lesion:g.fat>80&&JA.r()<.08,temp:g.temp,ojo:''};
+  g.temp=0;return m;
 };
-JA.detonante=g=>({frio:'vas perdiendo',explosivo:'vienes de un fallo',estratega:'ya estudiaste al rival',lider:'tu química media pasa de 40'})[g.pers];
+JA.OBJ={nota:['Nota de 6.8 o más',(g,m)=>m.nota>=6.8],acciones:['2 jugadas de arma o ego con éxito',(g,m)=>m.exitos>=2],ego:['No perder ego',(g,m)=>g.ego>=m.ego0],quim:['No perder química con tu socio de partido',(g,m)=>JA.rival(g,m.comp).quim>=m.quim0],limpio:['Sin errores que cuesten gol',(g,m)=>!m.graves]};
 JA.puedeTrance=function(g,m,p){
   if(m.tranceUsado||m.trance||p<40||p>60||g.ego<(g.pers==='explosivo'?60:50))return false;
-  return g.pers==='frio'?m.suyo>m.mio:g.pers==='explosivo'?m.fallos>0:g.pers==='estratega'?g.video:JA.quimMedia(g)>40;
+  return g.pers==='frio'?m.suyo>m.mio:g.pers==='explosivo'?m.fallos>0:g.pers==='estratega'?g.video>0:JA.quimMedia(g)>40;
 };
-JA.prob=function(g,m,op){
-  const s=JA.POS[g.pos].sit[m.sits[m.i]],o=JA.OPC[op];let mod=o.mod;
-  if(op==='s'&&m.seguidas>=2)mod=5;
-  if(op==='a')mod+=(g.nivel-1)*4-(g.ego>=80&&['pase','asistencia','centro','saque','salida'].includes(s[5])?5:0);
-  if(op!=='s')mod-=Math.max(0,(m.racha[op]||0)-1)*5;
+JA.sit=(g,m)=>m.lista?m.lista[m.i]:JA.POS[g.pos].sit[m.sits[m.i]];
+JA.PASE=['pase','asistencia','centro','saque','salida'];
+JA.HUECO=18;
+JA.prob=function(g,m,op,aCiegas){
+  const s=JA.sit(g,m);let mod=0;if(!aCiegas&&m.huecos[m.i])mod+=m.huecos[m.i][0]===op?JA.HUECO:m.huecos[m.i][1]===op?-JA.HUECO:0;
+  const rep=m.ult===op?m.rep+1:1;
+  if(op==='s')mod=rep>=3?5:15;
+  else{mod=op==='a'?g.nivel*5+(g.arma2!==null?2:0):-15;if(rep>=3)mod-=(rep-2)*5;if(g.ego>=80&&JA.PASE.includes(s[5]))mod-=5;}
   if(m.trance>0)mod+=15;
-  let p=50+(g.atr[s[1]]-m.riv)*1.2+mod+g.quim[m.companero]/10-Math.max(0,g.fat-60)/3;
+  let p=50+(g.atr[s[1]]-m.riv)*1.2+mod+JA.rival(g,m.comp).quim/10-Math.max(0,g.fat-60)/3+m.temp;
   if(g.fat>80)p-=10;if(m.lesion)p-=10;if(g.dif==='dura')p-=5;
   return JA.clamp(Math.round(p),10,90);
 };
-JA.radar=function(g,m){return JA.clamp((g.atr.vision>=m.riv+6?2:g.atr.vision>=m.riv-4?1:0)+(g.video?1:0),0,2);};
+JA.radar=function(g,m){const lect=/Lectura|Visión/.test(JA.POS[g.pos].armas[g.arma][0])?5:0;return JA.clamp((g.atr.vision+lect>=m.riv+6?2:g.atr.vision+lect>=m.riv-4?1:0)+(g.video?1:0),0,2);};
+JA.minuto=m=>m.i>=m.n?90:m.minutos[m.i];
+JA.marcador=function(m){const min=m.i===0?0:m.minutos[m.i-1];let a=m.mio,b=m.suyo;for(const [t,l] of m.fondo)if(t<=(m.i>=m.n?90:min))l==='mio'?a++:b++;return [a,b];};
 JA.jugar=function(g,m,op){
-  const s=JA.POS[g.pos].sit[m.sits[m.i]],o=JA.OPC[op];
-  let p=JA.prob(g,m,op),txt='';
-  if(JA.puedeTrance(g,m,p)){m.trance=g.pos&&m.mio-m.suyo>=2?2:3;m.tranceUsado=true;p=JA.prob(g,m,op);txt='Entras en TRANCE. ';}
+  const s=JA.sit(g,m),o=JA.OPC[op],x=JA.rival(g,m.comp);
+  [m.mioV,m.suyoV]=JA.marcador(m);
+  let p=JA.prob(g,m,op),txt='',gol=false,tr=false;
+  if(JA.puedeTrance(g,{...m,mio:m.mioV,suyo:m.suyoV},p)&&JA.r()<.5){m.trance=m.mioV-m.suyoV>=2?2:3;m.tranceUsado=tr=true;p=JA.prob(g,m,op);txt='TRANCE. ';}
   const ok=JA.r()*100<p;
+  m.rep=m.ult===op?m.rep+1:1;m.ult=op;
   if(m.trance>0)m.trance--;
-  m.nota+=ok?o.ok:o.ko;m.egoRank+=ok?o.ro:o.rk;m.racha[op]=(m.racha[op]||0)+1;
-  if(op==='s'){m.seguidas++;if(m.seguidas>=2)JA.ego(g,-4);}else m.seguidas=0;
-  if(op==='e'){JA.ego(g,ok?8:-5);if(g.ego>=80)JA.quim(g,m.companero,-1);}
+  const especial=op==='e'&&g.ego>=60?.15:0;
+  m.nota+=ok?o.ok+especial:o.ko;m.egoRank+=ok?o.rk:o.rf;
+  if(op==='s'&&m.rep>=2)JA.ego(g,-4);
+  if(op==='e'){JA.ego(g,ok?8:-5);if(g.ego>=80)JA.quim(g,x,-1);}
+  const pareja=x.quim>=70;
   if(ok){
-    let tipo=s[5];
-    if(op==='s'&&tipo==='gol')tipo='asistencia_no';
-    if(tipo==='gol'){m.goles++;m.mio++;g.goles++;txt+=`¡GOL! ${g.apodo} celebra: ${g.cel.toLowerCase()}.`;}
-    else if(tipo==='asistencia'&&op!=='s'){m.asis++;m.mio++;txt+='Asistencia tuya: acaba en gol.';}
-    else txt+='Sale bien.';
-    m.acc+=op==='s'?0:(JA.PUNTOS[tipo]||0);
+    const tipo=s[5];
+    if(tipo==='gol'&&op!=='s'){m.goles++;m.mio++;if(m.tipo!=='prueba')g.goles++;gol=true;txt+=`GOL de ${g.apodo}. ${g.cel}.`;}
+    else if(tipo==='asistencia'&&op!=='s'){m.asis++;m.mio++;g.asis++;txt+=`Asistencia tuya: ${x.n} la empuja.`;}
+    else txt+=JA.pick(['Sale limpio.','La grada virtual ruge.','Ganas la jugada.','Perfecto.']);
+    if(op!=='s'){m.exitos++;m.acc+=JA.VAL[g.pos][tipo]||0;}
     if(op==='a')JA.arma(g,4);
-    if(op==='e'){const k=m.rivalNombre;g.devora[k]=(g.devora[k]||0)+1;if(g.devora[k]===2&&g.trazos.length<3){g.trazos.push(k);const a=JA.pick(JA.POS[g.pos].clave);g.atr[a]=Math.min(99,g.atr[a]+3);txt+=` Devoras a ${k}: ${JA.ATRN[a]} +3.`;}}
-    JA.quim(g,m.companero,2);
+    if(op==='e'&&m.enfPos===g.pos){const k=m.enf;g.devora[k]=(g.devora[k]||0)+1;if(g.devora[k]===2&&g.trazos.length<3){g.trazos.push(k);const a=JA.pick(JA.POS[g.pos].clave);g.atr[a]=Math.min(99,g.atr[a]+3);g.rivales.forEach(r=>r.quim=Math.min(r.quim,100-10*g.trazos.length));txt+=` Devoras a ${k}: ${JA.ATRN[a]} +3.`;}}
+    JA.quim(g,x,pareja?5:2);
   }else{
-    m.fallos++;if(op==='a')JA.arma(g,1);
-    txt+='No sale.';
+    m.fallos++;if(op==='a')JA.arma(g,1);if(pareja)JA.quim(g,x,-4);
+    txt+=JA.pick(['No sale.','Te leen la intención.','Se te escapa.','Fallas.']);
     const def=['POR','DFC','LAT','MCD'].includes(g.pos);
-    if(def&&JA.r()<(op==='e'?.5:.3)){m.suyo++;txt+=' Cuesta un gol.';if(op==='e')m.graves++;}
+    if(def&&JA.r()<(op==='e'?.4:op==='a'?.22:.15)){m.suyo++;txt+=' Cuesta un gol.';if(op==='e')m.graves++;}
   }
-  m.hist.push(txt);m.i++;return {ok,txt,p};
+  const min=JA.minuto(m);m.i++;m.hist.push({min,txt,ok,atr:s[1],op});return {ok,txt,p,gol,tr};
 };
 JA.fin=function(g,m){
-  /* el marcador depende de la nota, no de la posición: defender bien vale lo mismo que atacar bien */
-  const adv=(m.nota-6)*1.1+(m.base.mio-m.base.suyo)*2.6+(70-m.riv)/25;
-  m.mio=Math.max(m.goles+m.asis,Math.round(m.base.mio*1.6+.6+Math.max(0,adv)));
-  m.suyo=Math.max(m.suyo,m.mio-Math.round(adv),0);
-  let nota=JA.clamp(m.nota,1,10);const gana=m.mio>m.suyo,def=g.pos==='POR'||g.pos==='DFC'||g.pos==='LAT';
+  let [mio,suyo]=(m.i=m.n,JA.marcador(m));
+  /* el resultado depende de la nota y de la fuerza del rival, no de la posición */
+  const adv=(m.nota-6)*1.1+m.azar*2.6+(JA.media(g)+6-m.riv)/25,d=Math.round(adv);
+  let extra=0;
+  if(d>0&&mio-suyo<1){extra=suyo+1-mio;mio+=extra;}
+  else if(d<0&&suyo-mio<1)suyo=mio+1;
+  else if(d===0){if(mio<suyo)mio=suyo;else suyo=mio;}
+  m.mio=mio-m.fondo.filter(f=>f[1]==='mio').length;m.suyo=suyo-m.fondo.filter(f=>f[1]==='suyo').length;
+  let nota=JA.clamp(m.nota,1,10);const gana=mio>suyo,def=['POR','DFC','LAT'].includes(g.pos);
   if(gana&&def&&!m.graves)nota=Math.max(6.3,nota);
-  const pts=Math.round((nota-6)*20+(gana?10:0)+Math.min(15,m.acc)+m.egoRank);
-  g.pts=Math.max(g.ini-299,g.pts+pts);JA.rank(g);g.partidos++;g.video=false;
-  g.fat=JA.clamp(g.fat+12-(g.atr.resistencia-50)/8,0,100);
+  const objs=m.objs.map(k=>[JA.OBJ[k][0],!!JA.OBJ[k][1](g,m)]);
+  const cumplidos=objs.filter(x=>x[1]).length;
+  g.dt=JA.clamp(g.dt+cumplidos*4-(2-cumplidos)*2+(nota>=7?2:0),0,100);
+  const pts=Math.round((nota-6)*20+(gana?10:0)+Math.min(15,m.acc)+m.egoRank+cumplidos*5-JA.MEDIA_RESTO);
+  const antes=g.rank;
+  if(!g.pro){g.pts=Math.max(g.ini-299,g.pts+pts);JA.rank(g);}
+  g.partidos++;g.notas+=nota;g.video=0;
+  g.fat=JA.clamp(g.fat+12+(g.pesada?3:0)-(g.atr.resistencia-50)/8,0,100);
   g.fama=JA.clamp(Math.round(g.fama+(nota-6.3)*6+m.goles*2),0,100);
   if(g.ego<g.fama/2)g.fama=Math.max(0,g.fama-3);
-  return {nota:+nota.toFixed(1),pts,gana,empate:m.mio===m.suyo,mio:m.mio,suyo:m.suyo,goles:m.goles,asis:m.asis,lesion:m.lesion};
+  const herido=m.lesion;
+  return {titulo:m.titulo,tipo:m.tipo,nota:+nota.toFixed(1),pts,antes,despues:g.rank,gana,empate:mio===suyo,mio,suyo,goles:m.goles,asis:m.asis,exitos:m.exitos,lesion:herido,objs,extra};
 };
 
-/* ---------- eventos de convivencia: [texto, [opción, efectos]...] ---------- */
-JA.EVENTOS=[
- ['{r} dice en el comedor que no vas a durar.',['Responderle en la cancha',{ego:6}],['Sentarte con él',{quim:8}],['Ignorarlo',{quim:-6,fat:-5}]],
- ['{r} te pide que le ayudes a entrenar de noche.',['Ir con él',{quim:8,fat:12,ap:8}],['Decirle que mañana',{quim:3}],['No, es competencia',{ego:5,quim:-6}]],
- ['Se acaba el agua caliente del baño y hay fila.',['Ceder tu turno',{quim:6,ego:-3}],['Colarte',{ego:6,quim:-6}],['Ducha fría',{atr:'temple',fat:3}]],
- ['La transmisión quiere una entrevista.',['«Voy a ser el mejor»',{ego:8,fama:8}],['Hablar del equipo',{quim:5,fama:3}],['No salir',{fat:-8}]],
- ['{r} no puede dormir y quiere platicar.',['Escucharlo',{quim:8,fat:5}],['Darle un consejo rápido',{quim:3}],['Dormir',{fat:-10,quim:-6}]],
- ['Carta de casa: te extrañan.',['Contestarla',{atr:'temple',fat:-6}],['Guardarla para después',{ego:3}],['Contársela a {r}',{quim:8}]],
- ['Reto de penales por el postre.',['Aceptar y apostar doble',{ego:7,atr:'tiro'}],['Jugar normal',{quim:4}],['Pasar',{fat:-6}]],
- ['{r} te roba tu lugar en el gimnasio.',['Retarlo ahí mismo',{ego:6,fat:8,ap:6}],['Compartir la máquina',{quim:8}],['Irte a video',{atr:'vision'}]],
- ['Día libre en la ciudad.',['Salir con {r}',{quim:10,fat:-10}],['Quedarte entrenando',{fat:10,ap:10,ego:3}],['Dormir todo el día',{fat:-20}]],
- ['Un video tuyo se hace viral.',['Aprovecharlo',{fama:12,ego:5}],['Reírte con todos',{quim:6,fama:5}],['Apagar el teléfono',{atr:'temple'}]],
- ['Sientes una molestia en la pierna.',['Avisar al médico',{fat:-15,ego:-3}],['Aguantar',{ego:5,fat:8}],['Vendarte y entrenar suave',{fat:-5}]],
- ['{r} cuestiona tu puesto frente al director.',['Defenderte con datos',{atr:'vision',ego:3}],['Proponer un duelo',{ego:8,fat:6}],['Darle la razón en algo',{quim:8,ego:-5}]]
-];
-JA.aplicar=function(g,ef,r){
-  const t=[];
-  if(ef.ego){JA.ego(g,ef.ego);t.push('ego '+(ef.ego>0?'+':'−')+Math.abs(ef.ego));}
-  if(ef.quim){JA.quim(g,r,ef.quim);t.push('química con '+r+' '+(ef.quim>0?'+':'−')+Math.abs(ef.quim));}
-  if(ef.fat){g.fat=JA.clamp(g.fat+ef.fat,0,100);t.push('fatiga '+(ef.fat>0?'+':'−')+Math.abs(ef.fat));}
-  if(ef.ap){JA.arma(g,ef.ap);t.push('arma +'+ef.ap);}
-  if(ef.fama){g.fama=JA.clamp(g.fama+ef.fama,0,100);t.push('fama +'+ef.fama);}
-  if(ef.atr){const n=JA.subir(g,ef.atr,1);if(n)t.push(JA.ATRN[ef.atr]+' +'+(+n.toFixed(1)));}
-  return t.join(' · ');
+/* ---------- ranking: 300 juveniles generados a partir de la semilla ---------- */
+JA.hash=(a,b)=>{let x=(a*2654435761+b*40503)>>>0;x^=x>>>13;x=Math.imul(x,1274126177)>>>0;return (x^(x>>>16))>>>0;};
+JA.NPOS=Object.keys(JA.POS);
+JA.juvenil=(g,i)=>{const h=JA.hash(g.seed,i),j=JA.hash(g.seed+7,i);let r=j%300,k=0;for(const p of JA.NPOS){if(r<JA.POS[p].cupo){k=p;break;}r-=JA.POS[p].cupo;}return {n:JA.NOM[h%JA.NOM.length]+' '+JA.APE[(h>>>8)%JA.APE.length],pos:k||'MED',pais:JA.PAISES[(h>>>16)%JA.PAISES.length]};};
+JA.tabla=function(g){
+  const t=Array.from({length:300},(_,i)=>JA.juvenil(g,i));
+  g.rivales.forEach(x=>{let p=JA.clamp(g.rank+x.dif,1,300);if(p===g.rank)p=p<300?p+1:p-1;while(t[p-1].riv)p=p<300?p+1:1;if(p===g.rank)p=p%300+1;t[p-1]={n:x.n,pos:x.pos,pais:x.apodo,riv:true};});
+  t[g.rank-1]={n:g.nombre,pos:g.pos,pais:g.pais,yo:true};
+  return t.map((x,i)=>Object.assign(x,{r:i+1,fuera:i+1>g.vivos&&!x.yo&&!x.riv}));
 };
-if(typeof module!=='undefined')module.exports=JA;
+JA.tic=function(g,txt){g.ticker.unshift(txt);g.ticker.length=Math.min(g.ticker.length,12);};
+JA.eliminados=function(g,n){
+  for(let i=0;i<4;i++){const x=JA.juvenil(g,g.vivos-1-i*3);JA.tic(g,`Eliminado: ${x.n} (${JA.POS[x.pos].n})`);}
+  g.vivos=n;const x=JA.juvenil(g,JA.int(0,40));JA.tic(g,`Sube: ${x.n} entra al top ${JA.int(5,30)}`);
+};

@@ -89,7 +89,7 @@ async function zcClear(){
 }
 const _zcCrest=crest;
 crest=function(c,size){
-  if(c&&!CRESTS[c.name]){const u=zcSrc(c);if(u){size=size||40;return `<img src="${u}" alt="Escudo ${esc(c.name)}" width="${size}" height="${Math.round(size*1.1)}" style="object-fit:contain;flex:none">`;}}
+  if(c&&!CRESTS[c.ck||c.name]&&!CRESTS[c.name]){const u=zcSrc({name:c.ck||c.name});if(u){size=size||40;return `<img src="${u}" alt="Escudo ${esc(c.name)}" width="${size}" height="${Math.round(size*1.1)}" style="object-fit:contain;flex:none">`;}}
   return _zcCrest.apply(this,arguments);
 };
 crest._v6=1;
@@ -104,3 +104,30 @@ crestPanel=function(){
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='cr_zip'&&S&&t.files&&t.files[0]){const f=t.files[0];t.value='';zcImport(f);}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="zc"]');if(!b)return;if(b.dataset.act==='zcclose')zcOverlay('');else if(b.dataset.act==='zcclear')zcClear();});
 zcLoad();
+
+/* ================= renombrar no cambia la estética ================= */
+function keepLook(c){
+  if(!c.ck)c.ck=c.name;
+  if(c.lookCustom)return;
+  const h=hsh((c.city||'')+(c.suf||c.name||c.short||'')+'~'),own=c.custom||c.cc===undefined;
+  if(!own)c.sh=h%CREST_SHAPES.length;
+  if(c.lay==null)c.lay=(h>>>5)%4;
+  if(c.em==null)c.em=emblemFor(c);
+  c.lookCustom=true;
+}
+/* en captura: corre antes de que se guarde el nombre nuevo */
+document.addEventListener('change',e=>{const id=e.target&&e.target.id;if((id==='id_suf'||id==='id_city')&&S&&userClub())keepLook(userClub());},true);
+/* partidas renombradas antes de este arreglo: nombre con el que nació el club */
+function ckOriginal(c){
+  const sl=identSlots()[c.id];if(!sl||c.cc!==sl[0])return null;
+  const [cc,ti,i]=sl,name=ti===0?((REAL[cc]||'').split(',')[i]||'').split('|')[0]:(REAL_CITY[cc]||{})[c.city];
+  return name&&name!==(c.ck||c.name)&&(CRESTS[name]||zcSrc({name}))?name:null;
+}
+const _ckClub=vClub;
+vClub=function(){
+  let h=_ckClub.apply(this,arguments);const c=userClub();
+  if(UI.sub.club!=='identity'||!c||CRESTS[c.ck||c.name]||zcSrc({name:c.ck||c.name}))return h;
+  const o=ckOriginal(c);
+  return o?`<div class="panel"><div class="hd"><h2>Escudo anterior</h2></div><p class="sub">Este club usaba el escudo de ${esc(o)}.</p><button class="btn pri sm" data-act="ckfix" data-v="${esc(o)}">Recuperar escudo</button></div>`+h:h;
+};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="ckfix"]');if(!b||!S)return;userClub().ck=b.dataset.v;save();render();});

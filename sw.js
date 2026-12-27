@@ -1,7 +1,8 @@
 /* Gaffer — service worker: abre sin conexión. Súbele la versión V en cada publicación (debe coincidir con ?v= de index.html). */
-const V='6.42';
+const V='7.02';
 const CACHE='gaffer-'+V,FONTS='gaffer-fonts';
-const SHELL=['./','jaula.html','css/jaula.css?v=6.42','js/jaula-motor.js?v=6.42','js/jaula.js?v=6.42','clubes-gaffer.json','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const SHELL=['./','jaula.html','css/jaula.css?v=7.02','js/jaula-motor.js?v=7.02','js/jaula-datos.js?v=7.02','js/jaula-flujo.js?v=7.02','js/jaula-academias.js?v=7.02','js/jaula.js?v=7.02','clubes-gaffer.json','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
+  'academias/atlantic-compass.png','academias/atlas-star.png','academias/baobab-root.png','academias/caribbean-tempest.png','academias/clockwork-ego.png','academias/condor-ascent.png','academias/desert-falcon.png','academias/gazelle-velocity.png','academias/great-wave-ego.png','academias/iron-hammer-east.png','academias/jade-dragon.png','academias/jaguar-instinct.png','academias/kiwi-fury.png','academias/long-river-flow.png','academias/olive-dominion.png','academias/pampa-ego.png','academias/rising-sun-system.png','academias/river-drumbeat.png','academias/savanna-king.png','academias/southern-coral.png','academias/white-tiger-zero.png','academias/wolf-pack-north.png','academias/zero-frontier.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{

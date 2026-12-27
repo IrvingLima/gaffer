@@ -74,7 +74,7 @@ async function crestBulk(files){
 }
 function crestInit(){
   if(typeof crest!=='function'||crest._v6)return;
-  const _cr=crest;crest=function(c,size){size=size||40;const img=c&&CRESTS[c.name];return img?`<img src="${img}" alt="Escudo ${esc(c.name)}" width="${size}" height="${Math.round(size*1.1)}" style="object-fit:contain;flex:none">`:_cr(c,size);};crest._v6=1;
+  const _cr=crest;crest=function(c,size){size=size||40;const img=c&&(CRESTS[c.ck||c.name]||CRESTS[c.name]);return img?`<img src="${img}" alt="Escudo ${esc(c.name)}" width="${size}" height="${Math.round(size*1.1)}" style="object-fit:contain;flex:none">`:_cr(c,size);};crest._v6=1;
 }
 function crestPanel(){
   const c=userClub();

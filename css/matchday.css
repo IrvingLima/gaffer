@@ -150,6 +150,11 @@ table.stack td:nth-child(n+3):not([data-l=""])::before{content:attr(data-l);font
 table.stack tr.me{box-shadow:inset 4px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 table.stack tr.zone-up{box-shadow:inset 4px 0 0 var(--good)}table.stack tr.zone-dn{box-shadow:inset 4px 0 0 var(--bad)}table.stack tr.zone-po{box-shadow:inset 4px 0 0 var(--gold)}
 table.stack .bar{width:60px}
+/* la fila apilada crece con su contenido (antes quedaba fija en 44px y se encimaba) */
+table.stack tr[data-act]{height:auto}
+table.stack.tstab td:first-child{position:static;flex:1 1 100%;background:none}
+table.stack.tstab td:nth-child(2){flex:0 0 auto}
+table.stack.tstab td:nth-child(2)::before{content:attr(data-l);font:11px var(--mono);color:var(--mute);text-transform:uppercase}
 /* cambios visibles */
 .deltas{position:fixed;top:calc(62px + env(safe-area-inset-top));right:10px;z-index:80;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none;animation:delta 2.8s ease both}
 .deltas span{font:600 13px var(--mono);padding:4px 10px;background:var(--s3);border:1px solid var(--line2);border-radius:4px}
