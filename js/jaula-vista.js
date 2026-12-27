@@ -77,10 +77,9 @@ function vProgreso(){
 
 /* ---------- rankings ---------- */
 const bandera2=p=>typeof flag==='function'&&JA.CC&&JA.CC[p]?flag(JA.CC[p],12):'';
-const tendencia=r=>{const h=JA.hash(G.seed+G.partidos,r)%9-4;return h>1?`<em class="good">▲${h-1}</em>`:h<-1?`<em class="bad">▼${-h-1}</em>`:'<em>=</em>';};
 function filaRk(x){
   const a=JA.acad(x.acad),abierta=V.rk===x.r;
-  return `<li class="${x.yo?'yo':x.riv?'riv':x.fuera?'out':''}"><button type="button" data-a="fila" data-v="${x.r}" aria-expanded="${abierta}"><b>${num(x.r)}</b>${acEsc(x.acad,30)}<span class="quien">${esc(x.n)}<small>${bandera2(x.pais)} ${JA.POS[x.pos].n}${x.riv?' · compañero':''}</small></span><strong>${x.media}</strong>${x.yo?'<em>TÚ</em>':tendencia(x.r)}</button>
+  return `<li class="${x.yo?'yo':x.riv?'riv':x.fuera?'out':''}"><button type="button" data-a="fila" data-v="${x.r}" aria-expanded="${abierta}"><b>${num(x.r)}</b>${acEsc(x.acad,30)}<span class="quien">${esc(x.n)}<small>${bandera2(x.pais)} ${JA.POS[x.pos].n}${x.riv?' · compañero':''}</small></span><strong>${x.media}</strong>${x.yo?'<em>TÚ</em>':''}</button>
   ${abierta&&a?`<div class="ficha-rk"><b class="sincrest">${esc(a.nombre)}</b><span>${esc(JA.sede(a.slug))} · ${esc(a.filo)}</span><span>${esc(x.pais)} · media ${x.media} (${x.yo?'tú':x.media>JA.media(G)?`${x.media-JA.media(G)} más que tú`:`${JA.media(G)-x.media} menos que tú`})</span></div>`:''}</li>`;
 }
 function vRanking(){
@@ -91,18 +90,19 @@ function vRanking(){
   const log=(G.log||[]).filter(x=>x.r),sube=log.length>1?log[log.length-2].r-log[log.length-1].r:0,corte=JA.corte(G);
   const pct=r=>Math.max(1,Math.min(99,(1-(r-1)/(R.total-1))*100));
   let meta_='';
-  if(RK==='acad')meta_=G.rank>corte?`Sube <b>${G.rank-corte}</b> puestos para entrar al corte de Los Cinco (#${corte}).`:`Dentro del corte de Los Cinco. Te quedan <b>${corte-G.rank}</b> de margen.`;
-  else meta_=R.mio<=10?'Estás entre los diez mejores.':`Te faltan <b>${num(R.mio-10)}</b> puestos para el top 10.`;
+  if(RK==='acad'&&G.fase<=4)meta_=G.rank>corte?`Sube <b>${G.rank-corte}</b> puestos para entrar al corte de Los Cinco (#${corte}).`:`Dentro del corte de Los Cinco. Te quedan <b>${corte-G.rank}</b> de margen.`;
+  else meta_=R.mio===1?'Vas primero.':R.mio<=10?'Estás entre los diez mejores.':`Te faltan <b>${num(R.mio-10)}</b> puestos para el top 10.`;
   const top=R.filas.slice(0,3),resto=R.filas.filter(x=>x.r>3&&Math.abs(x.r-R.mio)<=5),cabeza=R.filas.filter(x=>x.r>3&&x.r<=10&&Math.abs(x.r-R.mio)>5);
   return `<div class="seg3">${[['acad','Academia'],['cont','Continente'],['global','Mundial']].map(([k,n])=>`<button type="button" data-a="rk" data-v="${k}" class="${RK===k?'on':''}">${n}<small>#${num(JA.pos(G,k))}</small></button>`).join('')}</div>`
-    +heroe([`academia-${a.slug}`],{cls:'bajo',escudo:RK==='acad'?acEsc(a.slug,58):'',dato:R.mio,pre:'#',label:`de ${num(R.total)} · ${esc(titulo)}`,sub:`Puesto ${JA.puesto(G,RK)} entre los ${JA.POS[G.pos].pl}${sube?` · ${sube>0?'▲ subiste':'▼ bajaste'} ${Math.abs(sube)} en el último partido`:''}`})
-    +card('',`<div class="regla"><i style="width:${pct(R.mio)}%"></i>${RK==='acad'?`<u style="left:${pct(corte)}%"><span>corte</span></u>`:''}<b style="left:${pct(R.mio)}%">TÚ</b></div><div class="rlbl"><span>#${num(R.total)}</span><span>#1</span></div><p class="metatxt">${meta_}</p>`)
+    +heroe([`academia-${a.slug}`],{cls:'bajo',escudo:RK==='acad'?acEsc(a.slug,58):'',dato:R.mio,pre:'#',label:`de ${num(R.total)} · ${esc(titulo)}`,sub:`Puesto ${R.puesto} entre los ${JA.POS[G.pos].pl}${sube?` · ${sube>0?'▲ subiste':'▼ bajaste'} ${Math.abs(sube)} en el último partido`:''}`})
+    +card('',`<div class="regla"><i style="width:${pct(R.mio)}%"></i>${RK==='acad'&&G.fase<=4?`<u style="left:${pct(corte)}%"><span>corte</span></u>`:''}<b style="left:${pct(R.mio)}%">TÚ</b></div><div class="rlbl"><span>#${num(R.total)}</span><span>#1</span></div><p class="metatxt">${meta_}</p>`)
+    +`<p class="sub c2">El puesto se gana con puntos en tus partidos. La media es el nivel de atributos: por eso no van en orden exacto.</p>`
     +`<div class="subnav">${[['','Todos'],...Object.entries(JA.POS).map(([k,x])=>[k,x.pl[0].toUpperCase()+x.pl.slice(1)])].map(([k,n])=>`<button type="button" data-a="rkpos" data-v="${k}" class="${RKP===k?'on':''}">${n}</button>`).join('')}</div>`
     +`<div class="podio">${[1,0,2].map(i=>{const x=top[i];return x?`<button type="button" class="p${i+1}" data-a="fila" data-v="${x.r}">${acEsc(x.acad,i?38:50)}<span>${esc(x.n.split(' ')[0])}<br>${esc(x.n.split(' ').slice(1).join(' '))}</span><small>${bandera2(x.pais)} ${x.media}</small><i>${x.r}º</i></button>`:'';}).join('')}</div>`
     +(top.some(x=>x.r===V.rk)?`<ol class="rank2">${filaRk(top.find(x=>x.r===V.rk))}</ol>`:'')
     +(resto.length?card('Tu zona',`<div class="rhead"><span>Puesto · jugador</span><span>Media</span></div><ol class="rank2">${resto.map(filaRk).join('')}</ol>`):'')
     +(cabeza.length?card('La parte de arriba',`<ol class="rank2">${cabeza.map(filaRk).join('')}</ol>`):'')
-    +card('Tus compañeros',G.rivales.slice().sort((x,y)=>(x.dif||7)-(y.dif||7)).map(x=>{const r=JA.clamp(G.rank+(x.dif||7),1,300);return `<div class="kv"><span>${bandera2(x.pais)} ${esc(x.n)} «${esc(x.apodo)}»</span><b class="${r<G.rank?'bad':'good'}">#${r} · ${r<G.rank?'te supera':'detrás de ti'}</b></div>`;}).join(''))
+    +card('Tus compañeros',JA.lugares(G).map((r,i)=>[G.rivales[i],r]).sort((a,b)=>a[1]-b[1]).map(([x,r])=>{return `<div class="kv"><span>${bandera2(x.pais)} ${esc(x.n)} «${esc(x.apodo)}»</span><b class="${r<G.rank?'bad':'good'}">#${r} · ${r<G.rank?'te supera':'detrás de ti'}</b></div>`;}).join(''))
     +ticker(G.ticker);
 }
 

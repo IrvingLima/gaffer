@@ -145,7 +145,7 @@ function vCelda(){
 function fichaAcademia(a){return `<div class="of">${acEsc(a.slug,64)}<div><b class="sincrest">${a.nombre}</b><small>${JA.CONT[a.cont]} · ${a.filo}</small></div></div><div class="obj si"><span>Bonus</span><b>${JA.bonusTxt(a)}</b></div><div class="obj no"><span>Precio</span><b>${JA.precioTxt(a)}</b></div><p class="s">${JA.sede(a.slug)} · Director: ${a.director}.</p>`;}
 function vPrevia(){
   const o=JA.rivalDe(G),p=JA.POS[G.pos];
-  return rotulo('VS','Previa')+heroe(['partido-noche'],{cls:'bajo',escudo:G.acad&&!G.pro?acEsc(G.acad,62):'',dato:JA.media(G),label:'Tu media',sub:esc(o.titulo)})+card('',`<p class="sit">${esc(o.titulo)}</p><div class="kv"><span>Jugadas clave</span><b>${o.n||6}</b></div><div class="kv"><span>Nivel rival estimado</span><b>${Math.round((o.rival+(G.pro?0:JA.DURO+JA.AJUSTE[G.pos]))/5)*5}</b></div><div class="kv"><span>Tu arma</span><b>${p.armas[G.arma][0]} N${G.nivel}</b></div>
+  return rotulo('VS','Previa')+heroe(['partido-noche'],{cls:'bajo',escudo:G.acad&&!G.pro?acEsc(G.acad,62):'',dato:JA.media(G),label:'Tu media',sub:esc(o.titulo)})+card('',`<p class="sit">${esc(o.titulo)}</p><div class="kv"><span>Jugadas clave</span><b>${o.n||6}</b></div><div class="kv"><span>Nivel rival estimado</span><b>${Math.round((o.rival+(G.pro||o.tipo==='prueba'?0:JA.DURO+JA.AJUSTE[G.pos]+(G.dif==='historia'?-4:0)))/5)*5}</b></div><div class="kv"><span>Tu arma</span><b>${p.armas[G.arma][0]} N${G.nivel}</b></div>
   <p class="sub">Tu trance despierta cuando ${JA.PERS[G.pers][3]}, con ego ${G.pers==='explosivo'?60:50}+. Ahora: ${G.ego}.</p><div class="lbl">Habilidades que llevas</div>${insignias(G,44)}<div class="lbl">¿Cómo sales a jugar?</div>${JA.PLAN_PARTIDO.map(([k,t,d])=>`<button type="button" class="optc ${(V.plan||G.plan||'seguro')===k?'on':''}" data-a="plan_p" data-v="${k}"><b>${t}</b><small>${d}</small></button>`).join('')}${btn('Saltar a la cancha','jugar','','pri lg wide')}`);
 }
 const ACCOBJ={fisico:'pesa',tecnica:'balon',arma:'llama',habilidad:'trofeo',video:'pizarra',conv:'comida',descanso:'hielo',extra:'cronometro'};
@@ -174,7 +174,7 @@ function ficha(){
   const w=JA.POS[G.pos].armas[G.arma];
   return card('Habilidades',insignias(G,48)+btn(`Ver las ${JA.paraMi(G).length} habilidades`,'vhab','','wide'))+card('Ficha',`<p class="s">${esc(G.apodo)} · #${G.num} · ${esc([G.ciudad,G.pais].filter(Boolean).join(', '))} · ${G.altura} cm · ${G.peso} kg · ${G.pie}</p>`
     +radarSVG(JA.grupos(G))+[...JA.ATR].filter(a=>G.pos==='POR'||a!=='porteria').sort((a,b)=>JA.ATRN[a].localeCompare(JA.ATRN[b],'es')).map(a=>barra(JA.ATRN[a],G.atr[a])).join('')
-    +`<div class="obj"><span>Puntos de arma</span><b>${G.ap} · nivel ${G.nivel}</b></div>${G.arma2!==null?`<div class="obj"><span>Segunda arma</span><b>${JA.POS[G.pos].armas[G.arma2][0]}</b></div>`:''}<div class="obj"><span>Trance</span><b>ego ${G.ego}/${G.pers==='explosivo'?60:50}</b></div>${barra('Trance',G.ego/(G.pers==='explosivo'?60:50)*100,'eg')}
+    +`<div class="obj"><span>Puntos de arma</span><b>${G.ap} · nivel ${G.nivel}</b></div>${G.arma2!==null?`<div class="obj"><span>Segunda arma</span><b>${JA.POS[G.pos].armas[G.arma2][0]}</b></div>`:''}<div class="obj"><span>Trance</span><b>ego ${G.ego}/${G.pers==='explosivo'?60:50}</b></div>${barra('Trance',Math.min(100,Math.round(G.ego/(G.pers==='explosivo'?60:50)*100)),'eg')}
     <div class="obj"><span>Fama</span><b>${G.fama}</b></div><div class="obj"><span>Técnico</span><b>${G.dt}</b></div><div class="obj"><span>Devorados</span><b>${esc(G.trazos.join(', '))||'nadie aún'}</b></div>${G.superviviente?'<div class="obj si"><span>Rasgo</span><b>Superviviente</b></div>':''}`);
 }
 const relaciones=()=>card('Relaciones',G.rivales.map(x=>`<div class="rel">${barra(`${esc(x.n)} «${esc(x.apodo)}»`,x.quim)}<small class="${JA.relacion(x)}">${JA.relacion(x)} · ${JA.POS[x.pos].n} · media ${x.media}. ${esc(x.frase)}</small></div>`).join(''));
@@ -390,6 +390,12 @@ async function arrancar(){
   cargar();
   if(G&&!G.hab){const i=JA.iniciales(G.pos)[0].id;G.rol=JA.rolCod(G);G.hab=[i];G.prog={};G.foco=null;G.nuevas=[];G.talentos=JA.barajar(JA.paraMi(G).filter(x=>x.id!==i&&x.req>=62)).slice(0,3).map(x=>x.id);}
   if(G){if(G.acad&&G.localesDe!==G.acad){JA.locales(G);if(PREV&&PREV.m)PREV={t:'semana'};if(PREV&&['robo','evento'].includes(PREV.t))PREV={t:'semana'};}
+    if(G.acad&&!G.pro&&!G.tickerLocal)JA.ticLocal(G);
+    if(!G.crecio){ // partidas anteriores: se abona una vez el desarrollo de los partidos ya jugados
+      const jugados=(G.log||[]).filter(x=>x.n!=null);const pts=G.pro?0:jugados.length?jugados.reduce((s,x)=>s+JA.ptsPartido(x.n),0):G.partidos*2;
+      const antes=JA.media(G);JA.crecer(G,pts);G.crecio=true;
+      if(JA.media(G)>antes){G.hitos.push(`Desarrollo por partidos jugados: media ${antes} → ${JA.media(G)}`);if(G.atr0)JA.foto(G,'Desarrollo acumulado');}
+    }
     if(!G.atr0){G.atr0=Object.assign({},G.atr);G.log=[];JA.foto(G,'Hoy');}
     if(!G.ciudad&&JA.CIUDADES[G.pais])G.ciudad=JA.CIUDADES[G.pais][0];}
   if(PREV&&PREV.t==='mini')PREV={t:'pruebas'};if(PREV&&PREV.m)delete PREV.vuelo;

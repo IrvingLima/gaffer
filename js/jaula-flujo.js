@@ -133,7 +133,7 @@ JA.avanzar=function(g,r){
     return JA.eliminar(g,`Liguilla: ${pos}º del grupo y ${media.toFixed(1)} de nota media.`);
   }
   if(g.fase===3){
-    if(r.gana){t.g++;t.derr=0;return {t:'robo',op:JA.barajar(g.rivales).slice(0,3).map(x=>x.n),ultimo:t.g>=3};}
+    if(r.gana){t.g++;t.derr=0;return {t:'robo',op:JA.barajar(g.rivales.filter(x=>!g.hitos.includes(`Robó a ${x.n} en duelos`))).slice(0,3).map(x=>x.n),ultimo:t.g>=3};}
     if(!r.empate&&++t.derr>=2)return JA.eliminar(g,'Dos derrotas seguidas en los duelos.');
     const s=JA.socio(g);
     if(s&&!r.empate){const d=g.pers==='lider'||g.pers==='estratega'?-10:10;JA.ego(g,d);s.quim-=20;return {t:'aviso',titulo:'Te robaron a tu socio',texto:`${s.n} se va con el otro equipo. Ego ${d>0?'+':'−'}10.`,sig:{t:'semana'}};}

@@ -86,12 +86,17 @@ JA.pos=function(g,k){
   return k==='cont'?por('cont'):Math.max(por('cont'),por('global'));
 };
 JA.puesto=(g,k)=>Math.max(1,Math.ceil(JA.pos(g,k)*JA.POS[g.pos].cupo/300));
+/* cada compañero ocupa un lugar propio: nunca el tuyo ni el de otro */
+JA.lugares=function(g){
+  const usados=new Set([g.rank]);
+  return g.rivales.map(x=>{const b=JA.clamp(g.rank+(x.dif||7),1,300);let p=b,d=0;while(usados.has(p)||p<1||p>300){d=d>0?-d:1-d;p=b+d;}usados.add(p);return p;});
+};
 /* filas visibles de un ambito; con filtro, solo esa posición */
 JA.filas=function(g,k,filtro){
   const {total,K}=JA.ambito(g,k),mio=JA.pos(g,k),propias=k==='cont'?JA.academiasDe(JA.miCont(g)):JA.ACADEMIAS;
-  const fila=r=>{
+  const lug=JA.lugares(g),fila=r=>{
     if(r===mio)return {r,n:g.nombre,pos:g.pos,acad:g.acad,yo:true};
-    if(k==='acad'){const riv=g.rivales.find(x=>JA.clamp(g.rank+(x.dif||7),1,300)===r);if(riv)return {r,n:riv.n,pos:riv.pos,acad:g.acad,riv:true};}
+    if(k==='acad'){const riv=g.rivales[lug.indexOf(r)];if(riv)return {r,n:riv.n,pos:riv.pos,acad:g.acad,riv:true};}
     const i=(k==='acad'?0:k==='cont'?100000:200000)+r,j=JA.juvenil(g,i);return {r,n:j.n,pos:j.pos,acad:k==='acad'?g.acad:propias[JA.hash(g.seed+3,i)%K].slug,fuera:k==='acad'&&r>g.vivos};
   };
   const out=[],pasa=x=>!filtro||x.yo||x.pos===filtro;
@@ -99,6 +104,7 @@ JA.filas=function(g,k,filtro){
   const cerca=[];for(let r=mio;r>0&&cerca.length<6;r--){const x=fila(r);if(pasa(x))cerca.unshift(x);}
   for(let r=mio+1;r<=total&&cerca.length<12;r++){const x=fila(r);if(pasa(x))cerca.push(x);}
   cerca.forEach(x=>{if(!out.some(y=>y.r===x.r))out.push(x);});
-  return {total,mio,filas:out.sort((a,b)=>a.r-b.r)};
+  let puesto=1;for(let r=1;r<mio;r++)if(fila(r).pos===g.pos)puesto++;
+  return {total,mio,puesto,filas:out.sort((a,b)=>a.r-b.r)};
 };
 JA.CORTADOS=["detroit-ramblers","tampa-mariners","erzincan-bogalar","swansea-city"];

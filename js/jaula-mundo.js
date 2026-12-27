@@ -36,6 +36,24 @@ JA.locales=function(g){
 const _firmar=JA.firmarAcademia;
 JA.firmarAcademia=function(g,o){const v=_firmar(g,o);JA.locales(g);return v;};
 const _filas=JA.filas;
+/* Los demás juegan en la misma escala que tú: punto de partida según su zona, +1 cada 3 partidos y su propia variación.
+   No depende de tu media; el puesto se gana con puntos, por eso no van en orden exacto. */
+JA.mediaDe=function(g,k,r,total){
+  const tope=k==='acad'?65:k==='cont'?68:70,avance=Math.min(14,Math.floor(g.partidos/3)),propio=JA.hash(g.seed+(k==='acad'?11:k==='cont'?23:37),r)%5-2;
+  return Math.round(JA.clamp(tope-13*Math.pow(r/total,.45)+avance+propio,45,94));
+};
+const _rankPos=JA.rankPos;
+JA.rankPos=g=>g.acad?Math.min(JA.POS[g.pos].cupo,_filas(g,'acad').puesto):_rankPos(g);
+/* el ticker usa los mismos nombres que el ranking de tu academia */
+JA.nombreEnRanking=(g,r)=>JA.persona(g.seed+r*17,g.acad).n;
+JA.ticLocal=function(g){
+  if(!g.acad)return;const l=[];
+  for(let i=0;i<4;i++){const r=g.vivos-i*3;if(r<1||r===g.rank)continue;l.push(`Eliminado: ${JA.nombreEnRanking(g,r)} (${JA.POS[JA.juvenil(g,r).pos].n})`);}
+  const r=5+(g.seed+g.vivos)%26;if(r!==g.rank)l.unshift(`Sube: ${JA.nombreEnRanking(g,r)} entra al top ${r}`);
+  g.ticker=l.concat(g.ticker.filter(x=>!/^(Sube|Eliminado):/.test(x))).slice(0,12);g.tickerLocal=true;
+};
+const _eliminados=JA.eliminados;
+JA.eliminados=function(g,n){_eliminados(g,n);JA.ticLocal(g);};
 JA.filas=function(g,k,filtro){
   const R=_filas(g,k,filtro);
   R.filas.forEach(x=>{
@@ -43,7 +61,7 @@ JA.filas=function(g,k,filtro){
     const riv=x.riv&&g.rivales.find(y=>y.n===x.n);
     if(riv){x.media=riv.media;x.pais=riv.pais||JA.SEDE[g.acad][0];x.apodo=riv.apodo;return;}
     const p=JA.persona(g.seed+x.r*17+(k==='acad'?0:k==='cont'?500000:900000),x.acad);x.n=p.n;x.pais=p.pais;
-    x.media=Math.round(JA.clamp((k==='acad'?82:k==='cont'?88:92)-26*Math.pow(x.r/R.total,.45),48,94));
+    x.media=JA.mediaDe(g,k,x.r,R.total);
   });
   return R;
 };
@@ -69,9 +87,9 @@ JA.fin=function(g,m){
 /* metas a la vista: lo siguiente que puedes lograr */
 JA.metasCerca=function(g){
   const l=[],m=JA.media(g);
-  if(m<68)l.push({t:'Carta de plata y habilidades plata',v:m,max:68,d:`Te faltan ${68-m} de media`});
-  else if(m<80)l.push({t:'Carta de oro y habilidades oro',v:m,max:80,d:`Te faltan ${80-m} de media`});
-  if(g.acad&&!g.pro){const c=JA.corte(g);if(g.rank>c)l.push({t:`Entrar al corte de Los Cinco (#${c})`,v:300-g.rank,max:300-c,d:`Sube ${g.rank-c} puestos`});else l.push({t:'Estás dentro del corte de Los Cinco',v:1,max:1,d:`Margen de ${c-g.rank} puestos`});}
+  if(m<68)l.push({t:'Carta de plata y habilidades plata',v:m,max:68,d:`Te falta${68-m>1?'n':''} ${68-m} de media`});
+  else if(m<80)l.push({t:'Carta de oro y habilidades oro',v:m,max:80,d:`Te falta${80-m>1?'n':''} ${80-m} de media`});
+  if(g.acad&&!g.pro&&g.fase<=4){const c=JA.corte(g);if(g.rank>c)l.push({t:`Entrar al corte de Los Cinco (#${c})`,v:300-g.rank,max:300-c,d:`Sube ${g.rank-c} puestos`});else l.push({t:'Estás dentro del corte de Los Cinco',v:1,max:1,d:`Margen de ${c-g.rank} puestos`});}
   const sig=JA.paraMi(g).filter(h=>!JA.tiene(g,h.id)&&JA.puede(g,h)).sort((a,b)=>(g.prog[b.id]||0)-(g.prog[a.id]||0))[0];
   if(sig)l.push({t:`Aprender «${sig.n}»`,v:Math.round(g.prog[sig.id]||0),max:100,d:`${Math.round(g.prog[sig.id]||0)}% aprendido`});
   if(!g.pro){const n=Math.max(g.partidos+1,Math.ceil((g.partidos+1)/5)*5);l.push({t:`${n} partidos en La Jaula`,v:g.partidos,max:n,d:`Llevas ${g.partidos}`});}
