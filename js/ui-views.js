@@ -27,6 +27,7 @@ function renderStart(){
   applyAccent();
   $('#app').innerHTML=`<div class="setup"><div class="row spread"><div class="wordmark">Gaffer<i>.</i></div><button class="btn sm ghost" data-act="theme" aria-label="Cambiar tema">${ic('sun')}</button></div>
   <div class="tag">Tu carrera.<br>Tu <i>mundo</i>.</div>
+  <a class="btn pri" href="jaula.html" style="display:inline-block;margin:6px 0 10px;text-decoration:none">Modo jugador: La Jaula</a>
   <p class="sub" style="max-width:600px;font-size:16px">Dirige un club de ${LEAGUES.length} países, ojea talento en ${NATS.length} naciones, forma a tus promesas y salta de club en club. Sin anuncios ni pagos: se guarda solo y funciona sin conexión.</p>
   ${slotsPanel()}
   <div class="grid g3 stk" style="margin-top:34px"><div class="stat"><div class="lbl">Mundo</div><div class="num">${LEAGUES.reduce((a,L)=>a+L.t.reduce((b,x)=>b+x[1],0),0).toLocaleString('es-ES')} clubes</div><div class="sub">${LEAGUES.length*4} divisiones en ${LEAGUES.length} países, con copas y competiciones continentales</div></div>
