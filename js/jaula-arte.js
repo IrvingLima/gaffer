@@ -87,6 +87,20 @@ const ZONAS=[[104,74],[180,70],[256,74],[104,128],[180,130],[256,128]];
 const esquinaSVG=(g,parar)=>lienzo(parar?'Te van a tirar: elige a dónde volar':'Portería con portero en movimiento',hierba()+`<g stroke="#f3ecda" stroke-opacity=".25">${Array.from({length:15},(_,i)=>`<path d="M${68+i*16} 46v114"/>`).join('')}${Array.from({length:6},(_,i)=>`<path d="M62 ${62+i*18}h236"/>`).join('')}</g><path d="M62 160V46h236v114" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>`
   +(parar?jugador('mjtira',180,190,.95,'#d8463c',9):jugador('mjpor',180,158,1.15,'#f0ae45',1,'<path d="M-19-42l-13-8M19-42l13-8" stroke="#f0ae45" stroke-width="6" stroke-linecap="round"/>'))+balon(180,206,9)
   +ZONAS.map(([x,y],i)=>`<g class="zon" data-z="${i}" role="button" tabindex="0" aria-label="${['Arriba izquierda','Arriba centro','Arriba derecha','Abajo izquierda','Abajo centro','Abajo derecha'][i]}"><rect x="${x-37}" y="${y-27}" width="74" height="54" rx="8"/><circle cx="${x}" cy="${y}" r="9"/></g>`).join(''));
+const ZONA_N=['arriba a la izquierda','arriba al centro','arriba a la derecha','abajo a la izquierda','abajo al centro','abajo a la derecha'];
+/* cómo se juega cada reto: dibujo, pasos y qué hace falta para 75 puntos */
+function comoSeJuega(g,a,tipo,parar){
+  const v=g.atr[a],bar=(c)=>`<div class="meter demo"><span class="zona" style="left:58%;width:${JA.anchoZona(g,a)}%"></span><span class="${c}"></span></div>`;
+  const teclas=(l)=>`<div class="teclas">${l.map(x=>`<b class="${x[1]||''}">${x[0]}</b>`).join('<i>→</i>')}</div>`;
+  const esquinas=`<div class="seis">${ZONA_N.map((_,n)=>`<b class="${n===0?'ok':''}"></b>`).join('')}</div>`;
+  if(tipo==='reaccion')return [teclas([['ROJO','rojo'],['VERDE','verde'],['TOCA']]),['Toca «Empezar» y espera sin tocar nada.','La luz tarda entre 1 y 3 segundos en ponerse verde.','En cuanto esté verde, toca el botón.'],`75 puntos: reaccionar en ${Math.round(250+5*(25+(v-58)*1.5))} ms o menos. Tocar antes de tiempo vale 0.`];
+  if(tipo==='sprint')return [teclas([['IZQ'],['DER'],['IZQ'],['DER']]),['Toca IZQ y DER alternando.','El reloj arranca con tu primer toque y dura 3.5 segundos.','Repetir el mismo botón no suma.'],`75 puntos: ${Math.max(1,Math.ceil((75-(v-58)*1.5)/7+6))} zancadas o más.`];
+  if(tipo==='carga')return [bar('llena demo'),['Mantén pulsado el botón: la barra sube y baja.','Suelta cuando la barra termine dentro de la franja verde.'],'75 puntos: soltar dentro de la franja. En el centro vale 100.'];
+  if(tipo==='barra')return [bar('aguja demo'),['La aguja va y viene.','Toca «¡Ahora!» cuando esté sobre la franja verde.'],'75 puntos: dentro de la franja. En el centro vale 100.'];
+  if(tipo==='regate')return [teclas([['Él ◀','rojo'],['Tú ▶','verde']]),['Espera a que el defensa se venza hacia un lado.','Sal por el lado CONTRARIO.',`Tienes ${(JA.clamp(950+(v-58)*10,800,1300)/1000).toFixed(1)} segundos. Son 3 amagues.`],'75 puntos: acertar 2 de 3. Los 3 valen 100.'];
+  if(parar)return [esquinas,['Se iluminará un rincón un instante: ahí irá el tiro.','Cuando diga «¡Vuela!», toca ese mismo rincón.'],'100 puntos: el rincón exacto. El de al lado vale 35.'];
+  return [esquinas,['El portero se mueve de lado a lado.','Toca un rincón lejos de donde esté en ese momento.','Arriba y lejos del portero es lo más valioso.'],'100 puntos: rincón de arriba lejos del portero. Abajo y lejos vale 75.'];
+}
 const OBJETIVO={sprint:'Toca IZQ y DER alternando, lo más rápido que puedas.',carga:'Mantén para cargar y suelta dentro de la zona.',reaccion:'Espera la luz verde y toca.',regate:'Él se vence a un lado: sal por el contrario.',barra:'Detén la aguja dentro de la zona.',esquina:'Toca el rincón donde quieres ponerla.'};
 /* monta el minijuego en #mj; al terminar llama fin(resultados) */
 function minijuego(g,i,fin){
@@ -95,49 +109,58 @@ function minijuego(g,i,fin){
   const marcas=()=>`<div class="dots">${l.map((_,n)=>`<i class="${res[n]?res[n].p>=75?'si':res[n].p?'med':'no':n===k?'now':''}"></i>`).join('')}</div>`;
   const boton=(t,id)=>`<button type="button" class="btn pri lg wide mjb" id="${id||'mjb'}">${t}</button>`;
   const pulsa=(el,fn)=>{el.addEventListener('pointerdown',ev=>{ev.preventDefault();fn();});el.addEventListener('click',ev=>{if(ev.detail===0)fn();});};
+  function reinicia(){mjParar();res.length=0;k=0;ronda();}
+  function ponReinicio(){const b=document.createElement('button');b.type='button';b.className='btn reinicia';b.textContent='↺ Reiniciar esta prueba';b.onclick=reinicia;caja.appendChild(b);}
   function ronda(){
+    if(!document.body.contains(caja))return mjParar();
+    mjParar();const [a,txt,tipo]=l[k],parar=tipo==='esquina'&&a==='porteria',[dibujo,pasos,meta]=comoSeJuega(g,a,tipo,parar);
+    caja.innerHTML=`${marcas()}<p class="lbl c2">Reto ${k+1} de ${l.length} · cómo se juega</p><p class="sit c2">${esc(txt)}</p>${dibujo}<ol class="pasos">${pasos.map(x=>`<li>${x}</li>`).join('')}</ol><p class="obj1 c2">${meta}</p><p class="sub c2">Se mide tu ${JA.ATRN[a].toLowerCase()} (${g.atr[a]}): cuanto más alto, más margen.</p><button type="button" class="btn pri lg wide" id="mjgo">Empezar</button>`;
+    document.getElementById('mjgo').onclick=juego;if(k)ponReinicio();
+  }
+  function juego(){
     if(!document.body.contains(caja))return mjParar();
     const [a,txt,tipo]=l[k],parar=tipo==='esquina'&&a==='porteria',w=JA.ATRN[a].toLowerCase();
     const escena=tipo==='esquina'?esquinaSVG(g,parar):tipo==='reaccion'||tipo==='sprint'?pistaSVG(g):conosSVG(g);
     caja.innerHTML=`${marcas()}<p class="sit">${esc(txt)}</p><p class="obj1">${parar?'Mira hacia dónde apunta y vuela a ese rincón.':OBJETIVO[tipo]}</p>${escena}<div id="mjc"></div><p class="mjres" id="mjr" aria-live="assertive">&nbsp;</p><p class="sub c2">Se mide tu ${w}: ${g.atr[a]}</p>`;
     let hecho=false;const c=document.getElementById('mjc');
-    const cierre=(p,t)=>{if(hecho)return;hecho=true;mjParar();res.push({a,p});const r=document.getElementById('mjr');c.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const cierre=(p,t,porque)=>{if(hecho)return;hecho=true;mjParar();res.push({a,p});const r=document.getElementById('mjr');c.querySelectorAll('button').forEach(b=>b.disabled=true);
       r.textContent=`${t} · ${p} pts`;r.className='mjres '+(p>=75?'good':p?'warn':'bad');caja.querySelector('.dots').outerHTML=marcas();sonar(p>=75?'bien':p?'toque':'mal');if(navigator.vibrate)navigator.vibrate(p>=75?40:15);
-      MJ.t.push(setTimeout(()=>{k++;if(k<l.length)ronda();else fin(res);},1200));};
+      const d=document.createElement('div');d.className='porque';d.innerHTML=`<p>${porque||''}</p><button type="button" class="btn pri lg wide" disabled>${k+1<l.length?'Siguiente reto':'Ver informe'}</button>`;r.after(d);
+      const sig=d.querySelector('button');sig.onclick=()=>{k++;if(k<l.length)ronda();else fin(res);};MJ.t.push(setTimeout(()=>{sig.disabled=false;},700));};
     const nivel=p=>p>=100?'Perfecto':p>=75?'Muy bien':p>=50?'Bien':p?'Cerca':'Fallado';
     if(tipo==='reaccion'){
       c.innerHTML=boton('Preparado…');const b=c.firstChild,luz=document.getElementById('mjluz');let verde=0;
       MJ.t.push(setTimeout(()=>{verde=performance.now();luz.setAttribute('fill','#3a1714');document.getElementById('mjluz2').setAttribute('fill','#63d98f');b.textContent='¡YA!';b.classList.add('go');sonar('silbato');},900+Math.random()*1700));
-      pulsa(b,()=>{const ms=verde?performance.now()-verde:-1,p=JA.puntosReaccion(g,a,ms);mover('mjyo',90+p*1.9,0,800);mover('mjriv',215,0,800);cierre(p,ms<0?'Salida en falso':`${Math.round(ms)} ms`);});
+      pulsa(b,()=>{const ms=verde?performance.now()-verde:-1,p=JA.puntosReaccion(g,a,ms);mover('mjyo',90+p*1.9,0,800);mover('mjriv',215,0,800);cierre(p,ms<0?'Salida en falso':`${Math.round(ms)} ms`,ms<0?'Tocaste antes de que se encendiera la luz verde.':`Tardaste ${Math.round(ms)} ms desde la luz verde. Para 75 puntos eran ${Math.round(250+5*(25+(g.atr[a]-58)*1.5))} ms o menos.`);});
     }else if(tipo==='sprint'){
-      c.innerHTML=`<div class="reloj" id="mjrel">¡Toca para arrancar!</div><div class="g2">${boton('IZQ','mjb')}${boton('DER','mjd')}</div>`;
-      let ult='',pasos=0,t0=0;const meta=18;
+      c.innerHTML=`<div class="reloj" id="mjrel">¡Toca para arrancar!</div><div class="g2 keep">${boton('IZQ','mjb')}${boton('DER','mjd')}</div>`;
+      let ult='',pasos=0,t0=0,repes=0;const meta=18;
       const paso=lado=>{if(hecho)return;if(!t0){t0=performance.now();const reloj=()=>{const t=(performance.now()-t0)/1000,q=Math.max(0,3.5-t);document.getElementById('mjrel').textContent=q.toFixed(1)+' s';
-            mover('mjriv',Math.min(250,t/3.5*(215-(g.atr[a]-58)*1.5)),0,80);if(q>0&&pasos<meta+6)MJ.raf=requestAnimationFrame(reloj);else{const p=JA.clamp(Math.round((pasos-6)*7+(g.atr[a]-58)*1.5),0,100);cierre(p,`${pasos} zancadas`);}};MJ.raf=requestAnimationFrame(reloj);}
-        if(lado!==ult){ult=lado;pasos++;mover('mjyo',Math.min(270,pasos*(250/(meta+2))),pasos%2?-3:0,80);sonar('toque');}};
+            mover('mjriv',Math.min(250,t/3.5*(215-(g.atr[a]-58)*1.5)),0,80);if(q>0&&pasos<meta+6)MJ.raf=requestAnimationFrame(reloj);else{const p=JA.clamp(Math.round((pasos-6)*7+(g.atr[a]-58)*1.5),0,100);cierre(p,`${pasos} zancadas`,`Diste ${pasos} zancadas; para 75 puntos eran ${Math.max(1,Math.ceil((75-(g.atr[a]-58)*1.5)/7+6))}.${repes?` ${repes} toques no contaron por repetir el mismo botón.`:''}`);}};MJ.raf=requestAnimationFrame(reloj);}
+        if(lado===ult)repes++;if(lado!==ult){ult=lado;pasos++;mover('mjyo',Math.min(270,pasos*(250/(meta+2))),pasos%2?-3:0,80);sonar('toque');}};
       pulsa(document.getElementById('mjb'),()=>paso('i'));pulsa(document.getElementById('mjd'),()=>paso('d'));
     }else if(tipo==='carga'){
       const ancho=JA.anchoZona(g,a),centro=58+Math.random()*24;
       c.innerHTML=`<div class="meter"><span class="zona" style="left:${centro-ancho/2}%;width:${ancho}%"></span><span class="llena" id="mja"></span></div>${boton('Mantén pulsado')}`;
       const b=document.getElementById('mjb'),barra_=document.getElementById('mja');let t0=0,pot=0;
       const sube=()=>{const t=(performance.now()-t0)/1100;pot=(t%2<1?t%1:1-t%1)*100;barra_.style.width=pot+'%';mover('mjyo',pot*.4,0,60);MJ.raf=requestAnimationFrame(sube);};
-      const suelta=()=>{if(!t0||hecho)return;cancelAnimationFrame(MJ.raf);const p=JA.puntosBarra(pot,centro,ancho);mover('mjyo',p>=75?96:p?70:20,0,250);mover('mjriv',p>=75?70:p?20:-30,p>=75?-14:0,350);cierre(p,p>=75?'Lo sacaste del balón':p?'Choque parejo':pot<centro?'Te faltó fuerza':'Te pasaste: falta');};
+      const suelta=()=>{if(!t0||hecho)return;cancelAnimationFrame(MJ.raf);const p=JA.puntosBarra(pot,centro,ancho);mover('mjyo',p>=75?96:p?70:20,0,250);mover('mjriv',p>=75?70:p?20:-30,p>=75?-14:0,350);cierre(p,p>=75?'Lo sacaste del balón':p?'Choque parejo':pot<centro?'Te faltó fuerza':'Te pasaste: falta',Math.abs(pot-centro)<=ancho/2?'Soltaste dentro de la franja verde.':pot<centro?'Soltaste antes de que la barra llegara a la franja verde.':'Soltaste cuando la barra ya había pasado la franja verde.');};
       b.addEventListener('pointerdown',ev=>{ev.preventDefault();if(t0)return;try{b.setPointerCapture(ev.pointerId);}catch(e){}t0=performance.now();b.textContent='¡Suelta!';b.classList.add('go');sube();});
       b.addEventListener('pointerup',suelta);b.addEventListener('pointercancel',suelta);b.addEventListener('click',ev=>{if(ev.detail===0){if(t0)suelta();else{t0=performance.now();sube();}}});
     }else if(tipo==='regate'){
-      c.innerHTML=`<div class="reloj" id="mjrel">Míralo…</div><div class="g2">${boton('◀ Salir','mjb')}${boton('Salir ▶','mjd')}</div>`;
-      const plazo=JA.clamp(620+(g.atr[a]-58)*9,420,900);let finta=0,bien=0,lado=0,abierto=false;
-      const nueva=()=>{if(finta===3){const p=[0,35,75,100][bien];return cierre(p,`${bien} de 3 amagues`);}
+      c.innerHTML=`<div class="reloj" id="mjrel">Míralo…</div><div class="g2 keep">${boton('◀ Salir','mjb')}${boton('Salir ▶','mjd')}</div>`;
+      const plazo=JA.clamp(950+(g.atr[a]-58)*10,800,1300);let finta=0,bien=0,lado=0,abierto=false,mismo=0,tarde=0;
+      const nueva=()=>{if(finta===3){const p=[0,35,75,100][bien];return cierre(p,`${bien} de 3 amagues`,bien===3?'Saliste siempre por el lado contrario y a tiempo.':[mismo?`${mismo} ${mismo>1?'veces saliste':'vez saliste'} hacia el mismo lado que él`:'',tarde?`${tarde} ${tarde>1?'veces llegaste':'vez llegaste'} tarde`:''].filter(Boolean).join(' y ')+'.');}
         document.getElementById('mjrel').textContent='Míralo…';mover('mjriv',0,0,150);
         MJ.t.push(setTimeout(()=>{lado=Math.random()<.5?-1:1;abierto=true;mover('mjriv',lado*46,0,110);document.getElementById('mjrel').textContent=lado<0?'◀ se venció a la izquierda':'se venció a la derecha ▶';MJ.t.push(setTimeout(()=>resp(0),plazo));},500+Math.random()*700));};
-      const resp=d=>{if(!abierto||hecho)return;abierto=false;mjParar();const ok=d===-lado;if(ok)bien++;finta++;mover('mjyo',d*55,0,200);sonar(ok?'bien':'mal');document.getElementById('mjr').textContent=ok?'¡Lo dejaste!':d?'Te leyó':'Muy tarde';
+      const resp=d=>{if(!abierto||hecho)return;abierto=false;mjParar();const ok=d===-lado;if(ok)bien++;else if(d)mismo++;else tarde++;finta++;mover('mjyo',d*55,0,200);sonar(ok?'bien':'mal');document.getElementById('mjr').textContent=ok?'¡Lo dejaste!':d?'Te leyó':'Muy tarde';
         MJ.t.push(setTimeout(()=>{mover('mjyo',0,0,200);nueva();},550));};
       pulsa(document.getElementById('mjb'),()=>resp(-1));pulsa(document.getElementById('mjd'),()=>resp(1));nueva();
     }else if(tipo==='barra'){
       const ancho=JA.anchoZona(g,a),centro=25+Math.random()*50,periodo=Math.max(850,1500-k*120-(i===3?150:0));
       c.innerHTML=`<div class="meter"><span class="zona" style="left:${centro-ancho/2}%;width:${ancho}%"></span><span class="aguja" id="mja"></span></div>${boton('¡Ahora!')}`;
       const ag=document.getElementById('mja');let t0,pos=0;const anda=t=>{t0=t0||t;const f=((t-t0)%periodo)/periodo;pos=f<.5?f*200:200-f*200;ag.style.left=pos+'%';MJ.raf=requestAnimationFrame(anda);};MJ.raf=requestAnimationFrame(anda);
-      pulsa(document.getElementById('mjb'),()=>{const p=JA.puntosBarra(pos,centro,ancho);mover('mjbal',p>=75?192:p?104:80,p>=75?-84:p?-38:-20,600);mover('mjyo',p?46:10,p?-18:0,500);mover('mjriv',p>=75?26:p?0:-72,p?0:14,500);cierre(p,nivel(p));});
+      pulsa(document.getElementById('mjb'),()=>{const p=JA.puntosBarra(pos,centro,ancho);mover('mjbal',p>=75?192:p?104:80,p>=75?-84:p?-38:-20,600);mover('mjyo',p?46:10,p?-18:0,500);mover('mjriv',p>=75?26:p?0:-72,p?0:14,500);cierre(p,nivel(p),Math.abs(pos-centro)<=ancho/2?'La aguja estaba dentro de la franja verde.':`La aguja estaba a la ${pos<centro?'izquierda':'derecha'} de la franja verde.`);});
     }else{ /* esquina */
       const ojo=Math.random()<.5?[0,3][Math.random()*2|0]:[2,5,1,4][Math.random()*4|0];let px=180,t0;
       const zonas=[...caja.querySelectorAll('.zon')];
@@ -148,9 +171,10 @@ function minijuego(g,i,fin){
         const vel=Math.max(900,1700-k*130);const anda=t=>{t0=t0||t;px=180+Math.sin((t-t0)/vel*Math.PI*2)*84;const e=document.getElementById('mjpor');if(e)e.style.transform=`translate(${px-180}px,0)`;MJ.raf=requestAnimationFrame(anda);};MJ.raf=requestAnimationFrame(anda);
       }
       zonas.forEach(z=>pulsa(z,()=>{if(hecho)return;const n=+z.dataset.z,[x,y]=ZONAS[n];z.classList.add('sel');mover('mjbal',(parar?ZONAS[ojo][0]:x)-180,(parar?ZONAS[ojo][1]:y)-206,380);
-        if(parar){const d=Math.abs(n%3-ojo%3)+Math.abs((n>2)-(ojo>2));const p=d===0?100:d===1?35:0;mover('mjtira',0,0,100);cierre(p,p===100?'¡Atajada!':p?'La rozaste':'Gol en contra');}
-        else{mjParar();const dist=Math.abs(x-px),alto=n<3,lim=46-(g.atr[a]-58)*.6,p=dist<lim*.6?0:dist<lim?35:alto&&dist>lim+40?100:75;mover('mjpor',dist<lim?x-180:(px-180)+(x-px)*.3,alto&&dist<lim?-18:0,300);cierre(p,p===100?'¡A la escuadra!':p===75?'Gol':p?'Rozó el palo':'La atajó');}}));
+        if(parar){const d=Math.abs(n%3-ojo%3)+Math.abs((n>2)-(ojo>2));const p=d===0?100:d===1?35:0;mover('mjtira',0,0,100);cierre(p,p===100?'¡Atajada!':p?'La rozaste':'Gol en contra',`El tiro iba ${ZONA_N[ojo]} y volaste ${ZONA_N[n]}.`);}
+        else{mjParar();const dist=Math.abs(x-px),alto=n<3,lim=46-(g.atr[a]-58)*.6,p=dist<lim*.6?0:dist<lim?35:alto&&dist>lim+40?100:75;mover('mjpor',dist<lim?x-180:(px-180)+(x-px)*.3,alto&&dist<lim?-18:0,300);cierre(p,p===100?'¡A la escuadra!':p===75?'Gol':p?'Rozó el palo':'La atajó',p===100?'Arriba y lejos del portero.':p===75?'El portero estaba lejos. Por arriba habría valido 100.':'El portero estaba muy cerca de ese rincón cuando tiraste.');}}));
     }
+    ponReinicio();
   }
   ronda();
 }

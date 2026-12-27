@@ -179,7 +179,7 @@ JA.jugar=function(g,m,op){
     if(def&&JA.r()<(op==='e'?.4:op==='a'?.22:.15)){m.suyo++;txt+=' Cuesta un gol.';if(op==='e')m.graves++;}
   }
   if(op==='e'&&m.tipo==='prueba'){JA.quim(g,x,ok?-1:-3);txt+=ok?` ${x.n} aplaude a medias: la querías tú solo (química −1).`:` ${x.n} te reclama: estaba libre (química −3).`;}
-  const min=JA.minuto(m);m.i++;m.hist.push({min,txt,ok,atr:s[1],op});return {ok,txt,p,gol,tr};
+  const min=JA.minuto(m);m.i++;m.hist.push({min,txt,ok,atr:s[1],op,p:Math.round(p)});return {ok,txt,p,gol,tr};
 };
 JA.fin=function(g,m){
   let [mio,suyo]=(m.i=m.n,JA.marcador(m));

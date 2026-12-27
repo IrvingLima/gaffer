@@ -153,3 +153,12 @@ input[type=file]{margin-top:6px}label.btn input{min-height:0}
 .hfondo{object-position:50% 40%}.heroe{min-height:270px}.heroe.bajo{min-height:236px}.heroe.firma{min-height:440px}
 .heroe::after{background:linear-gradient(#06151800 30%,#061518b0 68%,#061518ee)}.hin small,.hdato{text-shadow:0 2px 10px #000,0 0 3px #000}
 .obimg{filter:drop-shadow(0 3px 5px #0009)}
+/* cómo se juega */
+.pasos{margin:10px 0;padding-left:22px;font-size:15px}.pasos li{margin:5px 0}
+.teclas{display:flex;justify-content:center;align-items:center;gap:6px;margin:12px 0}.teclas b{border:2px solid var(--line2);border-radius:8px;padding:10px 12px;font:700 16px var(--display);background:var(--s2)}.teclas i{color:var(--mute);font-style:normal}.teclas b.rojo{border-color:var(--bad);color:var(--bad)}.teclas b.verde{border-color:var(--good);color:var(--good)}.teclas b.oro{border-color:var(--gold);color:var(--gold)}
+.seis{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:190px;margin:12px auto;border:4px solid var(--ink);border-bottom:0;padding:4px}.seis b{height:34px;border:1px dashed var(--line2)}.seis b.ok{background:#e8c46866;border-color:var(--gold)}
+.meter.demo .aguja.demo{animation:vaiven 1.8s linear infinite alternate}.meter.demo .llena.demo{animation:llenar 1.8s linear infinite alternate}
+@keyframes vaiven{from{left:0}to{left:100%}}@keyframes llenar{from{width:0}to{width:100%}}
+.porque{text-align:center}.porque p{margin:4px 0 8px}.porq{display:block;font-size:12px;opacity:.85;margin-top:4px}
+.btn.reinicia{display:block;width:100%;margin-top:14px;background:none;font-size:13px}
+.lower{height:auto;min-height:38px}.lower b{padding-top:8px;padding-bottom:8px;font-size:20px}

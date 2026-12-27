@@ -213,8 +213,8 @@ function vPartido(){
   const pista=r===0?'':r===1?`Radar: hay hueco para ${h[0]==='s'?'lo seguro':h[0]==='a'?'tu arma':'el ego'}… o eso parece.`:`Radar: hueco en «${nombres[h[0]]}», cerrado «${nombres[h[1]]}».`;
   const ops=['s','a','e'].map((k,i)=>{const especial=k==='e'&&G.ego>=60,bono=JA.bonoJugada(G,m,s,k),p=Math.round(JA.prob(G,m,k,r<2)/5)*5;
     return `<button type="button" class="jug op-${k} ${especial?'sp':''}" data-a="opcion" data-v="${k}"><i>${'ABC'[i]}</i><span><b>${esc(nombres[k])}</b><small>${especial?'Especial de ego':JA.OPC[k].n}${bono?` · <em>habilidad +${bono}%</em>`:''}${rep===k?' · te están leyendo':''}</small><small class="premio">Sale: nota +${JA.OPC[k].ok+(especial?.15:0)}${k==='e'?' · ego +8 · ranking +6':''} <br>Falla: nota ${JA.OPC[k].ko}${k==='e'?' · ego −5 · ranking −2':''}</small></span><u>${r===2?'':'≈ '}${p}%</u></button>`;}).join('');
-  return marcador(m)+(ult?`<p class="outcome ${ult.ok?'ok':'ko'}">${esc(ult.txt)}</p>`:`<p class="outcome">${m.lesion?'Llegas tocado por la fatiga: juegas con molestias.':'Rueda el balón.'}</p>`)
-  +`<section class="panel jugada ${m.trance>0?'trance':''}">${cancha(G,s,r===2?h:null)}<p class="sit">${esc(s[0])}</p><p class="sub">Jugada ${m.i+1} de ${m.n} · decide tu ${JA.ATRN[s[1]].toLowerCase()} (${G.atr[s[1]]})${m.trance>0?' · TRANCE':''}</p>${pista?`<p class="rad">${esc(pista)}</p>`:''}${ops}</section>`+(m.tipo==='prueba'?'':objetivos(m));
+  return marcador(m)+(ult?`<p class="outcome ${ult.ok?'ok':'ko'}">${esc(ult.txt)}${m.tipo==='prueba'&&ult.p!=null?`<small class="porq">${ult.ok?'Salió':'No salió'}: tenías ${ult.p}% de que saliera (depende de tu ${JA.ATRN[ult.atr].toLowerCase()}).</small>`:''}</p>`:`<p class="outcome">${m.lesion?'Llegas tocado por la fatiga: juegas con molestias.':'Rueda el balón.'}</p>`)
+  +`<section class="panel jugada ${m.trance>0?'trance':''}">${cancha(G,s,r===2?h:null)}<p class="sit">${esc(s[0])}</p><p class="sub">Jugada ${m.i+1} de ${m.n} · decide tu ${JA.ATRN[s[1]].toLowerCase()} (${G.atr[s[1]]})${m.trance>0?' · TRANCE':''}</p>${pista?`<p class="rad">${esc(pista)}</p>`:''}${ops}</section>`+(m.tipo==='prueba'?`<p class="sub c2">El % es la probabilidad de que salga. No es un reto de reflejos: eliges el riesgo.</p>`+btn('↺ Reiniciar visoría','reiniciaV','','reinicia'):objetivos(m));
 }
 function vResultado(){
   const r=V.r,d=r.antes-r.despues;
@@ -235,13 +235,14 @@ function vista(){
     const desc=[JA.MINI[0].d,JA.MINI[1].d,'Seis jugadas de tu posición: decide bien delante de las academias.',`Cinco intentos: ${JA.POS[G.pos].armas[G.arma][3].toLowerCase()}.`];
     const extra=G.pruebas.slice(4);
     return msg(V.msg)+rotulo('PG','Pruebas Globales')+`<div class="tests">${lista.map((x,k)=>`<div class="test ${k<i?'hecha':k===i?'now':''}">${icono(ic[k],28)}<b>${x.n}</b><span>${k<i?G.pruebas[k].score:k===i?'Ahora':'—'}</span></div>`).join('')}${extra.map(p=>`<div class="test hecha">${icono('Portería',28)}<b>Segunda visoría</b><span>${p.score}</span></div>`).join('')}</div>`
-      +(P?card(P.n,`<p>${desc[i]}</p>${i===2?btn('Empezar prueba','prueba',i,'pri lg wide'):btn('Empezar prueba','mini',i,'pri lg wide')+btn('Resolver con mis atributos','auto',i,'wide ghost')}`)
+      +(P?card(P.n,`<p>${desc[i]}</p>${i===2?btn('Empezar prueba','explica','','pri lg wide'):btn('Empezar prueba','mini',i,'pri lg wide')+btn('Resolver con mis atributos','auto',i,'wide ghost')}`)
          :heroe(['fase-0'],{dato:JA.puntaje(G),label:'Puntaje final de 100',sub:'Las visorías pesan doble'})+informeOjeador()+btn('Ver ofertas','ofertas','','pri lg wide'))+carta(G);}
+  case 'explica':return rotulo('PG','Partido de visoría')+card('Cómo se juega',`<div class="teclas"><b class="verde">A</b><b class="oro">B</b><b class="rojo">C</b></div><ol class="pasos"><li>Son 6 jugadas. En cada una eliges una opción.</li><li><b>A</b> es la segura, <b>B</b> usa tu arma y <b>C</b> es de ego: la más arriesgada.</li><li>El % de cada opción es la probabilidad de que salga, según tu atributo.</li></ol><p class="obj1 c2">Puntúa cada jugada que sale. B vale más que A, y C más que B. Si falla, no suma.</p>${btn('Empezar','prueba',2,'pri lg wide')}${btn('Volver','verPruebas','','wide')}`);
   case 'mini':return rotulo('PG',JA.PRUEBAS[V.i].n)+card('','<div id="mj"></div>','mj');
   case 'habs':return vHabs();
   case 'informe':{const p=G.pruebas[V.i];return heroe(['fase-0'],{dato:p.score,label:p.n,sub:p.score>=70?'Las academias se levantan de la silla':p.score>=45?'Toman nota':'Se miran entre ellos'})
     +card('Lo que vieron',p.informe.map(x=>`<div class="atr ver"><span>${JA.ATRN[x.a]}${x.n?` <i class="muestra">${x.n} ${x.n>1?'retos':'reto'}</i>`:''}</span><div class="bar ${x.v>=.7?'':x.v<.35?'low':'mid'}"><i style="width:${Math.round(x.v*100)}%"></i></div><b class="${x.v>=.7?'good':x.v<.35?'bad':'warn'}">${x.v>=.7?'destacado':x.v<.35?'flojo':'correcto'}</b></div>`).join(''))
-    +card('En la grada',reaccionan(p).map(([a,sube])=>`<div class="of dir">${acEsc(a.slug,42)}<div><b class="sincrest">${esc(a.nombre)}</b><small>${esc(a.director)} · ${esc(JA.sede(a.slug))}</small></div><em class="${sube?'good':'bad'}">${sube?'▲ sube su interés':'▼ se enfría'}</em></div>`).join('')+`<p class="provoca">«${esc(provoca(p))}»<small>— ${esc(G.rivales[V.i%6].n)} «${esc(G.rivales[V.i%6].apodo)}», que va #${Math.max(1,G.rank-7-V.i*3)}. Tú, #${G.rank}.</small></p>`+btn('Seguir','verPruebas','','pri lg wide'));}
+    +card('En la grada',reaccionan(p).map(([a,sube])=>`<div class="of dir">${acEsc(a.slug,42)}<div><b class="sincrest">${esc(a.nombre)}</b><small>${esc(a.director)} · ${esc(JA.sede(a.slug))}</small></div><em class="${sube?'good':'bad'}">${sube?'▲ sube su interés':'▼ se enfría'}</em></div>`).join('')+`<p class="provoca">«${esc(provoca(p))}»<small>— ${esc(G.rivales[V.i%6].n)} «${esc(G.rivales[V.i%6].apodo)}», que va #${Math.max(1,G.rank-7-V.i*3)}. Tú, #${G.rank}.</small></p>`+btn('Seguir','verPruebas','','pri lg wide')+(G.ofertas?'':btn('↺ Repetir esta prueba','repetir',V.i,'wide')));}
   case 'ofertas':return msg(V.msg)+heroe(['fase-0'],{dato:V.ofertas.length,label:'academias te quieren',sub:`Puntaje ${JA.puntaje(G)}/100 · cada una tiene un bonus y un precio`})
       +V.ofertas.map((o,i)=>{const a=JA.acad(o.slug);return `<section class="panel ofa" style="border-top-color:${a.color}">${fichaAcademia(a)}<p class="razon">${esc(o.razon)}</p><div class="obj"><span>Ranking inicial ofrecido</span><b>#${o.rank}</b></div><div class="obj"><span>Rol prometido</span><b>${o.rol}</b></div>${o.lejos?'<div class="obj"><span>Otro continente</span><b>fama +8 · química −8</b></div>':''}${btn(`Firmar con ${a.nombre}`,'fichaAc',i,'pri wide')}</section>`;}).join('')
       +(V.repechaje?'':(G.segunda?'':btn('<b>Esperar la segunda ronda</b><small>Otra visoría: puede mejorar tus ofertas, con riesgo de lesión o bajón</small>','segunda'))+btn('<b>Rechazar todo</b><small>Al Sótano: un club real pequeño y un repechaje</small>','rechazar'));
@@ -277,7 +278,7 @@ function pintar(){
   $('app').innerHTML=(hub&&!dec?rail():'')+`<div class="col ${FX}">${dec||TAB!=='semana'&&hub?'':hud()}${h}</div>`+(V.gol?`<div class="goal" aria-live="polite"><b>GOL</b><h2>${esc(G.nombre)} · #${G.num}</h2><span>${esc(G.cel)}</span></div>`:'');
   tinte();sellar();animarDatos();
   const clave=V.t+(V.t==='resultado'?V.r.titulo+G.partidos:'');if(clave!==ULTIMA){ULTIMA=clave;if(V.t==='firma'){sonar('sello');confeti();}if(V.t==='resultado'&&V.r.gana){sonar('gol');confeti();}if(V.t==='sello'||V.t==='partido')sonar('silbato');}
-  if(V.t==='mini')minijuego(G,V.i,res=>{ir(JA.finMini(G,V.i,res));FX='in';pintar();scrollTo(0,0);});
+  if(V.t==='mini')minijuego(G,V.i,res=>{ir(repuesta(G,V.rep0,JA.finMini(G,V.i,res)));FX='in';pintar();scrollTo(0,0);});
   document.body.classList.toggle('rl',hub);
   if(V.gol){delete V.gol;sonar('gol');confeti();setTimeout(()=>{const e=document.querySelector('.goal');if(e)e.remove();},1700);}
   const c=document.querySelector('.count');
@@ -286,6 +287,9 @@ function pintar(){
 }
 function ir(v){V=v;if(v.t==='semana')TAB=v.msg?'semana':'celda';}
 /* lo que pasa en la grada tras cada prueba */
+function repuesta(g,k,vista){
+  if(k==null)return vista;const n=g.pruebas.pop();n.i=g.pruebas[k].i;g.pruebas[k]=n;g.fat=Math.max(0,g.fat-6);return {t:'informe',i:k};
+}
 function reaccionan(p){
   const nota={};p.informe.forEach(x=>nota[x.a]=x.v);
   const l=JA.ACADEMIAS.map(a=>[a,a.bonus.reduce((s,b)=>s+(nota[b]!==undefined?nota[b]-.5:0),0)+(a.cont===(JA.PAIS_CONT[G.pais]||'AM')?.05:0)+(JA.hash(G.seed+p.i,a.slug.length*31+a.slug.charCodeAt(0))%100)/1000]).sort((x,y)=>y[1]-x[1]);
@@ -315,11 +319,13 @@ const A={
   mas(v){const n=Math.min(2,restan());if(n>0&&previo().atr[v]<72)F.extra[v]=(F.extra[v]||0)+n;},menos(v){F.extra[v]=Math.max(0,(F.extra[v]||0)-2);},
   crear(){F.pos2=F.rol2?JA.ROLES[F.rol2].f:'';G=JA.nuevo(F);ir(JA.empezar(G));JA.foto(G,'Llegada');},
   prueba(v){const i=+v;V={t:'partido',m:JA.partidoPrueba(G,i)};},
-  verPruebas(){V={t:'pruebas'};},
+  verPruebas(){V={t:'pruebas'};},explica(){V={t:'explica'};},
+  reiniciaV(){const rep=V.m.rep0;V={t:'partido',m:JA.partidoPrueba(G,2)};V.m.rep0=rep;},
+  repetir(v){const k=+v,p=G.pruebas[k];if(!p||G.ofertas)return;const i=p.i>=4?2:p.i;if(i===2){V={t:'partido',m:JA.partidoPrueba(G,2)};V.m.rep0=k;}else V={t:'mini',i,rep0:k};},
   ofertas(){if(!G.ofertas)G.ofertas=JA.ofertasAcademia(G);V={t:'ofertas',ofertas:G.ofertas};},
   segunda(){G.segunda=true;G.ofertas=null;
     if(JA.r()<.15){const k=JA.ATR[JA.int(0,4)];G.atr[k]=Math.max(30,G.atr[k]-3);G.fat=Math.min(100,G.fat+25);avisar('Molestia en la espera',`Te resentiste: ${JA.ATRN[k]} −3 y más fatiga.`);}
-    V={t:'partido',m:JA.partidoPrueba(G,2)};},
+    V={t:'explica'};},
   fichaAc(v){const o=V.ofertas[+v],a=JA.acad(o.slug);modal('Contrato',`<div class="contrato">${acEsc(a.slug,96,'grande')}<b class="sincrest">${esc(a.nombre)}</b><small>${esc(JA.sede(a.slug))}</small><div class="kv"><span>Rol</span><b>${o.rol}</b></div><div class="kv"><span>Ranking de entrada</span><b>#${o.rank}</b></div><div class="kv"><span>Bonus</span><b>${JA.bonusTxt(a)}</b></div><div class="kv"><span>Precio</span><b>${JA.precioTxt(a)}</b></div><p class="rubrica">${esc(G.nombre)}</p></div>`,[{t:'Firmar',cls:'pri lg',fn:()=>{V=JA.firmarAcademia(G,o);JA.foto(G,'Firma');}},{t:'Todavía no'}]);},
   entrar(){ir(JA.fase(G,G.faseCaida||1));},
   rechazar(){preguntar('Rechazar todo','Te vas al Sótano con un club pequeño y un solo repechaje.','Rechazar las academias',()=>ir(JA.eliminar(G,'Rechazaste todas las ofertas.')));},
@@ -339,7 +345,7 @@ const A={
   evento(v){ir(JA.elegirEv(G,V,+v));},prensa(v){ir(JA.prensa(G,V,+v));},
   jugar(){const m=JA.partido(G,JA.rivalDe(G));m.plan=G.plan||'seguro';if(m.plan==='equipo')JA.aplicar(G,{quim:3});V={t:'partido',m};},
   opcion(v){if(V.m.i<V.m.n){const r=JA.jugar(G,V.m,v);if(r.gol)V.gol=true;if(navigator.vibrate)navigator.vibrate(r.gol?[60,40,120]:20);}},
-  final(){V=V.m.tipo==='prueba'?JA.finPrueba(G,V.m):{t:'resultado',r:JA.fin(G,V.m)};},
+  final(){V=V.m.tipo==='prueba'?repuesta(G,V.m.rep0,JA.finPrueba(G,V.m)):{t:'resultado',r:JA.fin(G,V.m)};},
   seguirR(){const r=V.r;JA.nuevaSemana(G);ir(JA.tras(G,r));},
   robar(v){ir(JA.robar(G,v,V.ultimo));},
   firmar(v){const o=V.ofertas[+v];preguntar('Contrato profesional',`Firmas con ${esc(o.c.nombre)} y sales de La Jaula.`,'Firmar',()=>{ir(JA.debutar(G,o));sonar('sello');confeti();});},
