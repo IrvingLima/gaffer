@@ -34,7 +34,7 @@ JA.barajar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(JA.r
 JA.media=g=>{const p=JA.POS[g.pos],w=p.armas[g.arma];const k=[...p.clave,w[1],w[2],'temple','vision','control','resistencia'];return Math.round(k.reduce((s,a)=>s+g.atr[a],0)/k.length);};
 
 JA.nuevo=function(o){
-  const atr={};JA.ATR.forEach(a=>atr[a]=50+JA.int(0,5));
+  const atr={};JA.ATR.forEach(a=>atr[a]=o.base?o.base[a]:50+JA.int(0,5));
   if(o.pos!=='POR')atr.porteria=30;
   const w=JA.POS[o.pos].armas[o.arma];atr[w[1]]+=8;atr[w[2]]+=8;
   let libres=30;for(const [a,n] of Object.entries(o.extra||{})){const v=Math.max(0,Math.min(n,libres));atr[a]+=v;libres-=v;}
@@ -50,6 +50,8 @@ JA.nuevo=function(o){
   g.ini=g.dif==='dura'?JA.int(280,300):JA.clamp(Math.round(300-(JA.media(g)-50)*7),220,280);
   g.rank=g.ini;
   const otros=JA.barajar(Object.keys(JA.POS).filter(k=>k!==g.pos));
+  JA.equipar(g,o);
+  g.ini=g.dif==='dura'?g.ini:JA.clamp(Math.round(300-(JA.media(g)-50)*7),220,280);g.rank=g.ini;
   g.rivales=JA.RIVALES.map((r,i)=>({n:r[0],apodo:r[1],frase:r[3],pos:i<2?g.pos:(r[2]!==g.pos?r[2]:otros[i-2]),media:JA.media(g)+JA.int(-3,3),quim:JA.int(20,34),dif:JA.int(-30,30)}));
   return g;
 };
@@ -62,8 +64,8 @@ JA.rival=(g,n)=>g.rivales.find(x=>x.n===n);
 JA.evolucionar=g=>g.rivales.forEach(x=>x.media=JA.media(g)+JA.int(-3,3));
 
 /* ---------- efectos ---------- */
-JA.ego=function(g,n){if(n>0&&g.pers==='explosivo')n*=1.25;if(n>0&&g.pers==='lider')n*=.85;g.ego=Math.round(JA.clamp(g.ego+n,0,100));};
-JA.quim=function(g,x,n){if(typeof x==='string')x=JA.rival(g,x);if(!x)return;if(n>0&&g.pers==='lider')n*=1.25;if(n>0&&g.pers==='frio')n*=.85;if(n>0&&g.qlento)n*=.85;x.quim=Math.round(JA.clamp(x.quim+n,0,100-10*g.trazos.length));};
+JA.ego=function(g,n){if(n>0)n*=1+JA.bono(g,'ego')/100;if(n>0&&g.pers==='explosivo')n*=1.25;if(n>0&&g.pers==='lider')n*=.85;g.ego=Math.round(JA.clamp(g.ego+n,0,100));};
+JA.quim=function(g,x,n){if(typeof x==='string')x=JA.rival(g,x);if(!x)return;if(n>0)n*=1+JA.bono(g,'quim')/100;if(n>0&&g.pers==='lider')n*=1.25;if(n>0&&g.pers==='frio')n*=.85;if(n>0&&g.qlento)n*=.85;x.quim=Math.round(JA.clamp(x.quim+n,0,100-10*g.trazos.length));};
 JA.arma=function(g,n){g.ap+=n;const nv=g.ap>=220?3:g.ap>=80?2:1;if(nv>g.nivel){g.nivel=nv;return ' Tu arma subió a nivel '+nv+'.';}return '';};
 /* techo: nadie supera su potencial antes de la fase 6 */
 JA.techo=g=>g.pro?Math.min(99,g.pot+2):g.fase>=6?99:g.pot;
@@ -102,16 +104,17 @@ JA.accion=function(g,id){
   if(id==='arma'){msg='Puntos de arma +15.'+JA.arma(g,15);g.fat+=15;}
   if(id==='extra'){msg=entreno([...p.clave,w[1],w[2]],true)+entreno([...p.clave,'control'],true);g.fat+=35;g.sinConv=true;}
   if(id==='video'){g.video=Math.min(2,g.video+1);msg='Estudiaste al rival: tu radar sube un nivel.';g.fat+=5;}
+  if(id==='habilidad'){const h=JA.hab(g.foco);if(!h)return 'Elige primero qué habilidad quieres entrenar.';const nueva=JA.progreso(g,h.id,20);msg=nueva?`¡Aprendiste ${h.n}!`:`${h.n}: ${Math.round(g.prog[h.id])}%.`;g.fat+=12;}
   if(id==='descanso'){const n=ultimo?25:15;g.fat-=n;msg='Fatiga −'+n+'.';}
   g.fat=JA.clamp(g.fat,0,100);g.bloques++;return msg;
 };
 JA.nuevaSemana=function(g){g.bloques=0;g.subida=0;g.usados={};g.sinConv=false;g.fat=Math.max(0,g.fat-(g.recupera?12:8));};
 
 /* dureza: cuánto suben los rivales y cuánto suma en promedio el resto del ranking por partido */
-JA.DURO=10;JA.MEDIA_RESTO=22;JA.AJUSTE={POR:4,DFC:-2.8,LAT:.5,MCD:.4,MED:-2.5,EXT:-.5,DEL:0};
+JA.DURO=10;JA.MEDIA_RESTO=22;JA.AJUSTE={POR:4,DFC:-3.2,LAT:-.2,MCD:-.2,MED:-4.3,EXT:.9,DEL:0};
 /* ---------- partido ---------- */
 JA.partido=function(g,o){
-  const riv=o.rival+(g.pro||o.tipo==='prueba'?0:JA.DURO+JA.AJUSTE[g.pos]+(g.dif==='historia'?-4:0)),n=o.n||6,sit=JA.POS[g.pos].sit;
+  const riv=o.rival+(g.pro||o.tipo==='prueba'?0:JA.DURO+JA.AJUSTE[g.pos]+(g.dif==='historia'?-4:0)),n=o.n||6,sit=JA.sits(g);
   const orden=JA.barajar([...sit.keys()]);
   const comp=JA.pick(g.rivales),enf=JA.pick(g.rivales.filter(x=>x!==comp));
   const minutos=Array.from({length:n},(_,i)=>Math.round((i+.3+JA.r()*.6)*90/n));
@@ -119,7 +122,7 @@ JA.partido=function(g,o){
   const posibles=['nota','acciones','ego','quim','limpio'];
   const m={titulo:o.titulo,tipo:o.tipo||'',lista:o.lista||null,vs:o.vs||'',n,i:0,riv,nota:6,acc:0,exitos:0,goles:0,asis:0,egoRank:0,ult:'',rep:0,fallos:0,trance:0,tranceUsado:false,graves:0,mio:0,suyo:0,minutos,fondo,
     sits:Array.from({length:n},(_,k)=>orden[k%orden.length]),comp:comp.n,enf:enf.n,enfPos:enf.pos,objs:JA.barajar(posibles).slice(0,2),ego0:g.ego,quim0:comp.quim,
-    azar:JA.r()-JA.r(),huecos:Array.from({length:n},()=>JA.barajar(['s','a','e']).slice(0,2)),hist:[],lesion:g.fat>80&&JA.r()<.08,temp:g.temp,ojo:''};
+    azar:JA.r()-JA.r(),huecos:Array.from({length:n},()=>JA.barajar(['s','a','e']).slice(0,2)),hist:[],lesion:g.fat>80&&JA.r()<.08*(1-JA.bono(g,'les')/100),temp:g.temp,ojo:''};
   g.temp=0;return m;
 };
 JA.OBJ={nota:['Nota de 6.8 o más',(g,m)=>m.nota>=6.8],acciones:['2 jugadas de arma o ego con éxito',(g,m)=>m.exitos>=2],ego:['No perder ego',(g,m)=>g.ego>=m.ego0],quim:['No perder química con tu socio de partido',(g,m)=>JA.rival(g,m.comp).quim>=m.quim0],limpio:['Sin errores que cuesten gol',(g,m)=>!m.graves]};
@@ -127,7 +130,7 @@ JA.puedeTrance=function(g,m,p){
   if(m.tranceUsado||m.trance||p<40||p>60||g.ego<(g.pers==='explosivo'?60:50))return false;
   return g.pers==='frio'?m.suyo>m.mio:g.pers==='explosivo'?m.fallos>0:g.pers==='estratega'?g.video>0:JA.quimMedia(g)>40;
 };
-JA.sit=(g,m)=>m.lista?m.lista[m.i]:JA.POS[g.pos].sit[m.sits[m.i]];
+JA.sit=(g,m)=>m.lista?m.lista[m.i]:JA.sits(g)[m.sits[m.i]];
 JA.PASE=['pase','asistencia','centro','saque','salida'];
 JA.HUECO=18;
 JA.prob=function(g,m,op,aCiegas){
@@ -136,11 +139,11 @@ JA.prob=function(g,m,op,aCiegas){
   if(op==='s')mod=rep>=3?5:15;
   else{mod=op==='a'?g.nivel*5+(g.arma2!==null?2:0):-15;if(rep>=3)mod-=(rep-2)*5;if(g.ego>=80&&JA.PASE.includes(s[5]))mod-=5;}
   if(m.trance>0)mod+=15;
-  let p=50+(g.atr[s[1]]-m.riv)*1.2+mod+JA.rival(g,m.comp).quim/10-Math.max(0,g.fat-60)/3+m.temp;
+  let p=50+(g.atr[s[1]]-m.riv)*1.2+mod+JA.rival(g,m.comp).quim/10-Math.max(0,g.fat-60)/3+m.temp+JA.bonoJugada(g,m,s,op);
   if(g.fat>80)p-=10;if(m.lesion)p-=10;if(g.dif==='dura')p-=5;
   return JA.clamp(Math.round(p),10,90);
 };
-JA.radar=function(g,m){const lect=/Lectura|Visión/.test(JA.POS[g.pos].armas[g.arma][0])?5:0;return JA.clamp((g.atr.vision+lect>=m.riv+6?2:g.atr.vision+lect>=m.riv-4?1:0)+(g.video?1:0),0,2);};
+JA.radar=function(g,m){const lect=/Lectura|Visión/.test(JA.POS[g.pos].armas[g.arma][0])?5:0;return JA.clamp((g.atr.vision+lect>=m.riv+6?2:g.atr.vision+lect>=m.riv-4?1:0)+(g.video?1:0)+JA.bono(g,'radar'),0,2);};
 JA.minuto=m=>m.i>=m.n?90:m.minutos[m.i];
 JA.marcador=function(m){const min=m.i===0?0:m.minutos[m.i-1];let a=m.mio,b=m.suyo;for(const [t,l] of m.fondo)if(t<=(m.i>=m.n?90:min))l==='mio'?a++:b++;return [a,b];};
 JA.jugar=function(g,m,op){
@@ -152,7 +155,7 @@ JA.jugar=function(g,m,op){
   m.rep=m.ult===op?m.rep+1:1;m.ult=op;
   if(m.trance>0)m.trance--;
   const especial=op==='e'&&g.ego>=60?.15:0;
-  m.nota+=ok?o.ok+especial:o.ko;m.egoRank+=ok?o.rk:o.rf;
+  m.nota+=ok?o.ok+especial:o.ko*(1-JA.bono(g,'err')/100);if(ok)JA.aprender(g,s[1]);m.egoRank+=ok?o.rk:o.rf;
   if(op==='s'&&m.rep>=2)JA.ego(g,-4);
   if(op==='e'){JA.ego(g,ok?8:-5);if(g.ego>=80)JA.quim(g,x,-1);}
   const pareja=x.quim>=70;
@@ -187,15 +190,15 @@ JA.fin=function(g,m){
   const objs=m.objs.map(k=>[JA.OBJ[k][0],!!JA.OBJ[k][1](g,m)]);
   const cumplidos=objs.filter(x=>x[1]).length;
   g.dt=JA.clamp(g.dt+cumplidos*4-(2-cumplidos)*2+(nota>=7?2:0),0,100);
-  const pts=Math.round((nota-6)*20+(gana?10:0)+Math.min(15,m.acc)+m.egoRank+cumplidos*5-JA.MEDIA_RESTO);
+  const pts=Math.round((nota-6)*20+(gana?10:0)+Math.min(15,m.acc)+m.egoRank+cumplidos*5+JA.bono(g,'rank')-JA.MEDIA_RESTO);
   const antes=g.rank;
   if(!g.pro){g.pts=Math.max(g.ini-299,g.pts+pts);JA.rank(g);}
   g.partidos++;g.notas+=nota;g.video=0;
-  g.fat=JA.clamp(g.fat+12+(g.pesada?3:0)-(g.atr.resistencia-50)/8,0,100);
-  g.fama=JA.clamp(Math.round(g.fama+(nota-6.3)*6+m.goles*2),0,100);
+  g.fat=JA.clamp(g.fat+12+(g.pesada?3:0)-(g.atr.resistencia-50)/8-JA.bono(g,'fis'),0,100);
+  g.fama=JA.clamp(Math.round(g.fama+(nota-6.3)*6+m.goles*2+JA.bono(g,'fama')),0,100);
   if(g.ego<g.fama/2)g.fama=Math.max(0,g.fama-3);
-  const herido=m.lesion;
-  return {titulo:m.titulo,tipo:m.tipo,nota:+nota.toFixed(1),pts,antes,despues:g.rank,gana,empate:mio===suyo,mio,suyo,goles:m.goles,asis:m.asis,exitos:m.exitos,lesion:herido,objs,extra};
+  const herido=m.lesion;JA.despertar(g,nota);const nuevas=g.nuevas||[];g.nuevas=[];
+  return {titulo:m.titulo,tipo:m.tipo,nota:+nota.toFixed(1),pts,antes,despues:g.rank,gana,empate:mio===suyo,mio,suyo,goles:m.goles,asis:m.asis,exitos:m.exitos,lesion:herido,objs,extra,nuevas};
 };
 
 /* ---------- ranking: 300 juveniles generados a partir de la semilla ---------- */
