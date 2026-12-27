@@ -1,7 +1,7 @@
 /* Gaffer — service worker: abre sin conexión. Súbele la versión V en cada publicación (debe coincidir con ?v= de index.html). */
-const V='6.20';
+const V='6.30';
 const CACHE='gaffer-'+V,FONTS='gaffer-fonts';
-const SHELL=['./','jaula.html','css/jaula.css?v=6.20','js/jaula-motor.js?v=6.20','js/jaula.js?v=6.20','clubes-gaffer.json','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const SHELL=['./','jaula.html','css/jaula.css?v=6.30','js/jaula-motor.js?v=6.30','js/jaula.js?v=6.30','clubes-gaffer.json','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
