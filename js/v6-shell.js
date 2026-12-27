@@ -54,7 +54,7 @@ _render=function(){
   const badge={md:pc,mk:su};
   const links=chans.map(c=>`<button data-tab="${UI.last[c.k]||c.tabs[0][0]}" ${ch===c?'aria-current="page"':''}>${ic(c.i)}<span>${c.l}</span>${badge[c.k]?`<span class="badge">${badge[c.k]}</span>`:''}</button>`).join('');
   const sw=ch.tabs.length>1&&!emp?`<div class="chsw" role="group" aria-label="${ch.l}">${ch.tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-tab="${k}">${l}${k==='scout'&&su?` (${su})`:''}</button>`).join('')}</div>`:'';
-  const body=({home:vHome,team:vTeam,acad:vAcad,scout:vScout,market:vMarket,club:vClub,league:vLeague,career:vCareer})[UI.tab]();
+  const body=(UI.tab==='home'?'<a class="btn pri" href="jaula.html" style="display:block;text-align:center;text-decoration:none;margin:8px 0">Modo jugador: La Jaula</a>':'')+({home:vHome,team:vTeam,acad:vAcad,scout:vScout,market:vMarket,club:vClub,league:vLeague,career:vCareer})[UI.tab]();
   const changed=lastCh!==ch.k;lastCh=ch.k;
   $('#app').innerHTML=`<div class="app"><nav class="rail" aria-label="Canales"><div class="brand"><div class="wordmark">Gaffer<i>.</i></div></div><div class="links">${links}</div>
   <div class="railfoot"><button class="btn sm ghost" data-act="settings">${ic('cog')} Ajustes</button><button class="btn sm ghost" data-act="menu">Menú</button></div></nav>
