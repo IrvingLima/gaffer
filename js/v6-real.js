@@ -82,7 +82,7 @@ function crestPanel(){
   <p class="sub">Se guardan solo en este dispositivo. En «Varios a la vez», nombra cada archivo como el club (por ejemplo, <b>Club América.png</b>).</p>
   <div class="field"><label for="cr_one">Escudo de ${esc(c.name)}</label><input id="cr_one" type="file" accept="image/*"></div>
   <div class="field"><label for="cr_many">Varios a la vez</label><input id="cr_many" type="file" accept="image/*" multiple></div>
-  <button class="btn sm" data-act="crclear">Quitar todos</button></div>`;
+  <button class="btn sm" data-act="crclear">Quitar los cargados a mano</button></div>`;
 }
 if(typeof document!=='undefined'){
   document.addEventListener('change',async e=>{const t=e.target;if(!t||!S||!t.files||!t.files.length)return;
