@@ -135,7 +135,15 @@ Tu rival de puesto se lesiona.|Visitarlo>q10,d4|Aprovechar y entrenar>p14,f10,e4
 Rumor de fichaje por un grande.|Desmentir>d8,q5|No decir nada>e6,m8|Coquetear con la idea>m12,d-9,e8
 La afición te canta por primera vez.|Acercarte a la grada>m10,a temple|Saludar de lejos>m5|Meterte al vestidor>e4,d3
 Cena benéfica en la ciudad.|Asistir>m12,f6|Donar sin ir>m8,d3|Descansar>f-14
-Discusión fuerte en el vestidor.|Poner calma>q10,d6,e-3|Tomar partido>e8,q-6|Salir>f-6,q-4`;
+Discusión fuerte en el vestidor.|Poner calma>q10,d6,e-3|Tomar partido>e8,q-6|Salir>f-6,q-4
+Te ofrecen el brazalete mientras el capitán está lesionado.|Aceptarlo>d9,q4,e5|Compartirlo con un veterano>q10,d4|Rechazarlo>a temple,d-3
+La afición rival corea tu nombre para burlarse.|Contestar en la cancha>e7,a temple|Ignorarlos>a temple,q3|Hacerles un gesto>m10,d-7,e8
+El preparador te propone un plan para alargar tu carrera.|Seguirlo al pie>a resistencia,f-6|A tu manera>e5,a potencia|No hace falta>e7,f8
+Un compañero filtra cosas del vestidor.|Hablarlo de frente>q7,d5|Contárselo al técnico>d8,q-7|Dejarlo pasar>e-3,f-4
+Te invitan a un programa la víspera del partido.|Ir>m14,f10,d-6|Grabarlo otro día>m6,d3|Decir que no>d6,f-6
+El club cambia de sistema y tu sitio peligra.|Aprender el nuevo rol>d9,a vision|Pedir explicaciones>e8,d-5|Entrenar el doble>p16,f14
+Un niño te espera dos horas bajo la lluvia.|Bajar a saludarlo>m9,e-3,a temple|Mandarle una camiseta>m6|Seguir de largo>f-5,m-4
+Segunda derrota seguida y todos callan.|Hablar tú>q8,d5,e4|Trabajar en silencio>a temple,p10|Señalar el error>e9,q-9,d-4`;
 /* rueda de prensa: pregunta|respuesta>efectos x3 */
 JA.PRENSA=['¿Esto te lo ganaste solo?|«Sí, y habrá más»>e9,m10,q-6|«Sin mi equipo no hay nada»>q9,m3,e-3|«Pregúntenle al marcador»>e4,m6,q-2',
  '¿Qué le dices a tus rivales?|«Que se preparen»>e8,m9,q-5|«Que los respeto»>q8,m2|«Nada todavía»>a temple,m3',

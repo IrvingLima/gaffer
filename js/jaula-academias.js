@@ -29,7 +29,6 @@ great-wave-ego|GREAT WAVE EGO|OC|Físico y juego aéreo|salto,potencia|a:control
 kiwi-fury|KIWI FURY|OC|Trabajo y bloque|defensa,resistencia|a:tiro|#ad853c|Moana Pettit
 southern-coral|SOUTHERN CORAL|OC|Técnica en corto|control,pase|a:salto|#c08b34|Lachlan Reeve`.split('\n').map(l=>{const [slug,nombre,cont,filo,bonus,precio,color,director]=l.split('|');return {slug,nombre,cont,filo,bonus:bonus.split(','),precio,color,director};});
 JA.acad=s=>JA.ACADEMIAS.find(a=>a.slug===s);
-JA.BONUSN={quimica:'química',recuperacion:'recuperación',ego:'ego'};
 JA.bonusTxt=a=>a.bonus.map(b=>b==='ego'?'ego +10':b==='quimica'?'química +8':b==='recuperacion'?'recuperas más':JA.ATRN[b]+' +3').join(' · ');
 JA.precioTxt=a=>a.precio.startsWith('a:')?JA.ATRN[a.precio.slice(2)]+' −3':{q:'la química sube 15% más lento',f:'+3 de fatiga por partido',e:'ego inicial −8',d:'técnico exigente: relación inicial 40'}[a.precio];
 
@@ -107,4 +106,3 @@ JA.filas=function(g,k,filtro){
   let puesto=1;for(let r=1;r<mio;r++)if(fila(r).pos===g.pos)puesto++;
   return {total,mio,puesto,filas:out.sort((a,b)=>a.r-b.r)};
 };
-JA.CORTADOS=["detroit-ramblers","tampa-mariners","erzincan-bogalar","swansea-city"];

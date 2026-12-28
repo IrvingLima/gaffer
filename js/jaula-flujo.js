@@ -35,7 +35,7 @@ JA.puerta=function(g,q,op){
   if(q.turno<=8)return {t:'puerta',q};
   JA.rank(g);
   if(q.mio)return JA.eliminar(g,'Quedaste marcado en La Puerta.');
-  return JA.fase(g,2);
+  const v=JA.fase(g,2);v.texto='Sobreviviste a La Puerta: ocho turnos y no te quedaste marcado. '+v.texto;return v;
 };
 JA.reto=function(g,x,tope){
   const k=JA.POS[g.pos].armas[g.arma][1],ok=JA.r()*100<g.atr[k]+(tope?-10:10);x.i++;
@@ -48,6 +48,7 @@ JA.eliminar=function(g,motivo){
   JA.tic(g,`Eliminado: ${g.nombre} (${JA.POS[g.pos].n})`);
   const chicos=JA.CLUBS.filter(c=>c.division>=3&&c.pais===g.pais),todos=JA.CLUBS.filter(c=>c.division>=3);
   const club=JA.pick(chicos.length?chicos:todos.length?todos:[{nombre:'Atlético del Barrio',slug:'',division:3,pais:g.pais,colores:['#444444','#dddddd']}]);
+  if(g.dif==='dura'&&g.fase>=3)return {t:'aviso',titulo:'Fin en La Jaula',texto:`${motivo} Sin segunda oportunidad: aquí termina tu carrera.`,sig:{t:'fuera'}};
   if(g.repechaje||g.dif==='dura')return {t:'aviso',titulo:'Fin en La Jaula',texto:`${motivo} La puerta se cierra. ${club.nombre} te ofrece tu primer contrato: la carrera sigue desde abajo.`,sig:{t:'bajo',club}};
   g.faseCaida=Math.max(1,g.fase);g.sotano=1;g.paso=0;g.meta={notas:0,acc:0,j:0};g.club=club;JA.nuevaSemana(g);g.hitos.push(`Cayó al Sótano en ${JA.FASES[g.fase]}`);
   return {t:'aviso',sotano:true,titulo:'Al Sótano',texto:`${motivo} Fichas por ${club.nombre}. Siete partidos y tres metas: nota media 6.6, 10 jugadas de arma o ego ganadas, y 55 de relación con el técnico. Con 2 de 3 juegas el repechaje. Solo hay uno.`,sig:{t:'semana'}};
@@ -159,37 +160,8 @@ JA.robar=function(g,n,ultimo){
   return {t:'semana',msg:`${n} ahora juega contigo.`};
 };
 /* ---------- subasta ---------- */
-JA.fuerza=c=>(c.division===1?(JA.BIG.includes(c.pais)?70:65):c.division===2?60:56);
 JA.NECESITA={POR:'un portero',DFC:'un central',LAT:'un lateral',MCD:'un contención',MED:'un medio',EXT:'un extremo',DEL:'un delantero'};
-JA.pujas=function(g,n,r){
-  const media=g.tabla.j?g.tabla.notas/g.tabla.j:g.notas/Math.max(1,g.partidos),glob=JA.pos(g,'global'),frio=r&&r.nota<6.2;
-  const factor=Math.min(2.2,Math.max(.6,(1+(400-glob)/900)*(media/6)*(1+g.fama/250)*(g.bajon||1)));
-  let pool=JA.CLUBS.filter(c=>frio?c.division===2:glob<=300?c.division===1&&JA.BIG.includes(c.pais):glob<=900?c.division===1:c.division<=2);
-  const out=[];
-  while(out.length<n&&pool.length){const c=JA.pick(pool);pool=pool.filter(x=>x!==c);
-    const base=c.division===1?(JA.BIG.includes(c.pais)?900:380):140,sueldo=Math.round(base*factor*(.85+JA.r()*.3))*100;
-    const min=g.paso<=1?'Minutos de titular':g.paso===2?'Rotación':'Pelear el puesto';
-    out.push({c,sueldo,min,clausula:sueldo*JA.int(120,300),motivo:`Les falta ${JA.NECESITA[g.pos]}`});}
-  return out.sort((a,b)=>b.sueldo-a.sueldo);
-};
 /* ---------- carrera profesional ---------- */
-JA.debutar=function(g,o){
-  const media=JA.media(g);JA.ATR.forEach(a=>g.atr[a]=Math.max(25,g.atr[a]-5));
-  g.pro={club:o.c,sueldo:o.sueldo,contrato:3,edad:18,temp:1,dinero:o.sueldo*4,vida:{casa:0,coche:0,fund:0},moral:65,capitan:45,puesto:{n:JA.NOM[JA.int(0,29)]+' '+JA.APE[JA.int(0,29)],media:media-5+JA.int(-4,4)},
-    hist:[],palmares:[],premios:[],cedidoDe:null,i:0,les:0,st:{pj:0,g:0,a:0,sum:0},total:{pj:0,g:0,a:0},minutos:o.min};
-  g.dt=o.min==='Minutos de titular'?60:50;g.sotano=0;g.hitos.push(`Debut con ${o.c.nombre}`);
-  JA.temporada(g);
-  return {t:'debut'};
-};
-JA.desdeAbajo=(g,club)=>JA.debutar(g,{c:club,sueldo:9000,min:'Minutos de titular'});
-JA.temporada=function(g){
-  const P=g.pro,f=JA.fuerza(P.club),cal=[{n:'Liga · apertura',r:f},{n:'Liga · visita difícil',r:f+3},{n:'Copa',r:f+1,copa:1,tipo:'final'},{n:'Derbi',r:f+2,tipo:'final'},{n:'Liga · media temporada',r:f-1}];
-  if(P.club.division===1)cal.push({n:'Noche continental',r:f+4,cont:1,tipo:'final'});
-  if(JA.media(g)>=68&&g.fama>=30)cal.push({n:'Selección de '+g.pais,r:f+4,sel:1,tipo:'final'});
-  cal.push({n:'Liga · cierre',r:f+2,tipo:'final'});
-  P.cal=cal;P.i=0;P.st={pj:0,g:0,a:0,sum:0};P.copa=false;P.cont=false;JA.nuevaSemana(g);
-};
-JA.titular=g=>g.dt>=40&&JA.media(g)>=g.pro.puesto.media-4;
 JA.proRival=function(g){const P=g.pro,k=P.cal[P.i],t=JA.titular(g);return {titulo:`${k.n} · ${t?'titular':'entras de cambio'}`,rival:Math.round(k.r+Math.max(0,JA.media(g)-66)*.85),n:t?(k.tipo==='final'?8:6):4,tipo:k.tipo};};
 JA.proTras=function(g,r){
   const P=g.pro,k=P.cal[P.i];P.st.pj++;P.st.g+=r.goles;P.st.a+=r.asis;P.st.sum+=r.nota;P.i++;
@@ -200,49 +172,6 @@ JA.proTras=function(g,r){
     if(P.i<P.cal.length)return {t:'aviso',titulo:'Parte médico',texto:`${parte[0].toUpperCase()+parte.slice(1)}: te pierdes ${n} ${n>1?'partidos clave':'partido clave'} y vuelves de forma progresiva.`,sig:{t:'semana'}};}
   return P.i<P.cal.length?{t:'semana'}:JA.cierre(g);
 };
-JA.cierre=function(g){
-  const P=g.pro,tit=JA.titular(g),media=P.st.pj?P.st.sum/P.st.pj:6,c=P.club;
-  /* resto de la temporada simulada */
-  const resto=tit?JA.int(24,31):JA.int(8,16),ataca={DEL:[.55,.15],EXT:[.3,.3],MED:[.18,.25],MCD:[.06,.1],LAT:[.04,.18],DFC:[.08,.03],POR:[0,.01]}[g.pos],q=Math.max(.3,1+(media-6.6)*.6);
-  const st={pj:P.st.pj+resto,g:P.st.g+Math.round(resto*ataca[0]*q),a:P.st.a+Math.round(resto*ataca[1]*q),nota:+media.toFixed(2)};
-  P.total.pj+=st.pj;P.total.g+=st.g;P.total.a+=st.a;
-  const puesto=JA.clamp(Math.round(9-(JA.media(g)-JA.fuerza(c))*.12-(media-6.8)*2+JA.int(-5,8)),1,18);
-  const ganado=[],premios=[];
-  if(puesto===1)ganado.push('Liga');else if(puesto<=2&&c.division>1)ganado.push('Ascenso');
-  if(P.copa&&JA.r()<.2)ganado.push('Copa');
-  if(P.cont&&puesto<=4&&JA.r()<.15)ganado.push('Copa continental');
-  if(P.edad<=19&&media>=7)premios.push('Jugador revelación');
-  if(media>=7.6&&st.pj>=25&&JA.r()<.35)premios.push('Mejor de la liga');
-  if(media>=7.6&&JA.media(g)>=85&&c.division===1&&JA.BIG.includes(c.pais)&&JA.r()<.2)premios.push('Balón de Oro continental');
-  ganado.forEach(x=>P.palmares.push(`${x} ${P.temp} · ${c.nombre}`));premios.forEach(x=>P.premios.push(`${x} · temporada ${P.temp}`));
-  /* crecimiento y declive */
-  const w=JA.POS[g.pos].armas[g.arma],propios=[...new Set([...JA.POS[g.pos].clave,w[1],w[2],'control','vision','temple','resistencia'])];
-  const antes=JA.media(g),sube=P.edad<=21?JA.int(2,3):P.edad<=25?JA.int(1,2):P.edad<=29?JA.int(0,1):0;
-  if(sube)propios.forEach(a=>g.atr[a]=Math.min(Math.max(g.pot,g.atr[a]),g.atr[a]+sube+(tit?0:-1)));
-  if(P.edad>=30)['velocidad','potencia','resistencia','salto'].forEach(a=>g.atr[a]=Math.max(25,g.atr[a]-(P.edad>=33?JA.int(2,3):1)));
-  if(P.edad>=34)['regate','control','temple'].forEach(a=>g.atr[a]=Math.max(25,g.atr[a]-1));
-  P.hist.push({temp:P.temp,edad:P.edad,club:c.nombre,slug:c.slug,...st,puesto,titulos:ganado.concat(premios),media:JA.media(g)});
-  P.dinero+=P.sueldo*46;g.fama=JA.clamp(g.fama+(ganado.length+premios.length)*6,0,100);
-  P.edad++;P.temp++;P.contrato--;P.puesto.media=JA.fuerza(c)-4+JA.int(-4,5);
-  const fis=(g.atr.velocidad+g.atr.resistencia+g.atr.potencia+g.atr.salto)/4;
-  const obligado=P.edad>40||(P.edad>=33&&fis<45);
-  let cedido='';
-  if(P.cedidoDe){P.club=P.cedidoDe;P.cedidoDe=null;cedido='Vuelves de la cesión. ';}
-  else if(!tit&&P.edad<=23&&c.division<3){const l=JA.CLUBS.filter(x=>x.division===c.division+1&&x.pais===c.pais);if(l.length){P.cedidoDe=c;P.club=JA.pick(l);cedido=`Perdiste el puesto con ${P.puesto.n}: te ceden a ${P.club.nombre}. `;g.dt=60;P.puesto.media=JA.fuerza(P.club)-6;}}
-  const resumen={st,puesto,titulos:ganado.concat(premios),sube:JA.media(g)-antes,msg:cedido};
-  if(obligado)return {t:'balance',resumen,sig:{t:'retiro'}};
-  return {t:'balance',resumen,sig:P.cedidoDe?{t:'nueva'}:{t:'mercado',ofertas:JA.mercado(g),puedeRetirar:P.edad>=32}};
-};
-JA.mercado=function(g){
-  const P=g.pro,m=JA.media(g),out=[{c:P.club,sueldo:Math.round(P.sueldo*(1.05+JA.r()*.2)/100)*100,renovar:true}];
-  const div=m>=68?1:m>=60?2:3;
-  let pool=JA.CLUBS.filter(c=>c.division<=Math.max(1,div+(P.edad>=34?1:0))&&c.nombre!==P.club.nombre&&(m<76||JA.BIG.includes(c.pais))&&(m>=68||c.division>=div));
-  const n=g.fama>50?3:2;
-  for(let i=0;i<n&&pool.length;i++){const c=JA.pick(pool);pool=pool.filter(x=>x!==c);const base=c.division===1?(JA.BIG.includes(c.pais)?1600:600):200;
-    out.push({c,sueldo:Math.round(base*Math.max(.5,(m-45)/15)*(1+g.fama/150)*(P.edad>32?.6:1))*100});}
-  if(P.contrato<=0)out[0].motivo='Tu contrato termina';
-  return out;
-};
 /* agente: cada petición puede salir o enfriar la oferta */
 JA.negociar=function(g,v,i,k){
   const o=v.ofertas[i];if(o.pedido)return v;o.pedido=true;
@@ -250,11 +179,6 @@ JA.negociar=function(g,v,i,k){
   if(ok){if(k==='sueldo'){o.sueldo=Math.round(o.sueldo*1.2/100)*100;o.res='Aceptan subir 20%.';}if(k==='minutos'){o.minutos=true;o.res='Prometen minutos de titular.';}if(k==='clausula'){o.clausula=true;o.res='Cláusula alta firmada: tu fama sube al firmar.';}}
   else if(!o.renovar&&JA.r()<.3){o.caida=true;o.res='Se molestan y retiran la oferta.';}else o.res='No ceden.';
   return v;
-};
-JA.fichar=function(g,o){
-  const P=g.pro;if(!o.renovar){g.hitos.push(`Temporada ${P.temp}: fichó por ${o.c.nombre}`);g.dt=50;P.capitan=35;P.puesto={n:JA.NOM[JA.int(0,29)]+' '+JA.APE[JA.int(0,29)],media:JA.fuerza(o.c)-4+JA.int(-4,4)};}
-  P.club=o.c;P.sueldo=o.sueldo;P.contrato=3;if(o.minutos){g.dt=Math.max(g.dt,65);P.puesto.media-=3;}if(o.clausula)g.fama=Math.min(100,g.fama+8);
-  JA.temporada(g);return {t:'semana',msg:`Temporada ${P.temp} con ${o.c.nombre}.`};
 };
 JA.VIDA={casa:['Casa',['Departamento propio','Casa para tu familia','Residencia con cancha'],[400000,1500000,6000000],'moral +12'],coche:['Coche',['Compacto','Deportivo','Edición de colección'],[150000,900000,3000000],'fama +8, moral +4'],fund:['Fundación',['Escuelita en tu barrio','Becas','Fundación continental'],[600000,2000000,8000000],'fama +10, capitán +8']};
 JA.comprar=function(g,k){

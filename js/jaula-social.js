@@ -1,7 +1,6 @@
 /* La Jaula · vida social, historias y lectura del partido */
 (function(){
 /* ---------- nota: los goles y asistencias pesan ---------- */
-JA.OPC.s.ko=-.12;JA.OPC.a.ko=-.30;JA.OPC.e.ko=-.36;
 JA.desglose=function(g,m,gana){
   const l=[['Base',6]],jug=+(m.nota-6).toFixed(2);l.push(['Tus decisiones (aciertos y fallos)',jug]);
   if(m.goles)l.push([`${m.goles} ${m.goles>1?'goles':'gol'}`,+(m.goles*.6).toFixed(2)]);
@@ -43,7 +42,6 @@ JA.cronica=function(g,r,m){
 };
 
 /* ---------- mensajes: cada quien escribe según lo que pasó ---------- */
-JA.QUIEN={mama:'Mamá',papa:'Papá',hermano:'Tu hermano',amigo:'Tu mejor amigo',pareja:'Alguien especial',agente:'Tu representante',mentor:'Director',rival:'Compañero'};
 const R=(t,e,re)=>[t,e,re];
 /* [id, quién, condición(g,c), texto, respuestas] · c = último partido */
 JA.MSJ=[

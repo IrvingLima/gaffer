@@ -174,3 +174,34 @@ button.persona{width:100%;background:none;border:0;border-bottom:1px solid var(-
 .rolof{font-weight:700;color:var(--gold)}.puja{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0}.puja>b{font:700 26px var(--display)}.puja small{color:var(--mute)}.puja em{font-style:normal}
 .cotiza{list-style:none;margin:0;padding:0}.cotiza li{display:flex;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}.cotiza i{font:700 16px var(--display);width:24px;font-style:normal}.cotiza span{flex:1;min-width:0}.cotiza small{display:block;font-size:11px;color:var(--mute)}.cotiza li.yo{background:var(--s3);border-left:4px solid var(--gold)}
 .tliga{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.tliga th,.tliga td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:center}.tliga th:first-child,.tliga td:first-child{width:24px}.tliga th:nth-child(2),.tliga td:nth-child(2){width:auto;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tliga th:nth-child(n+3),.tliga td:nth-child(n+3){width:36px}.tliga tr.mia{background:var(--s3)}.tliga td>*{vertical-align:middle}
+
+/* ---------- auditoría: estados, contraste, partido sin scroll y toques ---------- */
+header a{padding:12px 0}
+.col .btn.sm{min-height:44px}
+button:disabled,.col .btn:disabled{opacity:.4;filter:saturate(.3);cursor:default}
+.col button{transition:transform .15s,opacity .15s}.col button:active:not(:disabled){transform:scale(.96)}
+.portada,.heroe{--mute:#bcd6cf;--ink:#f3ecda;--line2:#ffffff40}
+.optc.on b::before,.hcell.on span::before,.subnav button.on::before,.seg3 button.on::before{content:"✓ "}
+.pie .restan{grid-column:1/-1;margin:0;text-align:center;font:600 13px var(--mono)}
+.jnav button{position:relative}.jnav .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font:700 11px/16px var(--mono);font-style:normal}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;min-height:0}label.btn:focus-within{outline:2px solid var(--gold)}
+body[data-v=semana] .heroe.bajo{min-height:150px}
+body[data-v=partido] header{padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:2px}
+body[data-v=partido] :is(.tk,.col>.vs){display:none}
+body[data-v=partido] .bug{margin:4px 0;padding:3px 10px}body[data-v=partido] .bug .mid b{font-size:24px}
+body[data-v=partido] .outcome{margin:4px 0;font-size:13px;padding:6px 10px}
+body[data-v=partido] .jugada{margin:4px 0;padding:8px}
+body[data-v=partido] .jugada .cancha{max-height:20vh}
+body[data-v=partido] .jugada .sit{margin:4px 0}body[data-v=partido] .jugada .sub{margin:2px 0;font-size:12px}
+body[data-v=partido] .jug{margin-top:5px;padding:5px 8px;min-height:48px}
+@media (min-width:900px){
+  .jnav{justify-content:center}.jnav button{flex:0 0 120px}
+  body[data-v=partido] #app{max-width:1040px}
+  body[data-v=partido] .jugada{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(9,auto) 1fr;column-gap:16px}
+  body[data-v=partido] .jugada>*{grid-column:2}
+  body[data-v=partido] .jugada .cancha{grid-column:1;grid-row:1/-1;max-height:60vh}
+}
+.atr-n,.hbs button{min-height:44px;min-width:44px}
+.jnav button:active,.velo .btn:active{transform:scale(.96)}
+.col:not(.in) .ofc{animation:none}
+body[data-v=partido] .outcome{min-height:3.6em}
