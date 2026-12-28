@@ -141,13 +141,15 @@ JA.jornada=function(g,rival,r){
 };
 JA.tabla_=g=>g.pro.liga.t.slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf);
 JA.pichichi=g=>g.pro.liga.goleadores.concat({n:g.nombre,club:g.pro.club.nombre,g:g.pro.liga.yo||0,yo:true}).sort((a,b)=>b.g-a.g).slice(0,6);
+/* por partido: el agente cobra, el nivel de vida cuesta y la fama paga */
+JA.flujo=g=>{const P=g.pro,bruto=P.sueldo*3,agente=Math.round(bruto*.1),gastos=Math.round(bruto*(.2+.05*(P.vida.casa+P.vida.coche))),marca=Math.round(Math.max(0,g.fama-30)*P.sueldo*.03);return {bruto,agente,gastos,marca,neto:bruto-agente-gastos+marca};};
 const _proTras=JA.proTras;
 /* en profesional los rivales aprietan más */
 const rival0=JA.proRival;
 JA.proRival=function(g){const o=rival0(g);o.rival+=8;o.n=JA.titular(g)?6:4;return o;};
 JA.proTras=function(g,r){
   const P=g.pro,k=P.cal[P.i];
-  P.dinero+=P.sueldo*3;JA.vida(g).dinero=P.dinero;
+  P.dinero+=JA.flujo(g).neto;JA.vida(g).dinero=P.dinero;
   if(k.liga)JA.jornada(g,k.liga,r);
   if(k.copa){if(r.gana&&k.n==='Copa · cuartos')P.cal.splice(Math.min(P.cal.length,P.i+3),0,{n:'Copa · semifinal',r:k.r+3,copa:1,tipo:'final'});
     else if(r.gana&&k.n==='Copa · semifinal')P.cal.splice(Math.min(P.cal.length,P.i+3),0,{n:'Copa · final',r:k.r+3,copa:1,tipo:'final'});}

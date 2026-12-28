@@ -147,6 +147,16 @@ JA.HISTORIAS=[
  D('mo6','agente','contrato','Un club extranjero te invita a entrenar una semana. Te perderías parte de la preparación.',[o('Ir',{fama:6,vision:1,control:1,dt:-6,fat:10},'Regresas hablando distinto y jugando mejor.'),o('Quedarte con tu equipo',{quim:8,mentor:10},'El grupo lo nota.')],g=>g.fama>=50&&g.partidos>=8),
  D('mo7','mama','avion','Primer mes lejos en {sede}: extrañas hasta el ruido de {ciudad}.',[o('Buscar comida de casa en la ciudad',{dinero:-60,animo:12,quim:4},'No sabe igual. Ayuda igual.'),o('Aprender el idioma con un compañero',{quim:10,vision:1},'Ya pides el balón sin gritar.'),o('Encerrarte a ver videos',{fat:-6,animo:-6},'La pantalla no abraza.')],g=>{const a=JA.acad(g.acad);return a&&JA.SEDE[a.slug][0]!==g.pais&&g.partidos>=1&&g.partidos<=10;}),
 ];
+/* hilos que dependen de lo que elegiste: cada respuesta abre un camino distinto */
+JA.HISTORIAS.push(
+ D('bo1','amigo','botines','{amigo} te pide que lo recomiendes para una prueba. Lleva un año sin entrenar en serio.',[o('Recomendarlo con tu nombre',{amigo:14,mentor:-3},'Ya está contando a todos que entra.'),o('Decirle que primero se ponga en forma',{amigo:-8,temple:2},'Tarda en contestar. «Está bien».'),o('Cambiar de tema',{amigo:-10},'Se da cuenta.')],g=>g.partidos>=4),
+ D('bo2a','amigo','telefono','{amigo} llegó tarde a la prueba que le conseguiste. En el club preguntan quién lo mandó.',[o('Dar la cara por él',{mentor:-8,amigo:18,temple:3},'Le dan otra fecha, a tu cuenta.'),o('Decir que casi no lo conoces',{mentor:4,amigo:-30,animo:-10},'Se entera. Deja de escribir.')],eligio('bo1',0,3)),
+ D('bo2b','amigo','balon','{amigo} te manda el video: cuarenta días entrenando a las seis. «¿Ahora sí?»',[o('Ahora sí, lo recomiendas',{amigo:22,animo:12},'Pasa la primera ronda y te llama llorando.'),o('«Un mes más»',{amigo:-4,temple:2},'«Eres peor que mi entrenador».')],eligio('bo1',1,4)),
+ D('bo2c','amigo','camiseta','{amigo} consiguió la prueba sin ti. Lo supiste por {mama}.',[o('Llamarlo y felicitarlo',{amigo:10,animo:4},'«Pensé que no te iba a importar».'),o('No decir nada',{amigo:-12},'Cada quien por su lado.')],eligio('bo1',2,4)),
+ D('ag1','agente','firma','{agente} trae una marca que paga hoy mismo y no explica bien qué vende.',[o('Firmar y cobrar',{dinero:2000,agente:10},'El dinero entra esa noche.'),o('Pedir el contrato y revisarlo',{agente:-8,temple:3},'La marca deja de contestar.')],g=>g.partidos>=6),
+ D('ag2a','agente','camara','La marca que firmaste sale en las noticias por estafa, con tu foto.',[o('Devolver el dinero y aclararlo',{dinero:-2000,fama:3,mentor:8},'Cuesta, pero el titular cambia.'),o('Guardar silencio',{fama:-10,mentor:-8,animo:-10},'La foto sigue circulando.')],eligio('ag1',0,4)),
+ D('ag2b','agente','trofeo','Una marca seria te busca: supo que no firmaste con los otros.',[o('Firmar',{dinero:3500,fama:6,agente:12},'Tu primer anuncio de verdad.'),o('Esperar una mejor',{ego:6,agente:-6},'{agente} suspira.')],eligio('ag1',1,4))
+);
 JA.DECIS.push(...JA.HISTORIAS);
 JA.textoD=(g,s)=>JA.txt(g,s).replace(/\{fatiga\}/g,Math.round(g.fat));
 /* las consecuencias primero; luego una escena nueva, nunca repetida. Si no hay nada que contar, no hay escena */

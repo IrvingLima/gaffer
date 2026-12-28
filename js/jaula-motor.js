@@ -41,7 +41,7 @@ JA.nuevo=function(o){
   const atr={};JA.ATR.forEach(a=>atr[a]=o.base?o.base[a]:50+JA.int(0,5));
   if(o.pos!=='POR')atr.porteria=30;
   const w=JA.POS[o.pos].armas[o.arma];atr[w[1]]+=8;atr[w[2]]+=8;
-  let libres=30;for(const [a,n] of Object.entries(o.extra||{})){const v=Math.max(0,Math.min(n,libres));atr[a]+=v;libres-=v;}
+  let libres=30+(o.legado||0);for(const [a,n] of Object.entries(o.extra||{})){const v=Math.max(0,Math.min(n,libres));atr[a]+=v;libres-=v;}
   const alto=JA.clamp(((o.altura||178)-178)/22,-1,1),def=o.pos==='POR'||o.pos==='DFC',ban=o.pos==='EXT'||o.pos==='LAT';
   atr.salto+=Math.round(alto*(def?12:6));atr.velocidad-=Math.round(alto*(ban?12:6));
   const masa=JA.clamp(((o.peso||72)-((o.altura||178)-106))/12,-1,1);atr.potencia+=Math.round(masa*4);atr.resistencia-=Math.round(masa*4);

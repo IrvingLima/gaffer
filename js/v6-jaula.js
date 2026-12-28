@@ -24,7 +24,7 @@
   beginCareer=function(idx,nombre,op,cb){
     const d=pend;
     return _begin.call(this,idx,nombre,op,function(){
-      if(d&&S.mgr){S.mgr.rep=Math.max(S.mgr.rep,Math.min(85,Math.round(d.fama*.8)));try{localStorage.removeItem(K);}catch(e){}pend=null;}
+      if(d&&S.mgr){S.mgr.rep=Math.max(S.mgr.rep,Math.min(85,Math.round(d.fama*.8+(d.titulos||0)*2+(d.premios||0))));try{localStorage.removeItem(K);}catch(e){}pend=null;}
       return cb&&cb.apply(this,arguments);
     });
   };

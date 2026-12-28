@@ -205,3 +205,7 @@ body[data-v=partido] .jug{margin-top:5px;padding:5px 8px;min-height:48px}
 .jnav button:active,.velo .btn:active{transform:scale(.96)}
 .col:not(.in) .ofc{animation:none}
 body[data-v=partido] .outcome{min-height:3.6em}
+.br u.ne{background:var(--mute)}
+.res{margin-right:6px}
+.outcome.ok~.jugada .cancha{animation:acierto .5s}.outcome.ko~.jugada .cancha{animation:fallo .4s}
+@keyframes acierto{40%{filter:brightness(1.35)}}@keyframes fallo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
