@@ -41,7 +41,7 @@ function mPlayer(pid){
    ${evolBlock(p)}
    ${typeof moraleHTML==='function'?moraleHTML(p):''}${typeof planHTML==='function'?planHTML(p):''}
    <div class="row" style="gap:12px;margin-bottom:8px"><div><div class="lbl">Nivel</div><div class="num" style="font-size:44px;line-height:1">${showOvr(p)}</div></div><div style="flex:1">${potBar(p)}</div></div>
-   <div class="kv"><span>Club</span><span>${cl}</span></div><div class="kv"><span>Contrato</span><b>30 jun ${p.ce+1}</b></div><div class="kv"><span>Salario</span><b>${s.e1===0||ctx!=='other'?EUR(p.w)+'/sem':'≈ '+EUR(wageOf({...p,ovr:midOvr(p),pot:midPot(p)}))+'/sem'}</b></div><div class="kv"><span>Valor</span><b>${ctx==='other'?'≈ ':''}${EUR(ctx==='other'?approxValue(p):valueOf(p))}</b></div>
+   <div class="kv"><span>Club</span><span>${cl}</span></div><div class="kv"><span>Contrato</span><b>${finC(p).join(' ')}</b></div><div class="kv"><span>Salario</span><b>${s.e1===0||ctx!=='other'?EUR(p.w)+'/sem':'≈ '+EUR(wageOf({...p,ovr:midOvr(p),pot:midPot(p)}))+'/sem'}</b></div><div class="kv"><span>Valor</span><b>${ctx==='other'?'≈ ':''}${EUR(ctx==='other'?approxValue(p):valueOf(p))}</b></div>
    ${ctx!=='other'?`<div class="kv"><span>Temporada</span><b>${p.ap} part. · ${p.g} goles</b></div><div class="kv"><span>Condición</span><span style="width:50%">${fitBar(p.fit)}</span></div>`:''}${p.inj?`<div class="kv"><span>Lesión</span><b class="bad">${p.inj} semanas</b></div>`:''}</div></div>
    ${ctx==='acad'?`<h3 style="margin-top:14px">Diagnóstico de crecimiento</h3>${devMult(p).parts.map(x=>`<div class="why ${x.v>=1.15?'good':x.v<0.9?'bad':''}">${esc(x.txt)}</div>`).join('')}`:''}
    <div class="row" style="margin-top:14px;gap:8px">${acts}</div>`,'wide');

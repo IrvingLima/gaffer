@@ -90,7 +90,7 @@ function setFinance(c){
   if(gateW>0.5*R){price*=0.5*R/gateW;gateW=0.5*R;}
   c.price0=Math.round(price*10)/10;c.price=c.price0;
   const rest=R-gateW;c.tv=Math.round(rest*0.5);c.sp=Math.round(rest*0.5);c.staffC=Math.round(W*0.04);
-  c.budget=Math.round(W*52*rnd(0.5,0.95)*[1.1,1,0.95,0.9][c.tier-1]/1e4)*1e4;
+  c.budget=Math.round(W*52*rnd(0.55,0.9)*[c.rep>=85?1.35:c.rep>=70?1:0.75,0.85,0.8,0.75][c.tier-1]/1e4)*1e4;
   c.wageCap=Math.round(W*1.12);
 }
 /* clase de agentes libres de cada verano: estrellas veteranas, jugadores sólidos, promesas liberadas y relleno */
@@ -199,7 +199,7 @@ function applyResult(lg,M){
     const c=S.clubs[cid],ids=new Set(L.xi.map(x=>x.p.id)),isU=cid===S.user;
     const mult=((c.ins&&c.ins.press)?1.35:(c.ins&&c.ins.low)?0.82:1)*((c.ins&&c.ins.tempo==='fast')?1.1:1)*(1-sAb(cid,'fit')*0.015);
     c.players.forEach(id=>{const p=S.players[id];if(!p)return;
-      if(ids.has(p.id)){p.ap++;p.lp=S.t;p.fit=clamp(p.fit-ri(8,14)*mult,15,100);}
+      if(ids.has(p.id)){p.ap++;p.lp=S.t;p.fit=clamp(p.fit-ri(8,14)*mult*(hasFx(p,'fis')?.72:1),15,100);}
       else if(L.bench.some(b=>b.id===p.id)&&isU&&p.h&&p.age<=21){p.ap++;p.lp=S.t;p.fit=clamp(p.fit-4,15,100);}
     });
   });
@@ -294,7 +294,7 @@ function weeklyTick(){
   S.clubs.forEach(c=>{
     const W=wageBill(c);let staff=c.staffC;
     if(c.id===S.user){staff=S.staff.hired.reduce((s,x)=>s+x.w,0)+academyCost();}
-    const inc=c.tv+c.sp+(c.id===S.user&&c.incRef?gateWeek(c):0);c.budget+=inc-W-staff+(c.id===S.user&&typeof facUpkeep==='function'&&S.fac&&S.fac.cid===c.id?commIncome(S.fac.comm.l)-facUpkeep():0);
+    const inc=c.tv+c.sp+(c.id===S.user&&c.incRef?gateWeek(c):0);{const net=inc-W-staff+(c.id===S.user&&typeof facUpkeep==='function'&&S.fac&&S.fac.cid===c.id?commIncome(S.fac.comm.l)-facUpkeep():0);if(c.id===S.user)c.caja=Math.round((c.caja||0)+net);else c.budget+=net;}
     c.players.forEach(id=>{const p=S.players[id];if(!p)return;
       if(p.inj>0)p.inj--;
       let rec=6+sAb(c.id,'fit')*0.6+(c.id===S.user&&typeof facL==='function'?(facL('medical')-3)*2:0);

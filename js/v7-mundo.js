@@ -7,7 +7,7 @@ const _pv=new Map();
 function slotValue(p,sp,grp){
   let m=_pv.get(p.id);const sig=(p.sp||'')+'|'+(p.alt||'').length+'|'+(p.ps||'').length;
   if(!m||m.p!==p||m.sig!==sig){m={p,sig,v:{}};_pv.set(p.id,m);if(_pv.size>60000)_pv.clear();}
-  const k=sp+grp;return m.v[k]!==undefined?m.v[k]:(m.v[k]=psBonus(p,grp)-posPen(p,sp));
+  const k=sp+grp;return m.v[k]!==undefined?m.v[k]:(m.v[k]=psBonus(p,grp,sp)-posPen(p,sp));
 }
 /* en el parón cuenta quién vuelve a tiempo para TU próximo partido, no quién falta hoy */
 let _nmT={t:-1,u:-1,v:0};

@@ -125,7 +125,7 @@ function endSeason(){
     const gateW=c.cap*clamp(0.42+c.rep/160,0.2,1)*c.price0*0.5,R=W*1.3,rest=Math.max(R-gateW,R*0.4);
     c.tv=Math.round(rest*0.5);c.sp=Math.round(rest*0.5);c.staffC=Math.round(W*0.04);c.wageCap=Math.round(W*1.12);
     if(c.budget<0)c.budget=0;
-    const cap=W*52*0.9;if(c.budget>cap)c.budget-=(c.budget-cap)*0.6;
+    const cap=W*52*1.5;if(c.budget>cap)c.budget-=(c.budget-cap)*0.6;
   });
   offseasonMarket(sum,cc=>!calOf(cc));
   // 6. AI managers: cese de los peores
@@ -265,6 +265,8 @@ function startCareer(cid,mgrName,opts){
   initClubForUser(false);
   S.clubs[cid].form=formationReport(cid)[0].fk;
   if(opts&&opts.diff)S.diff=opts.diff;S.diff=S.diff||'normal';
+  /* al llegar, nadie te entrega un club sin un euro para fichar */
+  S.clubs[cid].budget=Math.max(S.clubs[cid].budget,wageBill(S.clubs[cid])*52*.4);
   S.clubs[cid].budget=Math.round(S.clubs[cid].budget*dif().budget/1e4)*1e4;
   S.clubs[cid].wageCap=Math.round(wageBill(S.clubs[cid])*1.3);
   if(S.clubs[cid].phil==='fichajes'){S.clubs[cid].budget=Math.round(S.clubs[cid].budget*1.15/1e4)*1e4;S.clubs[cid].wageCap=Math.round(S.clubs[cid].wageCap*1.1);}

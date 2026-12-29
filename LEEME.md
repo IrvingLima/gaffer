@@ -1,6 +1,13 @@
-# Gaffer — Modo Carrera (v7.40)
+# Gaffer — Modo Carrera (v7.50)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras de carrera** para jugar partidas simultáneas.
+
+## Novedades de la 7.50
+- **Economía de modo carrera:** curva de precios nueva, caja del club separada del presupuesto de fichajes, reparto de la directiva en invierno y al empezar temporada, y valor de plantilla por temporada (`js/v9-mercado.js`).
+- **Fichajes:** interés real del jugador, cláusulas de rescisión, papel prometido (y reclamado si no se cumple), libres que bajan sus pretensiones con los días y pruebas de una semana. Pantallas nuevas en `js/v9-vistas.js`.
+- **Cantera y staff:** hornadas con talento diferencial, generación dorada y comparación directa con tu staff.
+- **Habilidades:** 54 estilos por posición en Gaffer (con estilo insignia desde 82) y 119 en La Jaula, 43 de ellas exclusivas de una posición.
+- **La Jaula:** motor de duelos (`js/jaula-duelo.js`), pantallas (`js/jaula-campo.js`), sueño y capítulos (`js/jaula-historia.js`), uno contra uno, La Torre y un rival para toda la carrera.
 
 ## Qué incluye
 - **20 países con liga (80 divisiones, 1.388 clubes, ~35.000 jugadores) y 118 naciones para ojear (Japón, China, Australia, Sudáfrica, Canadá, Suecia…).** Europa (España, Inglaterra, Alemania, Italia, Francia, Portugal, Rusia, Países Bajos, Turquía, Bélgica, Escocia, Austria, Suiza, Dinamarca, Polonia, Grecia) y América con temporada de año natural (Brasil, Argentina, México, EE. UU.). Cada país tiene 4 divisiones, copa nacional, ventanas de fichajes de fechas reales y, los europeos, plazas continentales.

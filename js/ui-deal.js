@@ -98,7 +98,7 @@ function mCounter(mid){
 }
 function mRenew(pid){
   const p=S.players[pid],O=UI.renewO,ask=renewAsk(p);
-  return modalShell('Renovar a '+p.name,`${playerHead(p)}<div class="dbud"><div><span class="sub">Cobra hoy</span><b>${EXACT(p.w)}/sem</b></div><div><span class="sub">Contrato hasta</span><b>30 jun ${p.ce+1}</b></div></div>
+  return modalShell('Renovar a '+p.name,`${playerHead(p)}<div class="dbud"><div><span class="sub">Cobra hoy</span><b>${EXACT(p.w)}/sem</b></div><div><span class="sub">Contrato hasta</span><b>${finC(p).join(' ')}</b></div></div>
    ${moneyBox('rn','Nuevo salario semanal',{unit:'por semana',chips:[['Lo que pide',ask],['Actual',p.w],['+10 %',ask*1.1]]})}
    <div class="money"><div class="row spread"><label>Años que se añaden</label></div><div class="seg">${[1,2,3,4,5].map(v=>`<button class="${O.years===v?'on':''}" data-act="ryears" data-v="${v}">+${v}</button>`).join('')}</div></div>
    <div class="why">${traitOf(p)==='Ambicioso'?'Es ambicioso: pide una mejora. ':''}Pide al menos <b>${EXACT(ask)}/sem</b>.</div><div id="rnmeter">${wageMeter(O.wage,p.w)}</div>

@@ -50,7 +50,7 @@ function lineup(cid,useOut){
   const xi=SL.map((sp,i)=>{const p=slots[i],grp=grpOf(i);
     if(!p)return {p:{id:-1-i,name:'—',pos:grp,ovr:40,fit:100,a:[40,40,40,40,40,40],ps:[]},slot:grp,spos:sp,lat:2,e:40,pen:99,idx:i};
     const forced=p._forced;delete p._forced;const pen=forced?14:posPen(p,sp);
-    return {p,slot:grp,spos:sp,lat:SPLAT[sp]!==undefined?SPLAT[sp]:2,e:eff(p)-pen+psBonus(p,grp),pen,idx:i,fixed:!!(fix[i]&&fix[i]===p.id)};});
+    return {p,slot:grp,spos:sp,lat:SPLAT[sp]!==undefined?SPLAT[sp]:2,e:eff(p)-pen+psBonus(p,grp,sp),pen,idx:i,fixed:!!(fix[i]&&fix[i]===p.id)};});
   return {xi,bench:pl.filter(p=>!used.has(p.id)).sort((a,b)=>eff(b)-eff(a)).slice(0,9),form:fk};
 }
 /* compara todos los sistemas con tu plantilla: fuerza total y cuántos juegan en su posición natural */
@@ -85,7 +85,7 @@ function ratings(cid,L,home,mod){
   return r;
 }
 function weightedShooter(xi){
-  const w={FWD:6,MID:2.5,DEF:0.8,GK:0.02},ws=xi.map(x=>w[x.slot]*Math.pow(x.p.ovr/60,2)*(1+0.12*((x.p.ps||[]).filter(k=>k==='definicion'||k==='canon').length)));
+  const w={FWD:6,MID:2.5,DEF:0.8,GK:0.02},ws=xi.map(x=>w[x.slot]*Math.pow(x.p.ovr/60,2)*(1+0.12*((x.p.ps||[]).filter(k=>PLAYSTYLES[k]&&PLAYSTYLES[k].fx==='fin').length)));
   let t=ws.reduce((a,b)=>a+b,0),r=Math.random()*t;
   for(let i=0;i<xi.length;i++){r-=ws[i];if(r<=0)return xi[i].p;}
   return xi[xi.length-1].p;
@@ -155,7 +155,7 @@ function shotOutcome(M,m,home,sh,xg,q,O,mod){
 function keyOptions(M){
   const k=M.keyPending,home=k.home,O=home?M.ar:M.hr,sh=(home?M.H:M.A).xi.find(x=>x.p.id===k.sh).p;
   if(k.mine){
-    const fin=(sh.ps||[]).some(x=>x==='definicion'||x==='canon'),gk=O.gk;
+    const fin=hasFx(sh,'fin'),gk=O.gk;
     return {kind:'att',sh,txt:`${sh.name} se planta ante el área con una ocasión clara (xG ${k.xg.toFixed(2)}).`,opts:[
       {k:'shoot',l:'Rematar ya',h:fin?'Es un finalizador nato.':'La opción directa.',on:1,g:1+(fin?0.1:0)-(gk>=76?0.08:0)},
       {k:'pass',l:'Buscar el pase',h:gk>=76?'El portero rival es muy bueno: mejor ceder.':'Menos tiros, más calidad.',on:0.85,g:1.18+(gk>=76?0.06:0)},

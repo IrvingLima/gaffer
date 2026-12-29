@@ -20,8 +20,8 @@ function trainStaff(id){
   const s=S.staff.hired.find(x=>x.id===id),c=userClub();if(!s)return 'No disponible.';
   if(s.trained===userYear())return 'Ya hizo un curso esta temporada.';
   if(s.ab>=staffCap(c))return `En ${c.tier}ª división el tope es ${staffCap(c)}.`;
-  if(c.budget<trainCost(s))return 'Presupuesto insuficiente.';
-  c.budget-=trainCost(s);s.ab++;if(s.ja){s.ja=Math.min(20,s.ja+1);s.jp=Math.min(20,s.jp+1);}s.trained=userYear();s.w=Math.round(s.w*1.07/10)*10;return null;
+  if(fondos(c)<trainCost(s))return 'El club no tiene dinero para el curso.';
+  pagar(c,trainCost(s));s.ab++;if(s.ja){s.ja=Math.min(20,s.ja+1);s.jp=Math.min(20,s.jp+1);}s.trained=userYear();s.w=Math.round(s.w*1.07/10)*10;return null;
 }
 /* efecto real del nivel, en números */
 function staffFx(s){
@@ -60,8 +60,8 @@ function facUpgrade(k){
   if(f.end)return 'Ya está en obras.';if(f.l>=5)return 'Nivel máximo.';
   if(Object.keys(FAC).filter(x=>S.fac[x].end).length>=2)return 'Máximo dos obras a la vez.';
   if(c.board<35)return 'La directiva no autoriza obras con tan poca confianza.';
-  const cost=facCost(k,f.l);if(c.budget<cost)return 'Presupuesto insuficiente ('+EUR(cost)+').';
-  c.budget-=cost;f.end=S.t+facWeeks(k,f.l)*7;news(`Comienzan las obras: ${FAC[k].nm}.`,'n');return null;
+  const cost=facCost(k,f.l);if(fondos(c)<cost)return 'El club no puede pagar la obra ('+EUR(cost)+').';
+  pagar(c,cost);f.end=S.t+facWeeks(k,f.l)*7;news(`Comienzan las obras: ${FAC[k].nm}.`,'n');return null;
 }
 function facTick(){
   if(!S.fac||S.fac.cid!==S.user)return;const c=userClub();

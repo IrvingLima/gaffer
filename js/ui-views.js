@@ -189,7 +189,7 @@ function vTeam(){
     ${UI.f.cards?`<div class="fcs">${pl.map(p=>fcard(p,{tag:xi.has(p.id)?'<span class="chip acc">XI</span>':'',extra:p.inj?`lesión ${p.inj}s`:''})).join('')}</div>`:
     `<div class="scroll"><table><tr><th>Pos</th><th>Jugador</th><th class="n">Edad</th><th class="n">Nivel</th><th class="n">Pot.</th><th>Cond.</th><th class="n">Part.</th><th class="n">G</th><th class="n">Contrato</th></tr>
     ${pl.map(p=>`<tr class="click" data-act="player" data-id="${p.id}"><td>${posTag(p.pos,p)}</td><td><div class="pname"><b>${esc(p.name)} ${xi.has(p.id)?'<span class="chip acc">XI</span>':''}${p.h?' <span class="chip gold">Cantera</span>':''}${p.lock?` <span class="chip">${p.lock==='start'?'Titular':'Descanso'}</span>`:''}${p.tl?' <span class="chip info">En venta</span>':''}</b><span class="sub">${flag(p.nat,11)} ${p.nat} · ${traitOf(p)}${p.inj?` · <span class="bad">Lesión ${p.inj} sem</span>`:''}</span></div></td>
-    <td class="n">${p.age}</td><td class="n">${ovrChip(p)}</td><td class="n mute">${p.pot}</td><td style="min-width:70px">${fitBar(p.fit)}</td><td class="n">${p.ap}</td><td class="n">${p.g}</td><td class="n ${p.ce<=expY(p)?'warn':''}">${p.ce+1}</td></tr>`).join('')}</table></div>`}
+    <td class="n">${p.age}</td><td class="n">${ovrChip(p)}</td><td class="n mute">${p.pot}</td><td style="min-width:70px">${fitBar(p.fit)}</td><td class="n">${p.ap}</td><td class="n">${p.g}</td><td class="n ${p.ce<=expY(p)?'warn':''}">${finC(p)[1]}</td></tr>`).join('')}</table></div>`}
     <p class="sub" style="margin-bottom:0">Toca un jugador para ver su ficha, renovar, vender o fijar su rol.</p></div>`;
     h+=trainReportHTML();
   }else if(UI.sub.team==='lineup'){
@@ -208,7 +208,7 @@ function vTeam(){
     const pl=c.players.map(i=>S.players[i]).sort((a,b)=>a.ce-b.ce||b.ovr-a.ovr),W=wageBill(c);
     h+=`<div class="grid g3 keep"><div class="stat"><div class="lbl">Masa salarial</div><div class="num" style="font-size:24px">${EUR(W)}</div></div><div class="stat"><div class="lbl">Límite directiva</div><div class="num" style="font-size:24px">${EUR(c.wageCap)}</div></div><div class="stat"><div class="lbl">Expiran</div><div class="num">${pl.filter(p=>p.ce<=expY(p)).length}</div></div></div>
     <div class="panel"><div class="hd"><h2>Contratos</h2><span class="sub">Los contratos terminan el 30 de junio</span></div><div class="scroll"><table><tr><th>Jugador</th><th class="n">Salario/sem</th><th class="n">Termina</th><th class="n">Valor</th><th></th></tr>
-    ${pl.map(p=>`<tr><td><div class="club">${posTag(p.pos,p)}<span><b>${esc(p.name)}</b> <span class="sub">${p.age} · ${p.ovr}</span></span></div></td><td class="n">${EUR(p.w)}</td><td class="n ${p.ce<=expY(p)?'warn':''}">30 jun ${p.ce+1}</td><td class="n">${EUR(valueOf(p))}</td><td class="n"><button class="btn xs ${p.ce<=expY(p)?'pri':''}" data-act="renew" data-id="${p.id}">Renovar</button></td></tr>`).join('')}</table></div></div>`;
+    ${pl.map(p=>`<tr><td><div class="club">${posTag(p.pos,p)}<span><b>${esc(p.name)}</b> <span class="sub">${p.age} · ${p.ovr}</span></span></div></td><td class="n">${EUR(p.w)}</td><td class="n ${p.ce<=expY(p)?'warn':''}">${finC(p).join(' ')}</td><td class="n">${EUR(valueOf(p))}</td><td class="n"><button class="btn xs ${p.ce<=expY(p)?'pri':''}" data-act="renew" data-id="${p.id}">Renovar</button></td></tr>`).join('')}</table></div></div>`;
   }
   return h;
 }

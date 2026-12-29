@@ -202,7 +202,7 @@ function renewPlayer(pid,wage,years){
   const p=S.players[pid],ask=renewAsk(p),c=userClub();
   if(wage<ask*0.97)return `Pide al menos ${EXACT(ask)}/sem para renovar.`;
   if(wageBill(c)-p.w+wage>wageLimit(c)*1.04)return 'Supera el límite salarial de la directiva.';
-  p.w=wage;p.ce=Math.max(p.ce,S.Y)+years;p.remind=0;delete p.letGo;cleanMsgs();news(`${p.name} renueva hasta ${p.ce+1}.`,'n');return null;
+  p.w=wage;p.ce=Math.max(p.ce,expY(p))+years;p.remind=0;delete p.letGo;cleanMsgs();news(`${p.name} renueva hasta ${finC(p)[1]}.`,'n');return null;
 }
 function releasePlayer(pid){
   const c=userClub(),p=S.players[pid];if(!p||!c.players.includes(pid))return 'Ese jugador no es tuyo.';

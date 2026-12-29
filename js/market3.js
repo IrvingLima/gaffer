@@ -82,11 +82,11 @@ function aiFreeSignings(max){
     if(p.fa==null)p.fa=S.t;
     const days=S.t-p.fa,grace=p.fc==='star'||p.ovr>=80?21:7;
     if(days<grace)continue;
-    if(Math.random()>clamp((p.ovr-48)/110+days/600,0.03,0.45))continue;
+    if(Math.random()>clamp((p.ovr-48)/110+days/600,0.03,p.ovr>=75&&days>=75?0.9:0.45))continue;
     for(let k=0;k<60;k++){
       const c=pick(S.clubs);if(c.id===S.user)continue;
       if(!clubWants(c,p,posCount(c)))continue;
-      if(p.ovr>=75){if(good<=FREE_GOOD)break;good--;}
+      if(p.ovr>=75){if(good<=FREE_GOOD&&days<75)break;good--;}
       signFree(p,c);done++;break;
     }
   }

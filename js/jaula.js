@@ -104,7 +104,7 @@ const TABS=[['celda','Academia','M3 11l9-7 9 7v9H3z'],['partido','Partido','M12 
 const rail=()=>`<nav class="jnav">${TABS.map(([k,n,d])=>`<button data-a="tab" data-v="${k}" class="${TAB===k?'on':''}"${TAB===k?' aria-current="page"':''}><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${k==='vida'&&G&&JA.soc(G).buzon.length?`<em class="badge">${JA.soc(G).buzon.length}</em>`:''}<span>${G&&G.pro&&k==='celda'?'Club':G&&G.pro&&k==='ranking'?'Liga':n}</span></button>`).join('')}</nav>`;
 const posTxt=()=>`#${JA.rankPos(G)} de ${JA.POS[G.pos].cupo} ${JA.POS[G.pos].pl}`;
 function hud(){
-  if(!G||['inicio','fuera','crear','ajustes','partido','pruebas','informe','mini','ofertas','firma','retofin'].includes(V.t))return '';
+  if(!G||['inicio','fuera','crear','ajustes','partido','pruebas','informe','mini','uno','retar','ofertas','firma','retofin'].includes(V.t))return '';
   const P=G.pro,a=JA.acad(G.acad);
   return `<div class="hud">${P?escudo(P.club,44):a?acEsc(a.slug,44):''}<div><b>${esc(G.nombre)}</b><small>#${G.num} · ${esc(JA.rolN(G))}</small><small>Media <b class="gold">${JA.media(G)}</b></small></div>
   <div class="rk">${P?`<b>${P.edad}</b><small>años · temp. ${P.temp}</small>`:`<b>#${JA.pos(G,'acad')}</b><small>${a?`${JA.CONT[a.cont]} #${num(JA.pos(G,'cont'))} · Global #${num(JA.pos(G,'global'))}`:posTxt()}</small>`}</div></div>
@@ -145,7 +145,7 @@ function vCrear(){
     +card(`Reparte tus puntos · quedan <span class="gold">${restan()}</span>`,atrs.map(a=>{const x=JA.influye(g,a),abierto=F.ver===a;
       return `<div class="atr ${x.clave?'clave':''}"><button type="button" class="atr-n" data-a="ver" data-v="${a}" aria-expanded="${abierto}">${JA.ATRN[a]}${x.clave?' <i>clave</i>':''}</button><div class="bar ${g.atr[a]>=65?'':g.atr[a]>=55?'mid':'low'}"><i style="width:${g.atr[a]}%"></i></div><b class="num">${g.atr[a]}</b>${btn('−','menos',a,'sm')}${btn('+','mas',a,'sm')}
       ${abierto?`<div class="atr-d">${JA.ATRI[a]}<br>${x.jugadas.length?`<b>Decide en tus jugadas:</b> ${x.jugadas.slice(0,3).map(esc).join(' · ')}`:'Casi no aparece en tus jugadas.'}${x.armas.length?`<br><b>Alimenta las armas:</b> ${x.armas.join(', ')}`:''}</div>`:''}</div>`;}).join('')+'<p class="sub">Toca el nombre de un atributo para ver en qué influye.</p>');}
-  if(k===3){const p=JA.POS[g.pos],ini=JA.iniciales(g.pos),h0=JA.hab(F.hab)||ini[0];F.hab=h0.id;
+  if(k===3){const p=JA.POS[g.pos],ini=JA.iniciales(g.pos,F.rol),h0=ini.find(x=>x.id===F.hab)||ini[0];F.hab=h0.id;
     h=card('Tu primera habilidad',`<div class="hgrid">${ini.map(x=>`<button type="button" class="hcell ${x.id===h0.id?'on':''}" data-a="fhab" data-v="${x.id}" aria-pressed="${x.id===h0.id}">${insignia(x,x.id===h0.id?0:0,50)}<span>${x.n}</span></button>`).join('')}</div>
       <div class="hdet"><b>${h0.n}</b><p>${JA.desc(h0,0)}</p><p class="sub">Plata desde media 68: ${JA.desc(h0,1)}. Oro desde 80: ${JA.desc(h0,2)}.</p></div><p class="sub">Las demás se ganan entrenando, jugando o por talento natural. Para tu posición hay ${JA.paraMi(g).length}.</p>`)
     +card('Tu arma',az(p.armas.map((a,i)=>[a,i]),x=>x[0][0]).map(([a,i])=>opcion(F.arma===i,'farma',i,`${icono(['Tiro','Físico','Mente'][i],18)} ${a[0]}`,`<small>${JA.ATRN[a[1]]} y ${JA.ATRN[a[2]]} +8 · reto: ${a[3]}</small>`)).join(''))
@@ -160,13 +160,13 @@ function vCrear(){
 
 /* ---------- hub ---------- */
 function vCelda(){
-  if(G.pro)return vClub();
+  if(G.pro)return vClub()+cardDuelos()+cardSueno();
   const o=JA.rivalDe(G),P=G.pro,a=JA.acad(G.acad),metas=JA.metasCerca(G).slice(0,2),an=JA.animo(G);
   return msg(V.msg)+heroe([a&&`academia-${a.slug}`,`fase-${G.fase}`].filter(Boolean),{cls:'bajo',escudo:P?escudo(P.club,62):a?acEsc(a.slug,62):'',dato:String(JA.media(G)),label:P?esc(P.club.nombre):a?a.nombre:'El Sótano',sub:a&&!P?esc(JA.sede(a.slug)):''})
     +card(P?'Siguiente partido':G.sotano?'El Sótano':`Fase ${G.fase} · ${JA.FASES[G.fase]}`,`<div class="cartel">${a&&!P?acEsc(G.acad,46):''}<i>VS</i>${o.vs?acEsc(o.vs,46):objeto('balon',46)}</div><p class="sit c2">${esc(o.titulo)}</p>`
       +(G.sotano?`<p class="s">${esc(G.club.nombre)}</p>`+JA.metas(G).map(m=>`<div class="obj ${m[2]?'si':''}"><span>${m[0]}</span><b>${m[1]}</b></div>`).join(''):'')
       +btn(G.bloques<JA.bloques(G)?`Planear semana (${JA.bloques(G)-G.bloques} libres)`:'Semana completa','tab','semana')+btn('Jugar partido','tab','partido','pri wide'))
-    +card('Tu progreso',metas.map(meta).join('')+`<div class="kv"><span>Ánimo</span><b>${an} · ${animoTxt(an)}</b></div>`+btn('Ver todo mi progreso','verProg','','wide'))
+    +cardDuelos()+cardSueno()+card('Tu progreso',metas.map(meta).join('')+`<div class="kv"><span>Ánimo</span><b>${an} · ${animoTxt(an)}</b></div>`+btn('Ver todo mi progreso','verProg','','wide'))
     +(P?'':ticker(G.ticker))+tarjeta()+(P||G.sotano||!a?'':card('Tu academia',fichaAcademia(a))+perks());
 }
 function fichaAcademia(a){return `<div class="of">${acEsc(a.slug,64)}<div><b class="sincrest">${a.nombre}</b><small>${JA.CONT[a.cont]} · ${a.filo}</small></div></div><div class="obj si"><span>Bonus</span><b>${JA.bonusTxt(a)}</b></div><div class="obj no"><span>Precio</span><b>${JA.precioTxt(a)}</b></div><p class="s">${JA.sede(a.slug)} · Director: ${a.director}.</p>`;}
@@ -233,24 +233,14 @@ function marcador(m){
   +ticker([`${m.titulo}: ${a}-${b}`,...(G.pro?[`${G.pro.club.nombre} en juego`]:G.ticker.slice(0,3)),`Con ${m.comp} · enfrente ${m.enf}`,...(m.vs?[`Enfrente: ${JA.acad(m.vs).nombre}`]:[])])+(m.vs?`<div class="vs">${acEsc(G.acad,48)}<span>contra</span>${acEsc(m.vs,48)}</div>`:'');
 }
 const objetivos=m=>`<div class="objs">${m.objs.map(k=>`<div class="obj ${JA.OBJ[k][1](G,m)&&m.i?'si':''}"><span>${JA.OBJ[k][0]}</span></div>`).join('')}</div>`;
-function vPartido(){
-  const m=V.m;
-  if(m.i>=m.n)return marcador(m)+card('Pitazo final',`<p>${esc(m.hist[m.n-1].txt)}</p>${btn(m.tipo==='prueba'?'Ver informe':'Ver resultado','final','','pri lg wide')}`);
-  const s=JA.sit(G,m),r=JA.radar(G,m),h=m.huecos[m.i],ult=m.hist[m.i-1];
-  const nombres={s:s[2],a:s[3],e:s[4]},rep=m.rep>=2?m.ult:'';
-  const pista=r===0?'':r===1?`Radar: hay hueco para ${h[0]==='s'?'lo seguro':h[0]==='a'?'tu arma':'el ego'}… o eso parece.`:`Radar: hueco en «${nombres[h[0]]}», cerrado «${nombres[h[1]]}».`;
-  const ops=['s','a','e'].map((k,i)=>{const especial=k==='e'&&G.ego>=60,bono=JA.bonoJugada(G,m,s,k),p=Math.round(JA.prob(G,m,k,r<2)/5)*5;
-    return `<button type="button" class="jug op-${k} ${especial?'sp':''}" data-a="opcion" data-v="${k}"><i>${'ABC'[i]}</i><span><b>${esc(nombres[k])}</b><small>${especial?'Especial de ego':JA.OPC[k].n}${bono?` · <em>${JA.detalleHab(G,m,s,k).map(x=>x[0].n).join(' + ')} +${bono}%${bono>=18?' (tope)':''}</em>`:''}${rep===k?' · te están leyendo':''}</small><small class="premio">Sale: ${k==='s'&&s[5]==='gol'?'posible asistencia · ':k!=='s'&&s[5]==='gol'?'<em>GOL</em> · ':k!=='s'&&s[5]==='asistencia'?'<em>asistencia</em> · ':''}nota +${(JA.OPC[k].ok+(especial?.15:0)+(k!=='s'&&s[5]==='gol'?.6:k!=='s'&&s[5]==='asistencia'?.45:0)).toFixed(2)}${k==='e'?' · ego +8 · ranking +6':''} <br>Falla: nota −${Math.abs(JA.OPC[k].ko).toFixed(2)}${k==='e'?' · ego −5 · ranking −2':''}</small></span><u style="--p:${p}">${r===2?'':'≈'}${p}%</u></button>`;}).join('');
-  return marcador(m)+(ult?`<p class="outcome ${ult.ok?'ok':'ko'}">${esc(ult.txt)}${m.tipo==='prueba'&&ult.p!=null?`<small class="porq">${ult.ok?'Salió':'No salió'}: tenías ${ult.p}% de que saliera (depende de tu ${JA.ATRN[ult.atr].toLowerCase()}).</small>`:''}</p>`:`<p class="outcome">${m.lesion?'Llegas tocado por la fatiga: juegas con molestias.':'Rueda el balón.'}</p>`)
-  +`<section class="panel jugada ${m.trance>0?'trance':''}">${cancha(G,s,r===2?h:null)}${JA.caliente(m)?'<p class="caliente">Momento decisivo: lo que hagas pesa doble en la crónica</p>':''}${JA.racha(m)>=2?`<p class="enracha">En racha: +${Math.min(9,JA.racha(m)*3)}% en tus jugadas</p>`:''}<p class="sit">${esc(s[0])}</p><p class="sub">Jugada ${m.i+1} de ${m.n} · decide tu ${JA.ATRN[s[1]].toLowerCase()} (${G.atr[s[1]]})${m.trance>0?' · TRANCE':''}</p>${pista?`<p class="rad">${esc(pista)}</p>`:''}${ops}</section>`+(m.tipo==='prueba'?`<p class="sub c2">El % es la probabilidad de que salga. No es un reto de reflejos: eliges el riesgo.</p>`+btn('↺ Reiniciar visoría','reiniciaV','','reinicia'):objetivos(m));
-}
+const vPartido=()=>vDuelo();
 function vResultado(){
   const r=V.r,d=r.antes-r.despues;
   return heroe(['partido-noche'],{cls:r.gana?'gana':'',dato:`${r.mio} – ${r.suyo}`,label:r.gana?'Victoria':r.empate?'Empate':'Derrota',sub:esc(r.titulo)})+card('Tu partido',`<div class="rnota"><div class="aro" style="--p:${r.nota*10}"><div><b>${r.nota}</b><small>nota</small></div></div><p class="cronica">${r.cronica?`«${esc(r.cronica)}»`:esc(r.titulo)}</p></div>
     <div class="rtres"><div><b>${r.goles}</b><small>${r.goles===1?'gol':'goles'}</small></div><div><b>${r.asis}</b><small>${r.asis===1?'asistencia':'asistencias'}</small></div><div><b>${r.exitos}</b><small>${r.exitos===1?'jugada ganada':'jugadas ganadas'}</small></div></div>
     ${r.partes?`<details class="plegable"><summary>Cómo sale tu ${r.nota}</summary><div class="desg">${r.partes.filter(x=>x[1]).map((x,i)=>`<div class="kv"><span>${x[0]}</span><b class="${x[1]<0?'bad':i?'good':''}">${i?(x[1]>0?'+':'−'):''}${Math.abs(x[1]).toFixed(1)}</b></div>`).join('')}</div></details>`:''}
     ${r.habs&&r.habs.length?`<details class="plegable"><summary>${r.habs.length} habilidad${r.habs.length>1?'es':''} en acción</summary>${r.habs.map(x=>`<div class="kv"><span>${JA.hab(x.id).n} · ${x.u} jugada${x.u>1?'s':''}</span><b class="good">+${Math.round(x.p/x.u*100)}%</b></div>`).join('')}</details>`:''}`
-    +r.objs.map(o=>`<div class="obj ${o[1]?'si':'no'}"><span>${o[0]}</span><b>${o[1]?'cumplido':'fallado'}</b></div>`).join('')
+    +(r.duelos?`<div class="kv"><span>Duelos ganados</span><b>${r.duelos[0]} de ${r.duelos[1]}</b></div>`:'')+(r.nem?`<p class="msg">${esc(r.nem)}</p>`:'')+r.objs.map(o=>`<div class="obj ${o[1]?'si':'no'}"><span>${o[0]}</span><b>${o[1]?'cumplido':'fallado'}</b></div>`).join('')
     +(G.pro?'':`<p class="sit c2">Ranking ${d>0?'sube '+d:d<0?'baja '+-d:'sin cambio'}</p><div class="count" data-de="${r.antes}" data-a="${r.despues}">#${r.antes}</div>`)+(r.nuevas&&r.nuevas.length?`<div class="lbl">Habilidad nueva</div>${r.nuevas.map(id=>{const h=JA.hab(id);return `<div class="of nueva">${insignia(h,JA.tier(G),64)}<div><b>${h.n}</b><small>${JA.desc(h,JA.tier(G))}</small></div></div>`;}).join('')}`:'')+(r.cambios&&r.cambios.length?`<div class="lbl">Qué cambió</div><div class="chips">${r.cambios.map(([n,v])=>`<span class="chip ${v>0?'bien':'mal'}">${n} ${v>0?'+':'−'}${Math.abs(v)}</span>`).join('')}</div>`:'')+(r.mensajes?`<p class="msg">${r.mensajes>1?r.mensajes+' mensajes nuevos':'Un mensaje nuevo'} en Vida.</p>`:'')+btn('Seguir','seguirR','','pri wide'));
 }
 
@@ -322,6 +312,8 @@ function vista(){
   case 'evento':{const e=JA.EVENTOS[V.cat][V.i];return card({conv:'Convivencia',rival:'Rivalidad',presion:'Presión',prensa:'Prensa y redes',vida:'Cuerpo y familia',pro:'Vestidor'}[V.cat],`<p class="sit">${esc(JA.textoEv(V,e.t))}</p>${e.o.map((o,i)=>btn(esc(JA.textoEv(V,o[0])),'evento',i)).join('')}`);}
   case 'prensa':{const [q,...o]=JA.PRENSA[V.i].split('|');return card('Rueda de prensa',`<p class="sit">${q}</p>${o.map((x,i)=>btn(x.split('>')[0],'prensa',i)).join('')}`);}
   case 'partido':return vPartido();
+  case 'uno':return vUno();
+  case 'retar':return vRetar();
   case 'resultado':return vResultado();
   case 'robo':return card('Duelo ganado',`<p class="sit">Elige a quién te llevas.</p>${V.op.map(n=>{const x=JA.rival(G,n);return btn(`<b>${esc(n)} «${esc(x.apodo)}»</b><small>${JA.POS[x.pos].n} · química ${x.quim} · ${JA.relacion(x)}</small>`,'robar',n);}).join('')}`);
   case 'subasta':return vSubasta();
@@ -329,7 +321,7 @@ function vista(){
   case 'balance':{const r=V.resumen;return msg(r.msg)+card('Fin de temporada',`<div class="obj"><span>Partidos</span><b>${r.st.pj}</b></div><div class="obj"><span>Goles · asistencias</span><b>${r.st.g} · ${r.st.a}</b></div><div class="obj"><span>Nota media</span><b>${r.st.nota}</b></div><div class="obj"><span>Liga</span><b>${r.puesto}º</b></div><div class="obj ${r.sube>=0?'si':'no'}"><span>Media</span><b>${r.sube>=0?'+':''}${r.sube}</b></div>${r.titulos.map(t=>`<div class="obj si"><span>${esc(t)}</span></div>`).join('')}${r.gala?'':btn('Seguir','seguirB','','pri wide')}`)+(r.gala?card(`Balón de Oro · quedaste ${r.gala.pos}º`,`<ol class="cotiza">${r.gala.top.concat(r.gala.pos>10?[r.gala.yo]:[]).map((x,i)=>`<li class="${x.yo?'yo':''}"><i>${x.yo?r.gala.pos:i+1}</i>${escudo({slug:x.slug,nombre:x.club},26)}<span class="sincrest">${esc(x.n)}<small>${x.ap&&!x.yo?`«${esc(x.ap)}», de tu generación · `:''}${esc(x.club)} · media ${x.m} · nota ${x.nota}</small></span><b>${x.g} G</b></li>`).join('')}</ol>${btn('Seguir','seguirB','','pri wide')}`):'');}
   case 'invierno':return rotulo('EN','Mercado de invierno')+card('Te quieren ya',`<p class="s">Si firmas, te vas hoy: terminas el curso allá. Tus goles cuentan; la tabla es la de tu nuevo club.</p>`+V.ofertas.map((o,i)=>oferta(o,i,btn('Fichar ahora','ficharInv',i))).join('')+btn(`Seguir en ${esc(G.pro.club.nombre)}`,'quedarse','','pri wide'));
   case 'mercado':return card('Mercado',`<p class="s">Tu agente puede pedir una mejora por oferta. Pedir de más puede costarla.</p>`+V.ofertas.map((o,i)=>o.caida?oferta(o,i,''):oferta(o,i,(o.pedido?'':`<div class="g3">${btn('+ sueldo','neg',i+':sueldo','mini')}${btn('+ minutos','neg',i+':minutos','mini')}${btn('Cláusula','neg',i+':clausula','mini')}</div>`)+btn(o.renovar?'Renovar':'Fichar','fichar',i))).join('')+(V.puedeRetirar?btn('Retirarme','retirar'):''));
-  case 'retiro':{const P=G.pro;return `<div class="sello"><small>${P.edad} años</small><h1>Retiro</h1></div>`+card('',`<p class="sit">${esc(G.nombre)} «${esc(G.apodo)}» cuelga los botines: ${P.total.pj} partidos, ${P.total.g} goles, ${P.total.a} asistencias, ${P.palmares.length} título${P.palmares.length===1?"":"s"} y ${P.premios.length} premio${P.premios.length===1?"":"s"}.</p>${btn('Ser entrenador','dt','','pri wide')}${btn('Nuevo jugador','nuevo')}`)+vHistorial();}
+  case 'retiro':{const P=G.pro;return `<div class="sello"><small>${P.edad} años</small><h1>Retiro</h1></div>`+card('',`<p class="sit">${esc(G.nombre)} «${esc(G.apodo)}» cuelga los botines: ${P.total.pj} partidos, ${P.total.g} goles, ${P.total.a} asistencias, ${P.palmares.length} título${P.palmares.length===1?"":"s"} y ${P.premios.length} premio${P.premios.length===1?"":"s"}.</p>${JA.epilogo(G)?`<p class="cronica">${esc(JA.epilogo(G))}</p>`:''}${btn('Ser entrenador','dt','','pri wide')}${btn('Nuevo jugador','nuevo')}`)+vHistorial();}
   case 'retofin':return card('Reto del día',`<div class="nota">${V.nota}</div><p class="sit c2">${V.marcador} · ${V.goles} goles · ${V.asis} asistencias</p><p class="sub c2">Tu mejor nota de hoy: ${V.mejor}. El mismo jugador y el mismo partido para todos; cambia mañana.</p>${btn('Repetir','retoDia','','pri wide')}${btn('Volver','salirReto','','wide')}`);
   case 'ajustes':return card('Tu partida',G?`<div class="kv"><span>Jugador</span><b>${esc(G.nombre)}</b></div><div class="kv"><span>Ciudad</span><b>${esc([G.ciudad,G.pais].filter(Boolean).join(', '))}</b></div><div class="kv"><span>Avance</span><b>${G.pro?`Temporada ${G.pro.temp}`:JA.FASES[G.fase]} · ${G.partidos} partidos</b></div><p class="sub">Ranura ${RANURA} de 2. Se guarda solo en este teléfono después de cada acción: jugador, ranking, relaciones, decisiones y carrera. Exporta para tener copia.</p>`:`<p class="sub">Ranura ${RANURA} vacía.</p>`)
     +card('Ajustes',btn(`Cambiar a la ranura ${RANURA==='1'?2:1}`,'ranura')+btn(`Sonido: ${SND.on?'activado':'apagado'}`,'sonido')+btn('Cambiar tema claro / oscuro','tema')+btn('Exportar partida','exportar')+`<label class="btn wide">Importar partida<input type="file" id="imp" accept=".json,application/json"></label>`+(G?btn('Borrar mi jugador','borrar'):'')+btn('Volver','volver','','pri wide'));
@@ -341,8 +333,8 @@ function dibujar(){
   if(V.t==='inicio'&&REAL){[G,PREV]=REAL;REAL=null;}
   const hub=V.t==='semana';
   document.body.dataset.fase=G?(G.pro?'pro':G.sotano?'s':0):0;
-  const dec=hub&&JA.pendiente(G);
-  let h=dec?vDecision():hub?{celda:vCelda,partido:vPrevia,ranking:vRanking,semana:vSemana,carrera:vCarrera,vida:vVida}[TAB]():vista();
+  if(hub)JA.suenoAvance(G);const cap=hub&&JA.capitulo(G),dec=cap||hub&&JA.pendiente(G);
+  let h=cap?vCapitulo(cap):dec?vDecision():hub?{celda:vCelda,partido:vPrevia,ranking:vRanking,semana:vSemana,carrera:vCarrera,vida:vVida}[TAB]():vista();
   document.body.dataset.v=V.t;
   const fx=document.activeElement,foco=fx&&fx.dataset&&fx.dataset.a?`[data-a="${fx.dataset.a}"][data-v="${CSS.escape(fx.dataset.v||'')}"]`:'';
   $('app').innerHTML=(hub&&!dec?rail():'')+`<div class="col ${FX}">${dec||TAB!=='semana'&&hub?'':hud()}${h}</div>`+(V.gol?`<div class="goal" aria-live="polite"><b>GOL</b><h2>${esc(G.nombre)} · #${G.num}</h2><span>${esc(G.cel)}</span></div>`:'');
@@ -419,7 +411,10 @@ const A={
   accion(v){const s=JA.semana(G,v);if(s.t==='semana'){V=s;TAB='semana';}else V=s;},
   evento(v){ir(JA.elegirEv(G,V,+v));},prensa(v){ir(JA.prensa(G,V,+v));},
   jugar(){const m=JA.partido(G,JA.rivalDe(G));m.plan=G.plan||'seguro';if(m.plan==='equipo')JA.aplicar(G,{quim:3});V={t:'partido',m};},
-  opcion(v){if(V.m.i<V.m.n){const r=JA.jugar(G,V.m,v);if(r.gol)V.gol=true;if(navigator.vibrate)navigator.vibrate(r.gol?[60,40,120]:20);}},
+  toque(v){const r=JA.toque(G,V.m,v);if(navigator.vibrate)navigator.vibrate(r>0?25:r<0?[15,30,15]:10);sonar(r>0?'bien':r<0?'mal':'toque');},
+  carta(v){JA.carta(G,V.m,v);sonar('bien');},
+  retarV(){V={t:'retar',l:JA.retadores(G)};},retar(v){V=JA.unoNuevo(G,V.l[+v]);},unoOp(v){V=JA.unoOp(G,V,v);sonar(V.x.ult>0?'bien':V.x.ult<0?'mal':'toque');},torre(){V=JA.torreIni(G);},
+  cap(v){const t=JA.capElegir(G,+v);V={t:'semana',msg:t};TAB='celda';},
   salirReto(){V={t:'inicio'};},
   retoDia(){const d=new Date(),dia=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;if(!REAL)REAL=[G,PREV];G=retoDelDia(dia);
     V={t:'partido',m:JA.partido(G,{titulo:'Reto del día',rival:55,n:6,tipo:'reto'})};},
@@ -457,11 +452,12 @@ document.addEventListener('pointerdown',()=>{const g=document.querySelector('.go
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;leerForm();
   const a=b.dataset.a,antes=V.t,paso=F&&F.paso,tab=TAB;mjParar();
-  if(a==='opcion'&&V.t==='partido'&&!V.vuelo){const v=V;V.vuelo=true;lanzar(b.dataset.v,()=>{delete v.vuelo;if(V!==v)return;A.opcion(b.dataset.v);FX='';pintar();});return;}if(V.vuelo)return;
+  if(V.vuelo)return;if(a==='remate'){if(V.t!=='partido')return;const v=V,[op,z]=b.dataset.v.split(':'),r=JA.remate(G,V.m,op,z===undefined?undefined:+z);if(!r)return;v.vuelo=true;if(navigator.vibrate)navigator.vibrate(r.gol?[60,40,120]:20);
+    verRemate(z===undefined?null:+z,r.ok,r.gol,()=>{delete v.vuelo;if(V!==v)return;if(r.gol)V.gol=true;else sonar(r.ok?'bien':'mal');FX='';pintar();scrollTo(0,0);});return;}
   if(!A[a]){avisar('Botón sin función',`Avisa de este error: ${esc(a)}.`);return;}
   if(V.t==='inicio'&&a==='ajustes'){V={t:'ajustes',de:{t:'inicio'}};}else A[a](b.dataset.v);
   FX=antes!==V.t||tab!==TAB?'in':'';pintar();
-  if(antes!==V.t||tab!==TAB||(F&&paso!==F.paso)||a==='opcion')scrollTo(0,0);
+  if(antes!==V.t||tab!==TAB||(F&&paso!==F.paso)||a==='toque'||a==='unoOp')scrollTo(0,0);
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{let j;try{j=JSON.parse(t);}catch(x){}

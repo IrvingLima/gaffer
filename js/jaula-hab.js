@@ -189,7 +189,7 @@ JA.equipar=function(g,o){
   g.rol=JA.ROLES[o.rol]?o.rol:JA.rolCod(g);
   Object.entries(JA.rol(g).b).forEach(([a,n])=>g.atr[a]=JA.clamp(g.atr[a]+n,25,72));
   g.hab=[];g.prog={};g.foco=null;g.nuevas=[];
-  const ini=JA.iniciales(g.pos),h=ini.find(x=>x.id===o.hab)||ini[0];
+  const ini=JA.iniciales(g.pos,g.rol),h=ini.find(x=>x.id===o.hab)||ini[0];
   g.talentos=JA.barajar(JA.paraMi(g).filter(x=>x.id!==h.id&&x.req>=62)).slice(0,3).map(x=>x.id);
   g.hab.push(h.id);
   return g;

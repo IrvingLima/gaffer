@@ -59,16 +59,18 @@ function initEconomy(c){
 function matchBonus(M){
   const c=userClub();if(!c||!c.incRef||(M.hid!==c.id&&M.aid!==c.id))return;
   const my=M.hid===c.id?M.hg:M.ag,op=M.hid===c.id?M.ag:M.hg,v=Math.round(c.incRef*(my>op?0.12:my===op?0.04:0)/100)*100;
-  if(v>0){c.budget+=v;S.ledger.unshift({t:S.t,k:'bonus',v,txt:my>op?'Prima por victoria':'Prima por empate'});S.ledger.length=Math.min(S.ledger.length,80);}
+  if(v>0){c.caja=(c.caja||0)+v;S.ledger.unshift({t:S.t,k:'bonus',v,txt:my>op?'Prima por victoria':'Prima por empate'});S.ledger.length=Math.min(S.ledger.length,80);}
 }
 /* nuevo curso: ingresos según cómo te fue y dotación para fichar */
 function seasonEconomy(c,sum){
   if(!c||!c.incRef)return;
   const u=sum.user||{},up=1.03+(u.champion?0.08:0)+(u.rankOk?0.05:-0.02)+(sum.tn&&sum.tn.some(x=>x.champ)?0.04:0);
   c.incRef=Math.round(Math.max(c.incRef*up,weeklyCosts(c)*1.05));setUserIncome(c);
-  const grant=Math.round(c.incRef*52*(0.04+(u.champion?0.05:0)+(u.rankOk?0.04:0))/1e4)*1e4;
-  c.budget+=grant;sum.grant=grant;
-  inbox({ty:'info',title:'Presupuesto de la nueva temporada',body:`La directiva aporta ${EXACT(grant)} para fichajes. Ingresos fijos: ${EXACT(c.tv+c.sp)} por semana. Puedes repartir entre fichajes y salarios en Club → Finanzas.`});
+  /* la directiva reparte: dotación por categoría y resultados, más una parte de lo que hay en caja */
+  const caja=c.caja||0,big=c.tier===1?(c.rep>=85?.1:c.rep>=70?.06:.03):0,base=c.incRef*52*(0.06+big+(u.champion?0.07:0)+(u.rankOk?0.05:-0.02))*dif().budget,de=caja>0?caja*0.5:caja*0.6;
+  const grant=Math.max(0,Math.round((base+de)/1e4)*1e4);c.budget+=grant;c.caja=Math.round(caja>0?caja*0.5:Math.min(0,caja+base*0.6));sum.grant=grant;
+  (S.finH=S.finH||[]).push({l:sum.label,grant,caja,valor:squadValue(c),pos:u.pos||null});if(S.finH.length>12)S.finH.shift();
+  inbox({ty:'info',title:'Presupuesto de la nueva temporada',body:`La directiva te da ${EXACT(grant)} para fichajes${caja>0?`, con ${EXACT(Math.round(de))} salidos de la caja del club`:caja<0?', recortado por las pérdidas del curso pasado':''}. Ingresos fijos: ${EXACT(c.tv+c.sp)} por semana.`});
 }
 /* como en los juegos del género: dinero de fichajes ⇄ margen salarial (1 €/semana equivale a 52 € de fichajes) */
 const WAGE_RATE=52;

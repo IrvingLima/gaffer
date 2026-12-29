@@ -113,8 +113,8 @@ function sellProspect(pid){
 }
 function upgradeAcademy(){
   const A=S.ac,c=userClub();if(A.lvl>=5)return 'Nivel máximo.';
-  const cost=upgCost(A.lvl);if(c.budget<cost)return 'Presupuesto insuficiente ('+EUR(cost)+').';
-  c.budget-=cost;A.lvl++;return null;
+  const cost=upgCost(A.lvl);if(fondos(c)<cost)return 'El club no puede pagar la obra ('+EUR(cost)+').';
+  pagar(c,cost);A.lvl++;return null;
 }
 /* ---- cesiones con destino, minutos pactados e informe mensual ---- */
 /* minutos esperados según con quién competiría en ese club */

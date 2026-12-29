@@ -14,8 +14,8 @@ function playerRating(M,x,home){
 function pickAssist(xi,scorer){
   if(Math.random()>0.75)return null;
   const W={GK:0.05,DEF:1,MID:3,FWD:2},list=xi.filter(x=>x.p.id!==scorer&&x.p.id>0);if(!list.length)return null;
-  let t=Math.random()*list.reduce((s,x)=>s+(W[x.slot]||1)*Math.max(30,x.p.ovr),0);
-  for(const x of list){t-=(W[x.slot]||1)*Math.max(30,x.p.ovr);if(t<=0)return x.p.id;}
+  let t=Math.random()*list.reduce((s,x)=>s+(W[x.slot]||1)*Math.max(30,x.p.ovr)*(hasFx(x.p,'asi')?1.45:1),0);
+  for(const x of list){t-=(W[x.slot]||1)*Math.max(30,x.p.ovr)*(hasFx(x.p,'asi')?1.45:1);if(t<=0)return x.p.id;}
   return list[list.length-1].p.id;
 }
 const newStats=()=>({pj:0,g:0,a:0,sh:0,yc:0,rc:0,cs:0,rt:0,mvp:0});

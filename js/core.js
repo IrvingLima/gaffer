@@ -28,6 +28,8 @@ const seasonLabel=(Y,cal)=>cal?String(Y):`${Y}/${String((Y+1)%100).padStart(2,'0
 const userSeasonLabel=()=>{const c=S&&S.user!=null?S.clubs[S.user]:null;if(c&&calOf(c.cc)){const lg=S.leagues[c.lg];return String(lg&&lg.Y?lg.Y:S.Y);}return seasonLabel(S.Y);};
 const userYear=()=>{const c=S&&S.user!=null?S.clubs[S.user]:null;if(c&&calOf(c.cc)){const lg=S.leagues[c.lg];if(lg&&lg.Y)return lg.Y;}return S.Y;};
 /* año en el que vence el contrato: ligas de año natural cierran en diciembre, el resto el 30 de junio */
+/* fin de contrato: diciembre en ligas de año natural, junio en el resto */
+const finC=p=>{const c=p.club!=null&&S.clubs[p.club];return c&&calOf(c.cc)?['31 dic',p.ce]:['30 jun',p.ce+1];};
 const expY=p=>{const c=p.club!=null&&S.clubs[p.club];return c&&calOf(c.cc)&&S.leagues[c.lg]?S.leagues[c.lg].Y:S.Y;};
 const seasonKey=()=>{const c=S&&S.user!=null?S.clubs[S.user]:null;return c&&calOf(c.cc)?(S.sumN||0):S.Y*1000+(S.sumN||0);};
 const DIFFS={
@@ -54,11 +56,13 @@ const potHead=a=>a<=16?40:a===17?35:a===18?29:a===19?23:a===20?18:a===21?14:a===
 const baseVal=ovr=>450000*Math.exp(0.19*(ovr-60));
 const ageF=a=>a<=26?1:a===27?0.95:a===28?0.85:a===29?0.74:a===30?0.62:a===31?0.5:a===32?0.38:a===33?0.28:a===34?0.2:0.12;
 /* precio de traspaso: curva propia más suave que la de los salarios (los fichajes son asequibles; la propuesta se valida con CANTERA) */
-const feeBase=ovr=>324000*Math.exp(0.175*(ovr-60));
+/* curva de mercado: barata abajo, muy cara en la élite (75 ≈ 8,5 M · 80 ≈ 24 M · 85 ≈ 56 M · 90 ≈ 115 M) */
+const FEE_PT=[[30,9e3],[40,18e3],[50,95e3],[55,2.1e5],[60,4.6e5],[65,1.15e6],[70,3e6],[75,8.5e6],[80,24e6],[85,56e6],[90,115e6],[97,2.1e8]];
+const feeBase=ovr=>{const x=Math.max(30,Math.min(97,ovr));for(let i=1;i<FEE_PT.length;i++){const [a,va]=FEE_PT[i-1],[b,vb]=FEE_PT[i];if(x<=b)return va*Math.pow(vb/va,(x-a)/(b-a));}return 2.1e8;};
 function valueOf(p){
   let v=feeBase(p.ovr)*ageF(p.age)*(p.pos==='GK'?0.8:p.pos==='FWD'?1.08:1);
-  if(p.age<=25&&p.pot>p.ovr){const w=p.age<=19?1:p.age<=21?0.65:p.age<=23?0.3:0.12;v*=1+Math.min(1.2,(p.pot-p.ovr)*0.028)*w;}
-  if(v>1.2e8)v=1.2e8+(v-1.2e8)*0.35;
+  if(p.age<=25&&p.pot>p.ovr){const w=p.age<=19?1:p.age<=21?0.65:p.age<=23?0.3:0.12;v*=1+Math.min(1.6,(p.pot-p.ovr)*(p.pot>=88?0.055:p.pot>=82?0.042:0.028))*w;}
+  if(v>1.5e8)v=1.5e8+(v-1.5e8)*0.35;
   v=Math.max(15000,v);
   const q=v<1e6?5000:v<1e7?50000:1e5;
   return Math.round(v/q)*q;
