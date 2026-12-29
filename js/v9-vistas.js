@@ -39,10 +39,8 @@ marketSearchHTML=function(){
   const F=UI.f.mk,cnt=presetCounts();if(!F.v9){F.v9=1;F.preset='reach';}
   return dineroBar()+quitaHero(_sea9()).replace(/<div class="presets"[^]*?<\/button><\/div>/,`<div class="atajos" role="group" aria-label="Atajos">${ACCESOS.map(([k,l])=>`<button class="${F.preset===k?'on':''}" aria-pressed="${F.preset===k}" data-act="mkpreset" data-v="${k}">${l}<span>${(cnt[k]||0).toLocaleString('es')}</span></button>`).join('')}</div>`);
 };
-/* libres: arriba los que de verdad te sirven; los retos de sueldo bajan con los días */
 marketFreeHTML=function(){
-  const c=userClub(),wk=weakestXI(),room=wageLimit(c)-wageBill(c),l=S.free.map(i=>S.players[i]).filter(p=>p&&p.where==='free'&&wk[p.pos]&&midOvr(p)>wk[p.pos].ovr&&estWage(p)<=room&&!interes(p).no).sort((a,b)=>(midOvr(b)-wk[b.pos].ovr)-(midOvr(a)-wk[a.pos].ovr)).slice(0,3),T=Object.keys(S.trial||{}).length;
-  return dineroBar()+`<div class="panel"><div class="hd"><h2>Te mejoran hoy</h2><span class="sub">sin pagar traspaso</span></div>${l.length?`<div class="mcards">${l.map(p=>marketCard(p,true)).join('')}</div>`:'<p class="sub">Ningún libre que quiera venir mejora ahora a tus titulares. Vuelve en unas semanas: cada mes quedan jugadores sin equipo.</p>'}<p class="sub">Cuantos más días llevan sin equipo, menos piden. ${T?`${T} de 3 a prueba.`:'Puedes tener a tres a prueba para conocer su nivel exacto.'}</p></div>`+quitaHero(_fre9()).replace('<div class="panel"><label','<div class="panel"><div class="hd"><h2>Todos los libres</h2></div><label');
+  return dineroBar()+quitaHero(_fre9()).replace('<div class="panel"><label','<div class="panel"><div class="hd"><h2>Todos los libres</h2></div><label');
 };
 vMarket=(f=>function(){return f.apply(this,arguments).replace(/<div class="panel flat"[^]*?<\/div>/,UI.sub.market==='sell'?dineroBar():'');})(vMarket);
 
