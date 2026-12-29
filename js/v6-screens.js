@@ -24,11 +24,11 @@ vHome=function(){
     const m=S.pend?{h:S.pend.h,a:S.pend.a,t:S.pend.t,label:S.pend.nm?S.pend.nm+' · '+S.pend.rn:lg.nm+' · J'+(lg.rd+1)}:nm,home=m.h===c.id,opp=S.clubs[home?m.a:m.h],H=home?c:opp,A=home?opp:c,rep=oppReport(opp.id);
     const r=ratings(c.id,lineup(c.id),home),o=ratings(opp.id,lineup(opp.id),!home),edge=(r.att+r.mid+r.def)/3-(o.att+o.mid+o.def)/3;
     const cmp=(l,a,b)=>`<div class="cmp"><b>${Math.round(a)}</b><div><span>${l}</span><div class="cmpbar"><i style="width:${clamp(a/(a+b)*100,20,80)}%"></i></div></div><b>${Math.round(b)}</b></div>`;
-    h+=`<section class="poster" style="--h:${H.c1};--a:${A.c1}"><div class="kicker">${esc(m.label||lg.nm)} · ${fmtD(m.t,true)}${opp.id===c.rival?' · <em>Derbi</em>':''}</div>
+    h+=`<section class="poster" style="--h:${kitColors(H,A)[0]};--a:${kitColors(H,A)[1]}"><div class="kicker">${esc(m.label||lg.nm)} · ${fmtD(m.t,true)}${opp.id===c.rival?' · <em>Derbi</em>':''}</div>
       <div class="vsline"><div>${crest(H,76)}<b>${esc(H.name)}</b></div><span>VS</span><div>${crest(A,76)}<b>${esc(A.name)}</b></div></div>
       <div class="verdict ${edge>=1.5?'good':edge<=-1.5?'bad':''}">${edge>=1.5?'Llegas como favorito':edge<=-1.5?'El rival es superior':'Duelo igualado'}</div>
       ${opp.id===c.rival?`<div class="sub" style="text-align:center">Historial del derbi: ${derbyHTML()}</div>`:''}
-      ${cmp('Ataque',r.att,o.att)}${cmp('Medio',r.mid,o.mid)}${cmp('Defensa',r.def,o.def)}
+      ${[['Ataque','att'],['Medio','mid'],['Defensa','def']].map(([l,k])=>home?cmp(l,r[k],o[k]):cmp(l,o[k],r[k])).join('')}
       <div class="analyst"><span class="tagline">Informe del analista</span><p>${rep.l1}<br>${rep.l2}<br>Peligro: <b>${esc(sname(rep.top))}</b></p></div></section>`;
   }else{
     const first=lg.sched[0],over=first&&lg.rd>=lg.sched.length;
@@ -103,13 +103,13 @@ feedAdd=function(e){_v6Feed.apply(this,arguments);if(e.t==='goal')goalCelebratio
 const _v6End=endMatchUI;
 endMatchUI=function(){
   const ms=UI.ms;if(!ms||ms.done)return;
-  const c=userClub(),M=ms.M,league=!M.nt&&!M.youth&&!(S.pend&&S.pend.kind==='tn'),before=league&&c?posOf(c.id):null;
+  const c=userClub(),M=ms.M,league=!M.nt&&!M.youth&&!(S.pend&&S.pend.kind==='tn'),jug=league&&c?leagueOf(c.id).tab[c.id].p:0,before=league&&c?posOf(c.id):null;
   _v6End.apply(this,arguments);
   document.querySelectorAll('.golazo').forEach(x=>x.remove());
   const panel=document.getElementById('mPanel');if(!panel)return;
   const my=ms.side==='h'?M.hg:M.ag,op=ms.side==='h'?M.ag:M.hg,res=my>op?['Victoria','good']:my<op?['Derrota','bad']:['Empate',''];
   let mvp=null;[true,false].forEach(home=>(home?M.H:M.A).xi.forEach(x=>{if(!x.p||x.p.id<0)return;const r=playerRating(M,x,home);if(!mvp||r>mvp.r)mvp={p:x.p,r};}));
-  let tab='';if(before){const now=posOf(c.id);tab=now<before?`Subes del ${before}º al ${now}º`:now>before?`Bajas del ${before}º al ${now}º`:`Sigues ${now}º`;tab+=` con ${leagueOf(c.id).tab[c.id].pts} puntos`;}
+  let tab='';if(before){const now=posOf(c.id);tab=!jug?`Arrancas la liga ${now}º`:now<before?`Subes del ${before}º al ${now}º`:now>before?`Bajas del ${before}º al ${now}º`:`Sigues ${now}º`;tab+=` con ${leagueOf(c.id).tab[c.id].pts} puntos`;}
   panel.insertAdjacentHTML('afterbegin',`<div class="ftime ${res[1]}"><span>Final del partido</span><strong>${res[0]}</strong><b>${M.hg} - ${M.ag}</b>${mvp?`<div>MVP · ${esc(mvp.p.name)} · <em>${mvp.r.toFixed(1)}</em></div>`:''}${tab?`<div>${tab}</div>`:''}</div>`);
   const body=document.getElementById('mBody');if(body){const live=document.querySelector('.mtabs [data-v="live"]');if(live&&ms.tab&&ms.tab!=='live')live.click();body.scrollTop=0;}
 };

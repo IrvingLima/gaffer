@@ -134,7 +134,7 @@ crest=function(c,size){
   const medal=(cx,cy,r)=>lay===3?`<path d="M${cx} ${cy-r-1.5}L${cx+r+1.5} ${cy}L${cx} ${cy+r+1.5}L${cx-r-1.5} ${cy}z" fill="${light}" ${ring}/>`
     :lay===2?`<circle cx="${cx}" cy="${cy}" r="${r+1.6}" fill="${dark}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${light}" ${ring}/>`
     :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${light}" ${ring}/>`;
-  const band=y=>`<rect x="${20-(txt.length*fs*0.31+3)}" y="${y}" width="${txt.length*fs*0.62+6}" height="10" rx="${lay===1?1.5:5}" fill="${dark}" stroke="${light}" stroke-width=".7"/><text x="20" y="${y+7.8}" text-anchor="middle" font-family="Big Shoulders Display,Arial Narrow,sans-serif" font-weight="800" font-size="${fs}" letter-spacing=".4" fill="${light}">${esc(txt)}</text>`;
+  const band=y=>`<rect x="${20-(txt.length*fs*0.31+3)}" y="${y}" width="${txt.length*fs*0.62+6}" height="10" rx="${lay===1?1.5:5}" fill="${dark}" stroke="${light}" stroke-width=".7"/><text x="20" y="${y+7.8}" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="800" font-size="${fs}" letter-spacing=".4" fill="${light}">${esc(txt)}</text>`;
   const art=small?medal(20,22,13)+icon(20,22,lay===3?17:19)
     :lay===1?medal(20,26,9.5)+icon(20,26,lay===3?12:14)+band(6)
     :medal(20,17,10.5)+icon(20,17,lay===3?13.5:15.5)+band(28);

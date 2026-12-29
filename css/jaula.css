@@ -212,3 +212,20 @@ body[data-v=partido] .outcome{min-height:3.6em}
 
 .cotiza .es{flex:none;width:var(--t)}.cotiza li{gap:12px}
 .ofc .g3,.panel .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.g3 .btn.mini{padding:10px 4px;font-size:13px;margin:0}
+
+/* ================= v7.40 ================= */
+.tile{min-height:0;padding:9px 6px 7px;display:flex;flex-direction:column;justify-content:center;gap:2px}.tile b{color:var(--ink);line-height:1.15}
+/* probabilidad como anillo: se compara de un vistazo */
+.jug u{text-decoration:none;flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);background:radial-gradient(closest-side,var(--s2) 76%,transparent 78%),conic-gradient(var(--pc,var(--gold)) calc(var(--p)*1%),var(--line2) 0)}
+.op-s{--pc:#63d98f}.op-a{--pc:var(--gold)}.op-e{--pc:#ff7d6d}
+/* resultado */
+.rnota{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center}
+.rnota .aro{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--s1) 82%,transparent 83%),conic-gradient(var(--gold) calc(var(--p)*1%),var(--line2) 0)}
+.rnota .aro b{font:700 38px/1 var(--display);color:var(--gold)}.rnota .aro small{display:block;font:11px var(--mono);color:var(--mute);text-align:center}
+.rnota .cronica{text-align:left;margin:0;font-size:20px;line-height:1.2}
+.rtres{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 4px;border-block:1px solid var(--line)}.rtres div{padding:8px 4px;text-align:center}.rtres div+div{border-left:1px solid var(--line)}.rtres b{display:block;font:700 26px/1.1 var(--display)}.rtres small{color:var(--mute);font-size:12px}
+.plegable{border-bottom:1px solid var(--line)}.plegable summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none}.plegable summary::after{content:"+";font:600 20px var(--mono);color:var(--mute)}.plegable[open] summary::after{content:"−"}
+.hud b{white-space:nowrap}.hud>div:nth-child(2){min-width:0}
+.heroe.bajo{min-height:200px}
+.tiles .tile{aspect-ratio:auto;min-height:66px}
+.rank2 li>button>b{width:34px}

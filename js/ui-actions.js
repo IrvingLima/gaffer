@@ -144,7 +144,7 @@ function endMatchUI(){
   if(needsDeciderUI(M)){M.pen=penWin(M);feedAdd({m:M.m,t:'goal',home:M.pen.h>M.pen.a,txt:`Tanda de penaltis: ${M.pen.h}-${M.pen.a}.`});}
   const pk=S.pend&&S.pend.kind==='tn',comp=pk?(S.pend.nm+' · '+S.pend.rn):null;
   if(M.youth)commitYouthMatch(M);else if(M.nt)commitNtMatch(M);else if(pk)commitTournMatch(M);else commitUserMatch(M);
-  if(!M.youth&&!M.nt){S.mres=S.mres||[];S.mres.push({Y:userYear(),t:S.t,h:M.hid,a:M.aid,hg:M.hg,ag:M.ag,comp,pen:M.pen||null});}
+  /* el resultado se apunta al confirmar el partido (v8-ui.js), también en los simulados */
   const sum=matchSummary(M),me=ms.side==='h',pos=sum.pos;
   const row=(l,a,b)=>`<div class="l">${a}</div><div class="c">${l}</div><div class="r">${b}</div>`;
   $('#mScore').textContent=`${M.hg}-${M.ag}`;$('#mMin').textContent='Final';$('#mBar').style.width='100%';

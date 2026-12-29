@@ -211,3 +211,71 @@ table.stack.tstab td:nth-child(2)::before{content:attr(data-l);font:11px var(--m
 .dact .btn:has(.stl){white-space:normal;height:auto;min-height:44px;padding-block:8px}.stl{min-width:0;flex:1}
 .dact .btn small{display:block;font-size:11px;font-weight:500;opacity:.8;text-transform:none;letter-spacing:0;margin-top:2px;line-height:1.3}
 .gala .gn{width:22px;text-align:center;color:var(--gold)}.gala .mine{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+
+/* ================= v7.40 · cabina compacta ================= */
+.sbhead{padding-top:calc(6px + env(safe-area-inset-top))}
+.sbclub h1{font-size:18px}.sbcash b{font-size:17px}.gearbtn{min-width:40px;min-height:40px}
+.sbctl{padding:6px 14px}.sbctl .btn{min-height:44px}
+.nextchip{flex:0 0 auto!important;display:flex;align-items:center;gap:7px;padding:0 10px 0 7px!important;background:var(--s1);border-color:var(--line2);text-align:left}
+.nextchip b{display:block;font:600 16px/1.05 var(--display);letter-spacing:.6px}.nextchip small{display:block;font:11px/1.2 var(--mono);color:var(--mute);white-space:nowrap}
+@media(max-width:979px){
+  .lower{display:none}
+  .chsw{margin:8px 0 0;padding:3px}.chsw button{min-height:38px}
+  .app.duo .subnav{padding-top:0}
+  .poster{margin-top:0}
+}
+.poster{padding-bottom:16px}
+.vsline img{filter:drop-shadow(0 6px 14px #0007)}
+.cmpbar{height:8px;border-radius:2px;overflow:hidden;background:var(--a)}
+.verdict{font-size:15px;margin:2px 0 12px}
+.analyst{display:block}.analyst .tagline{display:inline-block}
+/* pestañas: se intuye que siguen a la derecha */
+.subnav{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px calc(100% - 28px),transparent)}
+.subnav button{font-size:15px}
+/* cifras */
+.tsgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tsgrid .stat{display:grid;grid-template-rows:minmax(30px,auto) auto auto;align-content:start;padding:10px 12px}
+.tsgrid .num{font-size:24px;white-space:nowrap}.tsgrid .lbl{letter-spacing:0;line-height:1.3}
+.stat .btn.xs{width:100%;white-space:normal;height:auto;margin-top:6px;padding:6px 4px}
+/* filas apiladas: nombre y cifra en la misma línea, acción a la derecha */
+table.stack td:nth-child(2){flex:0 0 auto}
+table.stack td:first-child{flex:1 1 auto;max-width:100%}
+table.stack td:has(>.btn){margin-left:auto}
+table.stack td:has(>.club+.sub){flex:1 1 100%;flex-wrap:wrap;gap:2px 8px}table.stack td:has(>.club+.sub) .club{flex:1 1 100%;font-weight:600}
+table.stack td:has(>.club+.sub) .sub{padding-left:30px}
+table.stack tr{padding:9px 4px}
+/* cuerpo técnico */
+.stf{border:1px solid var(--line);border-radius:6px;background:var(--s2);padding:12px}
+.stfh{display:grid;grid-template-columns:26px 1fr 52px;gap:10px;align-items:center}.stfh small,.stff small{display:block;color:var(--mute);font-size:13px}
+.stfn{text-align:right;font:600 20px/1 var(--mono)}.stfn i{display:block;height:4px;margin-top:5px;background:linear-gradient(90deg,var(--gold) var(--p),var(--line2) var(--p))}
+.stf p{margin:8px 0;font-size:14px}.stff{display:flex;gap:6px;align-items:center}.stff small{margin-right:auto}
+.cards{display:grid;gap:8px}
+/* vitrina */
+.vitrina{list-style:none;margin:10px 0 0;padding:0}.vitrina li{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.vitrina li:last-child{border:0}
+.vitrina small{display:block;color:var(--mute);font-size:13px}.vitrina small.gold{color:var(--gold)}
+.vitrina .med{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px dashed var(--line2);color:var(--mute)}
+.vitrina .ok .med{border:2px solid var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}.vitrina li:not(.ok) b{color:var(--mute)}
+/* partido */
+.mom{margin:10px 0 4px}.momsvg{display:block;width:100%;height:52px;background:var(--s0);border-radius:4px}.momsvg .ml{stroke:var(--line2);stroke-width:.6;fill:none}
+.mbox .possbar{background:var(--ka,var(--line2))}.mbox .possbar i{background:var(--kh,var(--acc))}
+.mbox .shotmap{max-height:26vh;border-width:3px}
+.mbox .feed{min-height:96px}
+/* ---------- portada ---------- */
+.inicio{max-width:1040px}.inicio .lema{font:700 clamp(44px,13.5vw,92px)/.95 var(--display);text-transform:uppercase;letter-spacing:0;margin:18px 0 20px}.inicio .lema i{font-style:normal;color:var(--acc)}
+.puertas{display:grid;gap:14px}
+.puerta{position:relative;isolation:isolate;overflow:hidden;border-radius:10px;padding:16px;background:var(--s1);border:1px solid var(--line2);display:flex;flex-direction:column;gap:12px}
+.puerta .plabel{align-self:flex-start;margin:-16px 0 0 -16px;font:600 15px/34px var(--display);letter-spacing:1px;text-transform:uppercase;background:var(--acc);color:var(--acc-ink);padding:0 24px 0 16px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.puerta .wide{width:100%;justify-content:center;text-decoration:none;display:flex;align-items:center;gap:8px}
+.ptop{display:flex;gap:14px;align-items:center}.ptop img{flex:none;object-fit:contain}.ptop h2{margin:0;font-size:27px;line-height:1.1;text-transform:uppercase}.ptop p{margin:3px 0 0;font-size:14px;color:var(--mute)}
+.pmini{display:flex;gap:6px}
+.pslot{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:10px}.pslot img{width:36px;height:36px;object-fit:contain}.pslot small{display:block;color:var(--mute);font-size:13px}.pslot summary{list-style:none;cursor:pointer;min-width:40px;min-height:40px;display:grid;place-items:center;color:var(--mute)}.pslot details[open]{grid-column:1/-1}
+.puerta.jl{--ink:#f3ecda;--mute:#c3d2cd;color:#f3ecda;border-color:#e8c46880;justify-content:flex-end;min-height:260px}.puerta.jl .plabel{background:#e8c468;color:#17130a;margin-bottom:auto}
+.puerta.jl .pfondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.puerta.jl::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#06151833 10%,#061518e8 72%)}
+.puerta.jl .btn.pri{background:#e8c468;border-color:#e8c468;color:#17130a}
+.ppie{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+@media(min-width:760px){.puertas{grid-template-columns:1fr 1fr;align-items:stretch}}
+.dact .btn{white-space:normal;height:auto;min-height:44px;padding-block:8px;line-height:1.25}
+.subnav+.grid,.subnav+.seg,.subnav+.stat,.subnav+.row,.subnav+select{margin-top:12px!important}
+.grid.keep .stat{padding:10px 12px}.grid.keep .stat .num{font-size:24px!important;white-space:nowrap}
+table.stack td:has(>.chip)::before{content:none!important}
+.mbox .shot.miss circle{stroke-opacity:.95}

@@ -1,4 +1,4 @@
-# Gaffer — Modo Carrera (v7.30)
+# Gaffer — Modo Carrera (v7.40)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras de carrera** para jugar partidas simultáneas.
 
@@ -84,3 +84,9 @@ Exportar/importar partida a archivo `.gaffer`; potencial dinámico en el primer 
 - Mundo estable: los agentes libres con nombre salen de los clubes, el nivel de la élite no se infla y los retirados sin historia contigo se olvidan (la partida no engorda).
 - Historias del banquillo (`js/v7-mundo.js`): decisiones con nombres de tu plantilla, consecuencias y continuaciones. Balón de Oro, Bota de Oro y once del año en Liga → Mundo.
 - La Jaula (`js/jaula-carrera2.js`): liga a ida y vuelta, mercado de invierno, Mundial, tu generación, Balón de Oro, hablar con el club y simular partidos.
+
+## Novedades v7.40
+- Cabina compacta en el celular (`js/v8-ui.js`): el contenido empieza a la mitad de altura que antes y el próximo rival viaja junto al botón de avanzar.
+- Portada con tus dos modos, continuar de un toque y escudo de cada carrera. Tipografías incluidas en `tipos/` (sin depender de internet).
+- Partido: dominio minuto a minuto y colores que nunca chocan. Los partidos simulados cuentan en resultados y estadísticas.
+- La Jaula: probabilidad en anillos y resultado con el desglose plegado.

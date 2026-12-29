@@ -43,7 +43,7 @@ const FAC={
   stadium:{nm:'Estadio',ic:'shield',ef:l=>`${userClub().cap.toLocaleString('es')} asientos (+12 % por nivel)`},
   comm:{nm:'Área comercial',ic:'chart',ef:l=>`+${EUR(commIncome(l))}/sem extra`},
   data:{nm:'Red de ojeo y datos',ic:'eye',ef:l=>`${fxPct((l-3)*15)} de velocidad de ojeo`}};
-const fxPct=(v,u)=>v===0?'Sin cambio':(v>0?'+':'')+v+(u===''?'':' %');
+const fxPct=(v,u)=>v===0?'nivel normal':(v>0?'+':'')+v+(u===''?'':' %');
 function initFac(reset){
   const c=userClub();if(!c)return;
   if(S.fac&&S.fac.cid===c.id&&!reset)return;

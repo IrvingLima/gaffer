@@ -74,7 +74,7 @@ function jobRows(list){
   if(!list.length)return '<div class="empty">No hay clubes con este filtro.</div>';
   const ap=pendingApps();
   return `<div class="scroll"><table><tr><th>Club</th><th>Situación</th><th class="n">Rep.</th><th>Opciones</th><th></th></tr>${list.map(x=>{const [l,k]=chanceLabel(jobChance(x)),sent=ap.some(a=>a.cid===x.id);
-    return `<tr><td>${clubTag(x.id,22)}<div class="sub">${LG_BY_CC[x.cc].nm} · ${S.leagues[x.lg].nm} · ${EUR(x.budget)}</div></td><td class="sub">${!x.mg?'Vacante':underPressure(x)?'Banquillo en peligro':esc(x.mg.n)}</td><td class="n">${Math.round(x.rep)}</td><td><span class="chip ${k}">${l}</span></td><td class="n"><button class="btn xs pri" data-act="apply" data-id="${x.id}" ${sent?'disabled':''}>${sent?'Enviada':'Postularme'}</button></td></tr>`;}).join('')}</table></div>`;
+    return `<tr><td>${clubTag(x.id,22)}<div class="sub">${LG_BY_CC[x.cc].nm} · ${S.leagues[x.lg].nm} · ${EUR(x.budget)}</div></td><td class="sub">${!x.mg?'Vacante':underPressure(x)?'En peligro':esc(x.mg.n)}</td><td class="n">${Math.round(x.rep)}</td><td><span class="chip ${k}">${l}</span></td><td class="n"><button class="btn xs pri" data-act="apply" data-id="${x.id}" ${sent?'disabled':''}>${sent?'Enviada':'Postularme'}</button></td></tr>`;}).join('')}</table></div>`;
 }
 function vJobs(){
   const J=UI.job,m=S.mgr;J.cc=J.cc||m.cc;

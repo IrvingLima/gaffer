@@ -13,9 +13,9 @@ function addShot(e){
   if(!(e.t==='goal'||e.t==='save'||e.t==='miss'))return;
   const g=$('#shots');if(!g)return;const ms=UI.ms,M=ms.M,hc=M.tc?M.tc.h:S.clubs[M.hid],ac=M.tc?M.tc.a:S.clubs[M.aid],c=e.home?hc:ac,[x,y]=shotXY(e),r=1.3+(e.xg||0.1)*7;
   const ns='http://www.w3.org/2000/svg',pos=document.createElementNS(ns,'g'),el=document.createElementNS(ns,'g');pos.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);el.setAttribute('class','shot '+e.t);pos.appendChild(el);
-  const dot=document.createElementNS(ns,'circle');dot.setAttribute('r',r.toFixed(2));dot.setAttribute('fill',e.t==='miss'?'transparent':c.c1);dot.setAttribute('stroke',e.t==='miss'?c.c1:c.c2);dot.setAttribute('stroke-width',e.t==='goal'?'.9':'.6');
+  const kc=kitColors(hc,ac)[e.home?0:1];const dot=document.createElementNS(ns,'circle');dot.setAttribute('r',r.toFixed(2));dot.setAttribute('fill',e.t==='miss'?'transparent':kc);dot.setAttribute('stroke',e.t==='miss'?mixHex(kc,'#ffffff',.45):'#fff');dot.setAttribute('stroke-width',e.t==='goal'?'.9':'.6');
   el.appendChild(dot);
-  if(e.t==='goal'){const ring=document.createElementNS(ns,'circle');ring.setAttribute('r',(r+1.5).toFixed(2));ring.setAttribute('class','ring');ring.setAttribute('stroke',c.c1);el.appendChild(ring);}
+  if(e.t==='goal'){const ring=document.createElementNS(ns,'circle');ring.setAttribute('r',(r+1.5).toFixed(2));ring.setAttribute('class','ring');ring.setAttribute('stroke',kc);el.appendChild(ring);}
   g.appendChild(pos);
 }
 function pulseHTML(){

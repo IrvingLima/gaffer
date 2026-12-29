@@ -55,7 +55,7 @@ function rumorCandidates(){
   const add=(kind,pid,cid,txt,w)=>out.push({kind,pid,cid,txt,w,key:pid!=null?'p'+pid:'coach'});
   const buyer=p=>{const v=valueOf(p),l=S.clubs.filter(b=>b.id!==c.id&&b.players.length<27&&b.skill>=c.skill-8&&b.budget>=v&&winInfo(b.cc,S.t));return l.length?pick(l):null;};
   const free=own.filter(p=>!lockDays(p)&&!(p.src==='free'&&S.t-(p.since||0)<365));
-  free.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,5).forEach(p=>{const b=buyer(p);if(b)add('interest',p.id,b.id,`${b.name} sigue de cerca a tu ${POSL[p.pos].toLowerCase()} ${p.name}.`,3);});
+  free.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,5).forEach(p=>{const b=buyer(p);if(b)add('interest',p.id,b.id,`${b.name} sigue de cerca a tu ${({GK:'portero',DEF:'defensa',MID:'medio',FWD:'delantero'})[p.pos]} ${p.name}.`,3);});
   free.filter(p=>(p.mo==null?70:p.mo)<45).forEach(p=>{const b=buyer(p);if(b)add('unhappy',p.id,b.id,`${p.name} quiere salir; ${b.name} está atento.`,4);});
   own.filter(p=>p.ce<=expY(p)&&!p.pre).forEach(p=>add('contract',p.id,null,`${p.name} acaba contrato y podría marcharse libre.`,2));
   (S.short||[]).forEach(id=>{const p=S.players[id];if(!p||p.club===c.id)return;const b=buyer(p);if(b&&b.id!==p.club)add('target',id,b.id,`${b.name} también quiere a ${p.name}, de tu lista corta.`,2);});
