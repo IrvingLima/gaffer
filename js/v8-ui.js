@@ -29,7 +29,7 @@ const _shell8=_render;
 _render=function(){
   _shell8.apply(this,arguments);
   const app=document.querySelector('#app .app');if(!app)return;
-  app.dataset.tab=UI.tab;app.classList.toggle('duo',!!app.querySelector('.chsw'));
+  app.classList.toggle('duo',!!app.querySelector('.chsw'));
   /* la pestaña activa siempre a la vista */
   app.querySelectorAll('.subnav').forEach(n=>{const on=n.querySelector('.on');if(on)n.scrollLeft=on.offsetLeft-(n.clientWidth-on.offsetWidth)/2;});
 };

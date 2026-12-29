@@ -1,6 +1,9 @@
-# Gaffer — Modo Carrera (v7.50)
+# Gaffer — Modo Carrera (v7.51)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras de carrera** para jugar partidas simultáneas.
+
+## Novedades de la 7.51
+- Corrección: los desplegables se cerraban solos al tocarlos y un toque en cualquier hueco devolvía la pantalla arriba. Lo que abres se mantiene abierto al actualizarse la pantalla.
 
 ## Novedades de la 7.50
 - **Economía de modo carrera:** curva de precios nueva, caja del club separada del presupuesto de fichajes, reparto de la directiva en invierno y al empezar temporada, y valor de plantilla por temporada (`js/v9-mercado.js`).

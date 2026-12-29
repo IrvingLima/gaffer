@@ -154,3 +154,12 @@ vAcad=(f=>function(){let h=f.apply(this,arguments);if(UI.sub.acad==='squad')h=h.
   if(UI.sub.acad==='intake'&&S.ac.gold===userYear())h=h.replace('<h2>Captación</h2>','<h2>Generación dorada</h2>');return h;})(vAcad);
 /* candidatos del staff: cuánto mejoran a quien tienes hoy */
 staffCard=(f=>function(s,mode){let h=f(s,mode);if(mode==='hire'&&s.role!=='scout'){const a=S.staff.hired.find(x=>x.role===s.role),d=s.ab-(a?a.ab:3);h=h.replace('</p>',`</p><p class="est ${d>0?'good':d<0?'bad':''}">${d>0?'+'+d:d===0?'Igual':d} ${a?`frente a ${esc(a.nm)}`:'frente al puesto vacío'}</p>`);}return h;})(staffCard);
+
+/* lo que abriste sigue abierto cuando la pantalla se actualiza (al cambiar un sueldo, un filtro, un mentor…) */
+const _llave=()=>[UI.menu?'menu':UI.tab,(UI.sub||{})[UI.tab],UI.m?[UI.m.type,UI.m.pid,UI.m.id].join():''].join('|');
+const _plegs=()=>[...document.querySelectorAll('#app details,#modalRoot details')].map((d,i,l)=>{const s=d.querySelector('summary'),c=d.closest('[data-id]')||d.closest('article')&&d.closest('article').querySelector('[data-id]'),k=(c?c.dataset.id:'')+(d.className||'')+(s?s.textContent.replace(/[\d.,·€%]+.*/,''):'');return [k,d];});
+let _vistaAnt='',_quietos={};
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS')return;if(_vistaAnt!==_llave()){_vistaAnt=_llave();_quietos={};}const x=_plegs().find(y=>y[1]===d);if(x)_quietos[x[0]]=d.open;},true);
+const _reabrir=()=>{if(_vistaAnt!==_llave())return;_plegs().forEach(([k,d])=>{if(k in _quietos&&d.open!==_quietos[k])d.open=_quietos[k];});};
+render=(f=>function(){const r=f.apply(this,arguments);_reabrir();return r;})(render);
+renderModal=(f=>function(){const r=f.apply(this,arguments);_reabrir();return r;})(renderModal);

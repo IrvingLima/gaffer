@@ -163,7 +163,7 @@ function afterAdvance(r){
   save();render();
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+  const t=e.target.closest('button[data-tab],a[data-tab],[data-act]');if(!t)return;
   if(t.dataset.act==='mbg'){if(e.target===t&&UI.m&&UI.m.type!=='match'&&UI.m.type!=='confirm')closeModal();return;}
   e.preventDefault&&t.tagName==='A'&&e.preventDefault();
   if(t.dataset.tab){UI.tab=t.dataset.tab;render();window.scrollTo(0,0);return;}
