@@ -96,7 +96,7 @@ function leagueStatsHTML(lg){
   const key=UI.f.ls||'g',cc=lg.cc;
   const sel=`<div class="lsfil"><select id="ls_cc" aria-label="País">${LEAGUES.map(L=>`<option value="${L.cc}" ${L.cc===cc?'selected':''}>${L.nm}</option>`).join('')}</select><select id="lgsel" aria-label="División">${S.leagues.filter(l=>l.cc===cc).map(l=>`<option value="${l.id}" ${l.id===lg.id?'selected':''}>${l.nm}</option>`).join('')}</select></div>
    <div class="lstabs" role="tablist">${LS_TABS.map(([k,l])=>`<button role="tab" class="${key===k?'on':''}" data-act="lstab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const rows=[];lg.ids.forEach(id=>S.clubs[id].players.forEach(i=>{const p=S.players[i];if(p&&p.ls)rows.push({p,id,...p.ls,ga:p.ls.g+p.ls.a});}));
+  const rows=[];lg.ids.forEach(id=>S.clubs[id].players.forEach(i=>{const p=S.players[i];const s=p&&lsIn(p,lg.id);if(s)rows.push({p,id,...s,ga:s.g+s.a});}));
   if(key==='team'){
     const T=sortedTable(lg).map(r=>{const t=lg.tab[r.id],mine=rows.filter(x=>x.id===r.id);return {id:r.id,gf:t.gf,ga:t.ga,cs:mine.reduce((s,x)=>s+x.cs,0),yc:mine.reduce((s,x)=>s+x.yc,0),rc:mine.reduce((s,x)=>s+x.rc,0)};});
     const k2=UI.f.lsteam||'gf';T.sort((a,b)=>k2==='ga'?a.ga-b.ga:b[k2]-a[k2]);

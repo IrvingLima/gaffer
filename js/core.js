@@ -107,7 +107,8 @@ function seen(p){
   const qy=(p.where==='acad'||p.where==='loan')?[12,Math.min(20,8+(S.staff?staffAbSafe('youth'):5))]:q;
   const e1=Math.max(0,Math.round(f*8*Math.max(0.35,1.2-q[0]/25))),e2=Math.max(0,Math.round(f2*16*Math.max(0.35,1.2-qy[1]/25)));
   const co=p.ovr+Math.round(p.bo*e1*0.7),cp=p.pot+Math.round(p.bp*e2*0.7);
-  return {k,e1,e2,ovr:[clamp(co-e1,1,99),clamp(co+e1,1,99)],pot:[clamp(cp-e2,1,99),clamp(cp+e2,1,99)],exact:e1===0&&e2===0};
+  const o0=clamp(co-e1,1,99),o1=clamp(co+e1,1,99);
+  return {k,e1,e2,ovr:[o0,o1],pot:[Math.max(o0,clamp(cp-e2,1,99)),Math.max(o1,clamp(cp+e2,1,99))],exact:e1===0&&e2===0};
 }
 const fmtR=(r,exact)=>r[0]===r[1]?String(r[0]):r[0]+'–'+r[1];
 const showOvr=p=>{const s=seen(p);return s.e1===0?String(p.ovr):fmtR(s.ovr);};

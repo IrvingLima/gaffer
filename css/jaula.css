@@ -209,3 +209,6 @@ body[data-v=partido] .outcome{min-height:3.6em}
 .res{margin-right:6px}
 .outcome.ok~.jugada .cancha{animation:acierto .5s}.outcome.ko~.jugada .cancha{animation:fallo .4s}
 @keyframes acierto{40%{filter:brightness(1.35)}}@keyframes fallo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.cotiza .es{flex:none;width:var(--t)}.cotiza li{gap:12px}
+.ofc .g3,.panel .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.g3 .btn.mini{padding:10px 4px;font-size:13px;margin:0}

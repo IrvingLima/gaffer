@@ -44,7 +44,7 @@ JA.pujas=function(g,_n,r){
 JA.ofertasDePuja=function(g){
   const S=JA.rend(g).total;
   return Object.entries(g.puja.b).map(([slug,x])=>{const c=clubDe(slug),d=S-JA.nivelClub(c),sueldo=Math.round(x.monto/52/100)*100;
-    return {c,sueldo,anual:x.monto,antes:x.antes,nuevo:x.nuevo,min:JA.ROLOF(d),diff:d,clausula:Math.round(x.monto*(6+Math.max(0,d)/3)/100000)*100000,motivo:`Les falta ${JA.NECESITA[g.pos]}`};
+    return {c,sueldo,anual:x.monto,antes:x.antes,nuevo:x.nuevo,min:JA.rolDe(g,c),diff:d,clausula:Math.round(x.monto*(6+Math.max(0,d)/3)/100000)*100000,motivo:`Les falta ${JA.NECESITA[g.pos]}`};
   }).sort((a,b)=>b.anual-a.anual);
 };
 /* cómo quedas frente a los demás de La Jaula */
@@ -108,15 +108,18 @@ JA.temporada=function(g){
   const P=g.pro;JA.entrarPro(g);
   const rivales=JA.equipoLiga(P.club),yo={n:P.club.nombre,slug:P.club.slug,r:JA.nivelClub(P.club),yo:true};
   const t=[yo,...rivales.map(c=>({n:c.nombre,slug:c.slug,r:JA.nivelClub(c)}))].map(x=>Object.assign(x,{j:0,g:0,e:0,p:0,gf:0,gc:0,pts:0}));
-  const ex=g.exComp||[];
-  const dg=t.slice(1).map((x,i)=>({n:ex[i]?ex[i].n:nombre(P.club.pais),ex:ex[i]?ex[i].apodo:'',club:x.n,q:.25+JA.r()*.5+(x.r-60)/100,g:0}));
-  P.liga={t,goleadores:dg,jornada:0};
+  const ge=JA.generacion(g);
+  const dg=t.slice(1).map(x=>{const v=ge.find(z=>z.club===x.n);return {n:v?v.n:nombre(P.club.pais),ex:v?v.ap:'',club:x.n,q:v?.3+(v.m-60)/50*(['DEL','EXT'].includes(v.pos)?1:.35):.3+JA.r()*.45+(x.r-60)/90,g:0};});
+  P.liga={t,goleadores:dg,jornada:0,total:rivales.length*2};
   const orden=JA.barajar(rivales),r=c=>Math.round(JA.nivelClub(c));
-  const cal=orden.map((c,i)=>{const v=dg.find(x=>x.club===c.nombre&&x.ex);return {n:`Jornada ${i+1} · ${c.nombre}${v?` · reencuentro con ${v.n} «${v.ex}»`:''}`,liga:c.nombre,r:r(c)+(i%2?1:0),tipo:v||r(c)>=79?'final':undefined};});
+  const cal=orden.concat(orden).map((c,i)=>{const v=dg.find(x=>x.club===c.nombre&&x.ex),vuelta=i>=orden.length;return {n:`Jornada ${i+1} · ${c.nombre}${v?` · ${vuelta?'revancha':'reencuentro'} con ${v.n} «${v.ex}»`:''}`,liga:c.nombre,r:r(c)+((i+(vuelta?1:0))%2?1:0),tipo:v||(vuelta&&r(c)>=79)?'final':undefined};});
   const otro=()=>JA.pick(rivales);
-  cal.splice(2,0,{n:'Copa · cuartos',r:r(otro()),copa:1});
-  if(P.club.division===1&&(JA.nivelClub(P.club)>=72||P.clasificado))cal.splice(5,0,{n:'Continental · semifinal',r:76+JA.int(0,6),cont:1,tipo:'final'});
-  if(JA.rend(g).total>=76)cal.splice(7,0,{n:'Selección de '+g.pais,r:72+JA.int(0,6),sel:1,tipo:'final'});
+  cal.splice(4,0,{n:'Copa · cuartos',r:r(otro()),copa:1});
+  if(P.club.division===1&&(JA.nivelClub(P.club)>=72||P.clasificado))cal.splice(12,0,{n:'Continental · semifinal',r:76+JA.int(0,6),cont:1,tipo:'final'});
+  const llama=JA.rend(g).total>=76||g.hitos.includes('Debut en selección')&&JA.media(g)>=74;
+  if(llama)cal.splice(8,0,{n:'Selección de '+g.pais,r:72+JA.int(0,6),sel:1,tipo:'final'});
+  if(llama&&P.temp%2===0)cal.push({n:`${P.temp%4===2?'Mundial':'Copa de selecciones'} · grupo`,r:73+JA.int(0,3),mundo:1,sel:1,tipo:'final'});
+  P.inv=false;P.mitad='';P.salida=false;P.mundoG='';
   P.cal=cal;P.i=0;P.st={pj:0,g:0,a:0,sum:0};P.copa=false;P.cont=false;
   const gm=Math.round(cal.length*(['DEL','EXT'].includes(g.pos)?.8:g.pos==='MED'?.4:.12));
   P.metas={g:Math.max(1,gm),nota:7,pos:JA.nivelClub(P.club)>=79?2:JA.nivelClub(P.club)>=70?5:7};
@@ -136,26 +139,22 @@ JA.jornada=function(g,rival,r){
   marca(yo,r.mio,r.suyo);marca(ri,r.suyo,r.mio);
   const resto=JA.barajar(L.t.filter(x=>x!==yo&&x!==ri));
   for(let i=0;i+1<resto.length;i+=2){const a=resto[i],b=resto[i+1],ga=goles(a.r,b.r),gb=goles(b.r,a.r);marca(a,ga,gb);marca(b,gb,ga);}
-  L.goleadores.forEach(x=>{if(JA.r()<x.q*.7)x.g+=JA.r()<.15?2:1;});
+  L.goleadores.forEach(x=>{if(JA.r()<x.q*.95)x.g+=JA.r()<.22?2:1;});
   L.yo=(L.yo||0)+r.goles;L.jornada++;
 };
 JA.tabla_=g=>g.pro.liga.t.slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf);
 JA.pichichi=g=>g.pro.liga.goleadores.concat({n:g.nombre,club:g.pro.club.nombre,g:g.pro.liga.yo||0,yo:true}).sort((a,b)=>b.g-a.g).slice(0,6);
 /* por partido: el agente cobra, el nivel de vida cuesta y la fama paga */
-JA.flujo=g=>{const P=g.pro,bruto=P.sueldo*3,agente=Math.round(bruto*.1),gastos=Math.round(bruto*(.2+.05*(P.vida.casa+P.vida.coche))),marca=Math.round(Math.max(0,g.fama-30)*P.sueldo*.03);return {bruto,agente,gastos,marca,neto:bruto-agente-gastos+marca};};
+JA.flujo=g=>{const P=g.pro,bruto=Math.round(P.sueldo*(P.liga&&P.liga.total?2.2:3)),agente=Math.round(bruto*.1),gastos=Math.round(bruto*(.2+.05*(P.vida.casa+P.vida.coche))),marca=Math.round(Math.max(0,g.fama-30)*P.sueldo*.03);return {bruto,agente,gastos,marca,neto:bruto-agente-gastos+marca};};
 const _proTras=JA.proTras;
 /* en profesional los rivales aprietan más */
 const rival0=JA.proRival;
-JA.proRival=function(g){const o=rival0(g);o.rival+=8;o.n=JA.titular(g)?6:4;return o;};
+JA.proRival=function(g){const o=rival0(g);o.rival+=8+({DEL:4,EXT:2,MED:-3,DFC:-4,POR:-2}[g.pos]||0);o.n=JA.titular(g)?6:4;return o;};
 JA.proTras=function(g,r){
   const P=g.pro,k=P.cal[P.i];
   P.dinero+=JA.flujo(g).neto;JA.vida(g).dinero=P.dinero;
   if(k.liga)JA.jornada(g,k.liga,r);
-  if(k.copa){if(r.gana&&k.n==='Copa · cuartos')P.cal.splice(Math.min(P.cal.length,P.i+3),0,{n:'Copa · semifinal',r:k.r+3,copa:1,tipo:'final'});
-    else if(r.gana&&k.n==='Copa · semifinal')P.cal.splice(Math.min(P.cal.length,P.i+3),0,{n:'Copa · final',r:k.r+3,copa:1,tipo:'final'});}
-  if(k.cont&&r.gana&&k.n==='Continental · semifinal')P.cal.splice(Math.min(P.cal.length,P.i+3),0,{n:'Continental · final',r:k.r+3,cont:1,tipo:'final'});
-  const final={copa:k.n==='Copa · final'&&r.gana,cont:k.n==='Continental · final'&&r.gana};
-  if(final.copa)P.copaG=true;if(final.cont)P.contG=true;
+  if(!k.liga)JA.siguienteRonda(P,k,r.gana,P.i+(k.mundo?1:3));
   return _proTras(g,r);
 };
 JA.cierre=function(g){
@@ -164,12 +163,12 @@ JA.cierre=function(g){
   P.total.pj+=st.pj;P.total.g+=st.g;P.total.a+=st.a;
   const ganado=[],premios=[];
   if(puesto===1)ganado.push(c.division===1?'Liga':'Liga de ascenso');else if(puesto===2&&c.division>1)ganado.push('Ascenso');
-  if(P.copaG)ganado.push('Copa');if(P.contG)ganado.push('Copa continental');
+  if(P.copaG)ganado.push('Copa');if(P.contG)ganado.push('Copa continental');if(P.mundoG)ganado.push(P.mundoG);
   const lider=JA.pichichi(g)[0];
   if(lider&&lider.yo&&lider.g>0)premios.push('Máximo goleador de la liga');
   if(P.edad<=20&&media>=7.2&&!P.premios.some(x=>x.startsWith('Jugador revelación')))premios.push('Jugador revelación');
   if(media>=8.3&&puesto<=3)premios.push('Mejor jugador de la liga');
-  if(media>=8.6&&JA.nivelClub(c)>=79&&JA.media(g)>=84&&(P.contG||puesto===1))premios.push('Balón de Oro');
+  const gala=JA.gala(g,{c,st,media,ganado});if(gala.pos===1)premios.push('Balón de Oro');
   const m=P.metas,cumplidas=[st.g>=m.g,media>=m.nota,puesto<=m.pos].filter(Boolean).length;
   ganado.forEach(x=>P.palmares.push(`${x} ${P.temp} · ${c.nombre}`));premios.forEach(x=>P.premios.push(`${x} · temporada ${P.temp}`));
   const w=JA.POS[g.pos].armas[g.arma],propios=[...new Set([...JA.POS[g.pos].clave,w[1],w[2],'control','vision','temple','resistencia'])];
@@ -177,7 +176,7 @@ JA.cierre=function(g){
   if(sube)propios.forEach(a=>g.atr[a]=Math.min(Math.max(g.pot,g.atr[a]),g.atr[a]+sube+(tit?0:-1)));
   if(P.edad>=30)['velocidad','potencia','resistencia','salto'].forEach(a=>g.atr[a]=Math.max(25,g.atr[a]-(P.edad>=33?JA.int(2,3):1)));
   if(P.edad>=34)['regate','control','temple'].forEach(a=>g.atr[a]=Math.max(25,g.atr[a]-1));
-  P.hist.push({temp:P.temp,edad:P.edad,club:c.nombre,slug:c.slug,...st,puesto,titulos:ganado.concat(premios),media:JA.media(g)});
+  P.hist.push({temp:P.temp,edad:P.edad,club:P.mitad?`${P.mitad} / ${c.nombre}`:c.nombre,slug:c.slug,...st,puesto,titulos:ganado.concat(premios),media:JA.media(g)});
   g.fama=JA.clamp(g.fama+(ganado.length+premios.length)*6+cumplidas*2,0,100);
   P.dinero+=cumplidas*P.sueldo*4;
   P.clasificado=puesto<=4&&c.division===1;P.copaG=P.contG=false;
@@ -187,7 +186,7 @@ JA.cierre=function(g){
   let cedido='';
   if(P.cedidoDe){P.club=P.cedidoDe;P.cedidoDe=null;cedido='Vuelves de la cesión. ';JA.plantel(g);}
   else if(!tit&&P.edad<=23&&c.division<3){const l=JA.CLUBS.filter(x=>x.division===c.division+1&&x.pais===c.pais);if(l.length){P.cedidoDe=c;P.club=JA.pick(l);cedido=`Perdiste el puesto con ${P.puesto.n}: te ceden a ${P.club.nombre}. `;g.dt=60;P.puesto.media=JA.nivelClub(P.club)-6;JA.plantel(g);}}
-  const resumen={st,puesto,titulos:ganado.concat(premios),sube:JA.media(g)-antes,msg:cedido,metas:cumplidas};
+  const resumen={st,puesto,titulos:ganado.concat(premios),sube:JA.media(g)-antes,msg:cedido,metas:cumplidas,gala};
   if(obligado)return {t:'balance',resumen,sig:{t:'retiro'}};
   /* sin contrato y con una mala temporada nadie te firma */
   if(P.contrato<=0&&!P.cedidoDe&&media<6.4){resumen.msg=`Terminó tu contrato tras una temporada de ${media.toFixed(1)}: ningún club te ofrece otro.`;return {t:'balance',resumen,sig:{t:'retiro'}};}
@@ -195,7 +194,7 @@ JA.cierre=function(g){
 };
 JA.mercado=function(g){
   const P=g.pro,R=JA.rend(g),S=R.total,edad=P.edad>32?.6:1;
-  const hacer=(c,extra)=>{const d=S-JA.nivelClub(c),anual=Math.round(JA.anual(S,c)*edad*(.9+JA.r()*.25)/1000)*1000;return Object.assign({c,anual,sueldo:Math.round(anual/52/100)*100,min:JA.ROLOF(d),diff:d},extra);};
+  const hacer=(c,extra)=>{const d=S-JA.nivelClub(c),anual=Math.round(JA.anual(S,c)*edad*(.9+JA.r()*.25)/1000)*1000;return Object.assign({c,anual,sueldo:Math.round(anual/52/100)*100,min:JA.rolDe(g,c),diff:d},extra);};
   const actual=hacer(P.club,{renovar:true});actual.sueldo=Math.max(actual.sueldo,Math.round(P.sueldo*(1+Math.max(0,R.prom-6.8)*.12)/100)*100);actual.anual=actual.sueldo*52;
   if(P.contrato<=0)actual.motivo='Tu contrato termina';
   const out=[actual],usados=[P.club.slug],n=S>=88?7:S>=76?5:S>=66?4:2;

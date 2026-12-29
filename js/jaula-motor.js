@@ -72,7 +72,7 @@ JA.arma=function(g,n){g.ap+=n;const nv=g.ap>=220?3:g.ap>=80?2:1;if(nv>g.nivel){g
 /* techo: nadie supera su potencial antes de la fase 6 */
 JA.techo=g=>g.pro?Math.min(99,g.pot+2):g.fase>=6?99:g.pot;
 JA.subir=function(g,a,n){
-  if(g.subida>=3)return 0;
+  if(g.subida>=(g.pro&&g.pro.liga&&g.pro.liga.total?2:3))return 0;
   if(g.usados[a])n=n/2;
   if(g.atr[a]>=JA.media(g)+10)n=g.usados[a]?(JA.r()<.5?.5:0):1;
   if(g.atr[a]>=70&&g.pot>=90)n*=2;
@@ -168,8 +168,9 @@ JA.jugar=function(g,m,op){
   const pareja=x.quim>=70;
   if(ok){
     const tipo=s[5];
-    if(tipo==='gol'&&op!=='s'){m.goles++;m.mio++;if(m.tipo!=='prueba')g.goles++;gol=true;txt+=`GOL de ${g.apodo}. ${g.cel}.`;}
+    if(tipo==='gol'&&op!=='s'){m.goles++;m.mio++;if(m.tipo!=='prueba')g.goles++;if(g.pro)JA.ego(g,2);gol=true;txt+=`GOL de ${g.apodo}. ${g.cel}.`;}
     else if(tipo==='asistencia'&&op!=='s'){m.asis++;m.mio++;g.asis++;txt+=`Asistencia tuya: ${x.n} la empuja.`;}
+    else if(tipo==='gol'&&op==='s'&&m.tipo!=='prueba'&&JA.r()<.4){m.asis++;m.mio++;g.asis++;txt+=`La cedes y ${x.n} marca: asistencia tuya.`;}
     else{txt+=JA.pick(JA.ACIERTOS[tipo]||JA.ACIERTOS.x);if(op!=='s'&&m.tipo!=='prueba'&&JA.r()<.25){m.mio++;txt+=' La jugada acaba en gol de tu equipo.';}}
     if(op!=='s'){m.exitos++;m.acc+=JA.VAL[g.pos][tipo]||0;}
     if(op==='a')JA.arma(g,4);

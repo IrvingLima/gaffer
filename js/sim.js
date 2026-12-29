@@ -6,12 +6,14 @@ const aiAb=c=>clamp(Math.round(5+(c.skill-60)/3.2),3,15);
 const sAb=(cid,role)=>cid===S.user?staffAb(role):aiAb(S.clubs[cid]);
 
 /* asignación óptima jugador→hueco (algoritmo húngaro): nadie «roba» el sitio de un especialista */
+const _hB={u:new Float64Array(64),v:new Float64Array(64),mv:new Float64Array(64),p:new Int32Array(64),way:new Int32Array(64),used:new Uint8Array(64)};
 function hungarian(cost){
-  const n=cost.length,m=cost[0]?cost[0].length:0,INF=1e15,u=Array(n+1).fill(0),v=Array(m+1).fill(0),p=Array(m+1).fill(0),way=Array(m+1).fill(0);
+  const n=cost.length,m=cost[0]?cost[0].length:0,INF=1e15,big=m>=63||n>=63,F=k=>new Float64Array(k+2);
+  const u=big?F(n):_hB.u.fill(0),v=big?F(m):_hB.v.fill(0),minv=big?F(m):_hB.mv,p=big?new Int32Array(m+2):_hB.p.fill(0),way=big?new Int32Array(m+2):_hB.way.fill(0),used=big?new Uint8Array(m+2):_hB.used;
   for(let i=1;i<=n;i++){
-    p[0]=i;let j0=0;const minv=Array(m+1).fill(INF),used=Array(m+1).fill(false);
-    do{used[j0]=true;const i0=p[j0];let delta=INF,j1=0;
-      for(let j=1;j<=m;j++)if(!used[j]){const cur=cost[i0-1][j-1]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0;}if(minv[j]<delta){delta=minv[j];j1=j;}}
+    p[0]=i;let j0=0;minv.fill(INF);used.fill(0);
+    do{used[j0]=1;const i0=p[j0],row=cost[i0-1],ui=u[i0];let delta=INF,j1=0;
+      for(let j=1;j<=m;j++)if(!used[j]){const cur=row[j-1]-ui-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0;}if(minv[j]<delta){delta=minv[j];j1=j;}}
       for(let j=0;j<=m;j++){if(used[j]){u[p[j]]+=delta;v[j]-=delta;}else minv[j]-=delta;}
       j0=j1;}while(p[j0]!==0);
     do{const j1=way[j0];p[j0]=p[j1];j0=j1;}while(j0);
@@ -20,7 +22,8 @@ function hungarian(cost){
 }
 function lineup(cid,useOut){
   const c=S.clubs[cid],fk=useOut?(c.formOut||c.form):c.form,f=FORMS[fk];
-  let pl=c.players.map(i=>S.players[i]).filter(p=>p&&!p.inj&&!(p.away&&p.away>=S.t));
+  const T0=readyDay(cid),wk=cid===S.user&&T0>S.t?Math.floor((T0-S.t)/7):0,out=p=>p.inj>wk||(p.away&&p.away>=T0);
+  let pl=c.players.map(i=>S.players[i]).filter(p=>p&&!out(p));
   if(pl.length<11)pl=c.players.map(i=>S.players[i]).filter(Boolean);
   const SL=FSLOTS[fk]||FSLOTS['4-4-2'];
   const grpOf=i=>i===0?'GK':i<=f[0]?'DEF':i<=f[0]+f[1]?'MID':'FWD';
@@ -28,16 +31,19 @@ function lineup(cid,useOut){
   const slots=Array(SL.length).fill(null),used=new Set();
   // 1) huecos fijados a mano por el entrenador
   const fix=(c.fix&&c.fix[fk])||{};
-  Object.keys(fix).forEach(k=>{const i=+k,p=S.players[fix[k]];if(p&&c.players.includes(p.id)&&!p.inj&&!(p.away&&p.away>=S.t)&&!used.has(p.id)&&i<SL.length){slots[i]=p;used.add(p.id);}});
+  Object.keys(fix).forEach(k=>{const i=+k,p=S.players[fix[k]];if(p&&c.players.includes(p.id)&&!out(p)&&!used.has(p.id)&&i<SL.length){slots[i]=p;used.add(p.id);}});
   // 2) el resto, por asignación óptima
   const freeIdx=SL.map((_,i)=>i).filter(i=>!slots[i]);
   const cand=pl.filter(p=>!used.has(p.id)&&p.lock!=='rest');
-  if(freeIdx.length&&cand.length){
-    const cost=freeIdx.map(i=>cand.map(p=>{const grp=grpOf(i);if((grp==='GK')!==(p.pos==='GK'))return 1e6;return -(sc(p)-posPen(p,SL[i])+psBonus(p,grp));}));
+  /* la portería se decide aparte: solo cuentan los porteros */
+  if(!slots[0]){let g=null,gv=-1e9;cand.forEach(p=>{if(p.pos!=='GK')return;const v=sc(p)+slotValue(p,SL[0],'GK');if(v>gv){gv=v;g=p;}});if(g){slots[0]=g;used.add(g.id);}}
+  const fi=freeIdx.filter(i=>i>0),fc=cand.filter(p=>p.pos!=='GK');
+  if(fi.length&&fc.length){
+    const sv=fc.map(sc),cost=fi.map(i=>{const grp=grpOf(i),sp=SL[i];return fc.map((p,k)=>-(sv[k]+slotValue(p,sp,grp)));});
     /* el reparto exige al menos tantos candidatos como huecos: se rellena con columnas imposibles */
-    cost.forEach(r=>{while(r.length<freeIdx.length)r.push(2e6);});
+    cost.forEach(r=>{while(r.length<fi.length)r.push(2e6);});
     const asg=hungarian(cost);
-    freeIdx.forEach((i,k)=>{const j=asg[k];if(j>=0&&cost[k][j]<1e5){slots[i]=cand[j];used.add(cand[j].id);}});
+    fi.forEach((i,k)=>{const j=asg[k];if(j>=0&&cost[k][j]<1e5){slots[i]=fc[j];used.add(fc[j].id);}});
   }
   // 3) huecos sin candidato natural: cualquiera disponible, con castigo
   freeIdx.forEach(i=>{if(slots[i])return;const grp=grpOf(i),rest=pl.filter(p=>!used.has(p.id)&&(grp==='GK'||p.pos!=='GK')).sort((a,b)=>sc(b)-sc(a));if(rest[0]){slots[i]=rest[0];used.add(rest[0].id);slots[i]._forced=true;}});

@@ -168,7 +168,7 @@ JA.proTras=function(g,r){
   if(k.copa&&r.gana)P.copa=true;if(k.cont&&r.gana)P.cont=true;
   if(k.sel&&!g.hitos.includes('Debut en selección'))g.hitos.push('Debut en selección');
   P.moral=JA.clamp(P.moral+(r.nota>=7?5:r.nota<6?-6:0),0,100);P.capitan=JA.clamp(P.capitan+(r.gana?3:-1),0,100);
-  if(r.lesion||(g.fat>85&&JA.r()<.3)){const n=JA.int(1,2);P.i=Math.min(P.cal.length,P.i+n);g.fat=40;const parte=JA.pick(['desgarro leve','esguince de tobillo','sobrecarga en el aductor','golpe en la rodilla']);
+  if(r.lesion||(g.fat>85&&JA.r()<.3)){const n=JA.int(1,2),de=P.i;P.i=Math.min(P.cal.length,P.i+n);JA.perdidos(g,de,P.i);g.fat=40;const parte=JA.pick(['desgarro leve','esguince de tobillo','sobrecarga en el aductor','golpe en la rodilla']);
     if(P.i<P.cal.length)return {t:'aviso',titulo:'Parte médico',texto:`${parte[0].toUpperCase()+parte.slice(1)}: te pierdes ${n} ${n>1?'partidos clave':'partido clave'} y vuelves de forma progresiva.`,sig:{t:'semana'}};}
   return P.i<P.cal.length?{t:'semana'}:JA.cierre(g);
 };

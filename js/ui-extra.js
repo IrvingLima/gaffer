@@ -15,6 +15,7 @@ function mTrophy(){
 const _render0=render;
 render=function(){
   _render0.apply(this,arguments);
+  if(S&&S.celebrate&&S.celebrate.length&&!userClub())S.celebrate=[];
   if(S&&!UI.menu&&!UI.m&&S.celebrate&&S.celebrate.length&&S.mgr)openModal({type:'trophy'});
 };
 document.addEventListener('click',e=>{
