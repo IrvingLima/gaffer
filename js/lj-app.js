@@ -35,7 +35,7 @@ const nav=()=>!G?'':`<nav class="nv">${[['seguir','Seguir'],['llavero','Armas'],
 
 /* ---------- menú y creación ---------- */
 function vMenu(){
-  return `<section class="portada" ${fondo('partido-noche')}><div class="reja"></div><h1><span>LA</span>JAULA</h1><p class="lema">Doscientos cuarenta entran.<br>La puerta solo se abre por dentro.</p>
+  return `<section class="portada" ${fondo('partido-noche')}><div class="reja"></div><h1><span>LA</span>JAULA</h1><p class="lema">Doscientos cuarenta entran.<br>La puerta solo se abre por dentro.</p>${RECURSOS.has('personajes/axel.webp')?`<div class="tiras" aria-hidden="true">${['bastian','axel','marta'].map(i=>`<i style="background-image:url(recursos/personajes/${i}.webp)"></i>`).join('')}</div>`:''}
    <div class="pie">${G?`<div class="sig"><b>${G.pro?G.dorsal:G.num}</b><div><strong>${esc(G.nombre)}</strong><small>${G.pro?`${esc(LJ.CLUB[G.pro.club].n)} · temporada ${G.pro.temp}`:`Puesto ${G.puesto} de ${G.vivos} · ${esc((LJ.ACTOS[LJ.acto(G)]||['El principio'])[0])}`}</small></div></div>${bt('Seguir','seguir','','p g')}${bt('Empezar otro jugador','nuevo','','')}`:bt('Empezar','nuevo','','p g')}
    <div class="tres">${bt('Cómo se juega','ayuda','','l')}${bt(LJ.SND.on?'Sonido: sí':'Sonido: no','sonido','','l')}${bt(`Ranura ${RAN?2:1}`,'ranura','','l')}</div></div></section>`;
 }
@@ -52,7 +52,7 @@ function vCrear(){
 function vEsc(){
   let id=LJ.nodo(G)[1];if(id==='carta')id=G.tuto?'carta_si':'carta_no';if(G.escAlt)id=G.escAlt;const E=LJ.esc(id),k=G.vk||0,l=E.p.slice(0,k+1),fin=k>=E.p.length-1;
   const lin=([q,t],i)=>{const nw=i===k?'nw':'',Q=q==='{V}'?G.vic:q;if(!Q)return `<div class="vi nar ${nw}">${tx(t)}</div>`;if(Q==='yo')return `<div class="vi yo ${nw}">${tx(t)}</div>`;const p=LJ.G9(Q);return `<div class="vi dic ${nw} ${i%2?'der':''}">${cara(Q)}<div><strong>${esc(p.n)}</strong><p>${tx(t)}</p></div></div>`;};
-  return `<section class="esc" ${fondo(E.f)} data-a="${fin&&!G.eres?'':'mas'}"><h1>${esc(E.t)}</h1><div class="vins">${l.map(lin).join('')}${G.eres?`<div class="vi nar nw">${tx(G.eres.t)}</div>${cambios(G.eres.c)}`:''}</div>
+  return `<section class="esc" ${fondo(E.fondo)} data-a="${fin&&!G.eres?'':'mas'}"><h1>${esc(E.t)}</h1><div class="vins">${l.map(lin).join('')}${G.eres?`<div class="vi nar nw">${tx(G.eres.t)}</div>${cambios(G.eres.c)}`:''}</div>
    ${fin?(G.eres||!E.op?act(bt('Seguir','sigue','','p')):`<div class="ops">${E.op.map((o,i)=>bt(tx(o[0]),'op',i,'')).join('')}</div>`):'<p class="toca">Toca para seguir</p>'}</section>`;
 }
 /* ---------- campo ---------- */

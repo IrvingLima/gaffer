@@ -363,3 +363,4 @@ table.stack td:has(>.chip)::before{content:none!important}
 .r0{--rc:#c0814b}.r1{--rc:#b9c4ca}.r2{--rc:#e8c468}.r3{--rc:#b58cff}.vitrina.v11 li{grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px}.vitrina.v11 .med{width:54px;height:54px;border-radius:12px;border:2px solid var(--line2)}.vitrina.v11 .ok .med{border-color:var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 16%,transparent)}.vitrina.v11 .b9{margin:5px 0 2px}
 
 .hlg{display:flex;align-items:center;gap:10px;min-width:0}
+.vitrina.v11 li:not(.ok) .med img{filter:grayscale(1) brightness(.6);opacity:.55}

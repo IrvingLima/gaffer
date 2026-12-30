@@ -72,3 +72,4 @@ label{display:block;margin-top:16px;font-weight:600}input,select{width:100%;min-
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 
 h1+.sb,h1+p{margin-top:10px}.campo .arsenal{margin-top:auto}.vs .cara b{font:400 18px/1 var(--g)}.mar .cara b{font:400 18px/1 var(--g)!important}
+.tiras{position:relative;flex:1 1 200px;max-height:360px;min-height:120px;margin:22px -18px 24px;display:flex}.tiras i{flex:1;margin:0 -15px;background-size:cover;background-position:50% 12%;clip-path:polygon(36px 0,100% 0,calc(100% - 36px) 100%,0 100%);animation:entra .45s cubic-bezier(.2,1.2,.4,1) both}.tiras i:nth-child(2){flex:1.25;animation-delay:.08s}.tiras i:nth-child(3){animation-delay:.16s}

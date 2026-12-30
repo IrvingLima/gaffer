@@ -7,7 +7,7 @@ Abre **`index.html`** con doble clic en cualquier navegador (también en móvil)
 - **Mercado (`js/v11-mercado.js`):** los clubes grandes buscan refuerzos en todas las ligas, el precio baja según los meses de contrato, se puede fichar ya a quien acaba contrato, cesiones de tus jugadores con opción de compra, y negociaciones que se retoman donde quedaron. Se quitó la prueba de una semana.
 - **Club y carrera (`js/v11-club.js`):** habilidades que se desarrollan, staff que renueva, sube de nivel y se repone, objetivos según el club y su momento, ofertas para dirigir e historial separado por club.
 - **Vistas (`js/v11-vistas.js`):** filtros nuevos sin recomendaciones y 84 logros con rareza.
-- **Imágenes opcionales:** van en `recursos/` y se activan apuntándolas en `js/recursos.js`.
+- **Imágenes:** 178 ilustraciones en `recursos/` (personajes, viñetas, premios, trofeos, emblemas de liga y logros), listadas en `js/recursos.js`. Si una falta, se usa el icono.
 
 ## Novedades de la 7.52
 - Agentes libres: se quitó el bloque "Te mejoran hoy"; la lista empieza arriba.
