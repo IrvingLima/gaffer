@@ -1,6 +1,13 @@
-# Gaffer — Modo Carrera (v7.52)
+# Gaffer — Modo Carrera (v8.0)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras de carrera** para jugar partidas simultáneas.
+
+## Novedades de la 8.0
+- **La Jaula, rehecha desde cero:** cada ocasión se juega con el dedo en el campo (correr, pasar, apuntar, defender, parar), historia en actos con 17 personajes propios, 21 armas, 29 fórmulas por descubrir, liga de celdas, La Torre, academias y carrera profesional hasta la retirada. Archivos `js/lj-*.js` y `css/lj.css`. Las partidas anteriores se convierten solas y la original no se borra.
+- **Mercado (`js/v11-mercado.js`):** los clubes grandes buscan refuerzos en todas las ligas, el precio baja según los meses de contrato, se puede fichar ya a quien acaba contrato, cesiones de tus jugadores con opción de compra, y negociaciones que se retoman donde quedaron. Se quitó la prueba de una semana.
+- **Club y carrera (`js/v11-club.js`):** habilidades que se desarrollan, staff que renueva, sube de nivel y se repone, objetivos según el club y su momento, ofertas para dirigir e historial separado por club.
+- **Vistas (`js/v11-vistas.js`):** filtros nuevos sin recomendaciones y 84 logros con rareza.
+- **Imágenes opcionales:** van en `recursos/` y se activan apuntándolas en `js/recursos.js`.
 
 ## Novedades de la 7.52
 - Agentes libres: se quitó el bloque "Te mejoran hoy"; la lista empieza arriba.
@@ -96,10 +103,8 @@ Exportar/importar partida a archivo `.gaffer`; potencial dinámico en el primer 
 ## Novedades v7.30
 - Mundo estable: los agentes libres con nombre salen de los clubes, el nivel de la élite no se infla y los retirados sin historia contigo se olvidan (la partida no engorda).
 - Historias del banquillo (`js/v7-mundo.js`): decisiones con nombres de tu plantilla, consecuencias y continuaciones. Balón de Oro, Bota de Oro y once del año en Liga → Mundo.
-- La Jaula (`js/jaula-carrera2.js`): liga a ida y vuelta, mercado de invierno, Mundial, tu generación, Balón de Oro, hablar con el club y simular partidos.
 
 ## Novedades v7.40
 - Cabina compacta en el celular (`js/v8-ui.js`): el contenido empieza a la mitad de altura que antes y el próximo rival viaja junto al botón de avanzar.
 - Portada con tus dos modos, continuar de un toque y escudo de cada carrera. Tipografías incluidas en `tipos/` (sin depender de internet).
 - Partido: dominio minuto a minuto y colores que nunca chocan. Los partidos simulados cuentan en resultados y estadísticas.
-- La Jaula: probabilidad en anillos y resultado con el desglose plegado.

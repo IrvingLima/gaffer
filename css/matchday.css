@@ -361,3 +361,5 @@ table.stack td:has(>.chip)::before{content:none!important}
 .sala{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 -4px}.sala figure{margin:0;padding:14px 4px 10px;text-align:center;border-bottom:4px solid #6b4a24;background:linear-gradient(transparent 55%,#00000038)}.sala figcaption b{display:block;font-size:13px;line-height:1.2}.sala small{display:block;color:var(--mute);font-size:12px}
 .rars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}.rars div{padding:8px 4px;text-align:center;border-radius:6px;background:var(--s2);border-top:3px solid var(--rc)}.rars b{display:block;font:600 16px var(--mono)}.rars small{color:var(--mute);font-size:12px}
 .r0{--rc:#c0814b}.r1{--rc:#b9c4ca}.r2{--rc:#e8c468}.r3{--rc:#b58cff}.vitrina.v11 li{grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px}.vitrina.v11 .med{width:54px;height:54px;border-radius:12px;border:2px solid var(--line2)}.vitrina.v11 .ok .med{border-color:var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 16%,transparent)}.vitrina.v11 .b9{margin:5px 0 2px}
+
+.hlg{display:flex;align-items:center;gap:10px;min-width:0}

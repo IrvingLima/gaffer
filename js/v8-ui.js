@@ -38,8 +38,8 @@ _render=function(){
 const slugOf=n=>typeof crestSlug==='function'?crestSlug(n||''):'';
 const ago=ts=>{if(!ts)return '';const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`;};
 function jaulaMeta(){
-  try{const r=localStorage.getItem('gaffer.jaula.ranura')==='2'?'.2':'',j=JSON.parse(localStorage.getItem('gaffer.jaula'+r));const G=j&&j.G;if(!G||!G.nombre)return null;
-    return {n:G.nombre,club:G.pro&&G.pro.club?G.pro.club.nombre:null,slug:G.pro&&G.pro.club?'escudos/'+G.pro.club.slug:G.acad?'academias/'+G.acad:'',goles:G.goles||0,pj:G.partidos||0,temp:G.pro?G.pro.temp:0,rank:G.rank};}catch(e){return null;}
+  try{const r=localStorage.getItem('gaffer.jaula.ranura')==='2'?'.2':'',G=JSON.parse(localStorage.getItem('gaffer.jaula3'+r));if(G&&G.nombre){const c=G.pro&&G.pro.club;return {n:G.nombre,club:c?c.replace(/-/g,' ').replace(/(^| )\w/g,x=>x.toUpperCase()):null,slug:c?'escudos/'+c:G.acad?'academias/'+G.acad:'',goles:G.goles||0,pj:G.pj||0,temp:G.pro?G.pro.temp:0,rank:G.puesto};}
+    const j=JSON.parse(localStorage.getItem('gaffer.jaula'+r)),o=j&&j.G;if(!o||!o.nombre)return null;return {n:o.nombre,club:o.pro&&o.pro.club?o.pro.club.nombre:null,slug:o.pro&&o.pro.club?'escudos/'+o.pro.club.slug:o.acad?'academias/'+o.acad:'',goles:o.goles||0,pj:o.partidos||0,temp:o.pro?o.pro.temp:0,rank:o.rank};}catch(e){return null;}
 }
 slotsPanel=function(){
   const j=slotsMeta(),free=firstFreeSlot(),list=j.list.slice(0,NSLOTS).map((m,i)=>({m,i})).filter(x=>x.m).sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
@@ -59,8 +59,8 @@ renderStart=function(){
   <h1 class="lema">El partido<br>empieza <i>aquí</i></h1>
   <div class="puertas">${slotsPanel()}
   <section class="puerta jl"><img class="pfondo" src="fondos/partido-noche.webp" alt=""><div class="plabel">Jugador · La Jaula</div>
-   ${J?`<div class="ptop">${J.slug?`<img src="${J.slug}.png" alt="" width="64" height="64" onerror="this.remove()">`:''}<div><h2>${esc(J.n)}</h2><p>${J.club?`${esc(J.club)} · temporada ${J.temp}`:`Academia · puesto #${J.rank}`}</p><p>${J.pj} partidos · ${J.goles} goles</p></div></div>`
-     :'<div class="ptop"><div><h2>Sé el jugador</h2><p>De juvenil sin equipo a Balón de Oro. Tú decides cada jugada.</p></div></div>'}
+   ${J?`<div class="ptop">${J.slug?`<img src="${J.slug}.png" alt="" width="64" height="64" onerror="this.remove()">`:''}<div><h2>${esc(J.n)}</h2><p>${J.club?`${esc(J.club)} · temporada ${J.temp}`:`En La Jaula · puesto ${J.rank}`}</p><p>${J.pj} partidos · ${J.goles} goles</p></div></div>`
+     :'<div class="ptop"><div><h2>Sé el jugador</h2><p>Doscientos cuarenta entran. Cada ocasión la juegas tú, con el dedo.</p></div></div>'}
    <a class="btn pri lg wide" href="jaula.html">${J?'Seguir en La Jaula':'Entrar a La Jaula'} ${ic('arrow','sm')}</a></section></div>
   <div class="ppie"><button class="btn sm" data-act="retos">Desafíos</button><button class="btn sm" data-act="help">Cómo se juega</button><button class="btn sm" data-act="impbtn">Importar partida</button><input id="importfile" type="file" accept=".gaffer,.json,application/json,application/gzip" hidden></div>
   <p class="sub">Se guarda solo en este dispositivo y funciona sin conexión.</p></div>`;
