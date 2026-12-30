@@ -2,7 +2,7 @@
 /* ================= La Jaula · pantallas y recorrido ================= */
 (function(){
 const $=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let RAN='';try{if(localStorage.getItem('gaffer.jaula.ranura')==='2')RAN='.2';}catch(e){}
+let RAN='';try{const r=+localStorage.getItem('gaffer.jaula.ranura')||1;if(r>1&&r<=6)RAN='.'+r;}catch(e){}
 const KEY='gaffer.jaula3'+RAN,OLD='gaffer.jaula'+RAN;
 let G=null,V=null,CAMPO=null,CR=null,AV='';
 const num=n=>Math.round(n).toLocaleString('es-MX'),din=n=>{const a=Math.abs(n);return (n<0?'−':'')+'€'+(a>=1e6?(a/1e6).toFixed(a>=1e7?1:2)+' M':a>=1e3?Math.round(a/1e3)+' mil':Math.round(a));};
@@ -16,7 +16,8 @@ const fondo=f=>`style="--f:url('${new URL(`fondos/${f}.webp`,document.baseURI).h
 /* retrato: la ilustración si existe; si no, su número como cartel */
 function cara(id,cls){const p=LJ.G9(id);if(!p)return '';const r=`personajes/${id}.webp`;return `<span class="cara ${cls||''}" style="--c:${p.col}">${RECURSOS.has(r)?`<img src="recursos/${r}" alt="${esc(p.n)}">`:`<b>${p.num||p.n[0]}</b><small>${esc(p.ap)}</small>`}</span>`;}
 const vin=k=>{const r=`jaula/${k}.webp`;return RECURSOS.has(r)?`<img class="vinimg" src="recursos/${r}" alt="">`:'';};
-const escC=(s,t)=>`<img class="esq" src="escudos/${s}.png" width="${t}" height="${t}" alt="" onerror="this.style.visibility='hidden'">`,escA=(s,t)=>`<img class="esq" src="academias/${s}.png" width="${t}" height="${t}" alt="" onerror="this.style.visibility='hidden'">`;
+LJ.sinE=(im,s)=>{const c=LJ.CLUB[s],i=document.createElement('i');i.className='sesc';i.style.cssText=`width:${im.width}px;height:${im.height}px;font-size:${Math.max(8,Math.round(im.width*.34))}px`;i.textContent=(c?c.n:s).replace(/^(FC|FK|CD|CA|AS|SK|IF|NK|HNK|SC) /,'').slice(0,3).toUpperCase();im.replaceWith(i);};
+const escC=(s,t)=>`<img class="esq" src="escudos/${s}.png" width="${t}" height="${t}" alt="" onerror="LJ.sinE(this,'${s}')">`,escA=(s,t)=>`<img class="esq" src="academias/${s}.png" width="${t}" height="${t}" alt="" onerror="this.style.visibility='hidden'">`;
 const ban=(p,t)=>LJ.CC[p]&&typeof flag==='function'?flag(LJ.CC[p],t||16):'';
 const act=a=>`<div class="acc">${a}</div>`;
 let _at;function aviso(t){AV=t;const d=$('aviso');d.textContent=t;d.classList.add('on');clearTimeout(_at);_at=setTimeout(()=>d.classList.remove('on'),2600);}
@@ -37,13 +38,15 @@ const nav=()=>!G?'':`<nav class="nv">${[['seguir','Seguir'],['llavero','Armas'],
 function vMenu(){
   return `<section class="portada" ${fondo('partido-noche')}><div class="reja"></div><h1><span>LA</span>JAULA</h1><p class="lema">Doscientos cuarenta entran.<br>La puerta solo se abre por dentro.</p>${RECURSOS.has('personajes/axel.webp')?`<div class="tiras" aria-hidden="true">${['bastian','axel','marta'].map(i=>`<i style="background-image:url(recursos/personajes/${i}.webp)"></i>`).join('')}</div>`:''}
    <div class="pie">${G?`<div class="sig"><b>${G.pro?G.dorsal:G.num}</b><div><strong>${esc(G.nombre)}</strong><small>${G.pro?`${esc(LJ.CLUB[G.pro.club].n)} · temporada ${G.pro.temp}`:`Puesto ${G.puesto} de ${G.vivos} · ${esc((LJ.ACTOS[LJ.acto(G)]||['El principio'])[0])}`}</small></div></div>${bt('Seguir','seguir','','p g')}${bt('Empezar otro jugador','nuevo','','')}`:bt('Empezar','nuevo','','p g')}
-   <div class="tres">${bt('Cómo se juega','ayuda','','l')}${bt(LJ.SND.on?'Sonido: sí':'Sonido: no','sonido','','l')}${bt(`Ranura ${RAN?2:1}`,'ranura','','l')}</div></div></section>`;
+   <div class="tres">${bt('Cómo se juega','ayuda','','l')}${bt(LJ.SND.on?'Sonido: sí':'Sonido: no','sonido','','l')}${bt('Mis partidas','ranura','','l')}</div></div></section>`;
 }
-const NOMP=()=>{try{return genName(LJ.CC[CR.pais]);}catch(e){return LJ.pk(['Bruno','Mateo','Gael','Iker','Ramiro'])+' '+LJ.pk(['Aguirre','Salas','Montes','Rivas']);}};
+/* nombre del país elegido (genName necesita el motor de Gaffer, que aquí no se carga: por eso siempre salían los mismos) */
+const HIS2=['España','México','Argentina','Colombia','Chile','Uruguay','Perú','Ecuador','Paraguay','Bolivia','Venezuela'];
+const NOMP=()=>{const cc=LJ.CC[CR.pais],P=typeof NAT!=='undefined'&&NAT[cc]&&POOLS[NAT[cc].pool];if(!P)return 'Bruno Salas';const a=LJ.pk(P[0]);let b=LJ.pk(P[1]),n=0;while(b===CR.uap&&n++<5)b=LJ.pk(P[1]);CR.uap=b;return a+' '+b+(HIS2.includes(CR.pais)&&Math.random()<.3?' '+LJ.pk(P[1].filter(x=>x!==b)):'');};
 function vCrear(){
   const c=CR,R=LJ.ROL[c.rol];
   if(c.p===0)return `<section class="pag"><h1>¿Quién eres?</h1><label>País<select id="c_pais">${Object.keys(LJ.CC).sort((a,b)=>a.localeCompare(b,'es')).map(p=>`<option ${p===c.pais?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-    <label>Nombre<span class="dos"><input id="c_nombre" maxlength="28" value="${esc(c.nombre)}">${bt('Otro','azar','','')}</span></label><label>Cómo te llaman<input id="c_apodo" maxlength="14" value="${esc(c.apodo)}" placeholder="Tu apodo"></label><label>Tu dorsal soñado<input id="c_dorsal" type="number" min="1" max="99" value="${c.dorsal}"></label>${act(bt('Volver','menu','')+bt('Siguiente','cpaso',1,'p'))}</section>`;
+    <label>Nombre<span class="dos"><input id="c_nombre" maxlength="28" value="${esc(c.nombre)}">${bt('Otro','azar','','')}</span></label><label>Tu dorsal soñado<input id="c_dorsal" type="number" min="1" max="99" value="${c.dorsal}"></label><p class="sb">El apodo no lo eliges tú. Te lo pondrán ahí dentro, cuando te vean jugar.</p>${act(bt('Volver','menu','')+bt('Siguiente','cpaso',1,'p'))}</section>`;
   if(c.p===1)return `<section class="pag"><h1>¿Dónde juegas?</h1><div class="cancha">${[['DC',50,10],['EXT',85,22],['MCO',50,30],['MC',30,46],['MCD',62,58],['LAT',12,66],['DFC',50,76],['POR',50,92]].map(([k,x,y])=>`<button data-a="crol" data-v="${k}" class="${c.rol===k?'on':''}" style="left:${x}%;top:${y}%">${LJ.ROL[k].c}</button>`).join('')}</div>
     <div class="fic"><h2>${R.n}</h2><p>${R.d}</p><small>${R.m[2]?'Paras disparos con el dedo.':R.m[1]>=.7?'Casi siempre defenderás: robar, tapar, bloquear. En los córners, subes.':R.m[1]>0?'Unas veces atacas y otras defiendes.':'Siempre atacas: regates, pases y goles.'}</small></div>${act(bt('Volver','cpaso',0)+bt('Siguiente','cpaso',2,'p'))}</section>`;
   return `<section class="pag"><h1>Tu primera arma</h1><p>Todos aquí tienen una. Las demás tendrás que ganarlas o quitárselas a alguien.</p><div class="armas">${R.ar.map(a=>`<button data-a="carma" data-v="${a}" class="arma ${c.arma===a?'on':''}"><b>${LJ.ARMA[a][0]}</b><span>${LJ.ARMA[a][1]}</span></button>`).join('')}</div>${act(bt('Volver','cpaso',1)+bt('Entrar','crear','','p'))}</section>`;
@@ -138,6 +141,13 @@ function vPuerta(){
   return `<section class="puerta" ${fondo('fase-1')}><h1>${T.k<3?'La Puerta':'Quedáis dos'}</h1><div class="hueco"><i style="height:${100-al}%"></i><b>${T.k<3?`${8-Math.min(6,T.k*2+(T.k?1:0))} dentro`:'2 dentro'}</b></div><p>${T.k===0?'Resuelve tu jugada y cruza. Tienes tres intentos antes de que solo quede uno.':T.k===1?'Dos han cruzado mientras te levantabas.':T.k===2?'Casi todos están al otro lado. Alguien grita tu número.':`Al otro lado del balón está ${LJ.G9(T.r).n}. «No me mires así. Uno se va.»`}</p>${act(bt('Jugar','ptjuega','','p g'))}</section>`;
 }
 /* ---------- celdas, torre, mundo ---------- */
+/* el bautizo: tres compañeros, tres nombres; o ninguno */
+function vBautizo(){
+  if(!G.bau){const k=LJ.tocaApodo(G);G.bau={k,l:LJ.apodos(G,k===2?2:3)};guarda();}const B=G.bau;
+  if(B.ok)return `<section class="esc baut" ${fondo(B.k===2?'fase-8':'cuarto-3')}><p class="desde">Desde hoy eres</p><h1 class="gg2" style="--n:${Math.max(6,G.apodo.length)}">${esc(G.apodo)}</h1><div class="vi nar">${esc(B.ok)}</div>${act(bt('Seguir','baufin','','p'))}</section>`;
+  return `<section class="esc" ${fondo(B.k===2?'fase-8':'cuarto-3')}><h1>${B.k===2?'La prensa insiste':'Te falta un nombre'}</h1><div class="vi nar">${B.k===2?`Ya no te llaman solo ${esc(G.apodo)}. En la radio llevan una semana probando otros.`:`Luces apagadas. Alguien dice que el ${G.num} no es un nombre. Que hay que votar. Nadie te pregunta.`}</div>
+   <div class="vins">${B.l.map((o,i)=>`<button class="bau" data-a="bauti" data-v="${i}">${cara(o.w)}<span><strong>${esc(o.n)}</strong><small>${esc(LJ.G9(o.w).n.split(' ')[0])}</small><em>${esc(o.t)}</em></span></button>`).join('')}</div>${act(bt(B.k===2?`Seguir siendo ${esc(G.apodo)}`:'No quiero apodo','bauti','no',''))}</section>`;
+}
 function vDecide(){const id=G.dec,p=LJ.G9(id);return `<section class="esc" ${fondo('cuarto-1')}><h1>Uno se va</h1><div class="gran">${cara(id,'x')}</div><div class="vi nar">Perdisteis. La celda ganadora señala a ${esc(p.n)}. Ya tiene la mochila hecha: la hizo durante el descanso.</div><div class="vi dic nw">${cara(id)}<div><strong>${esc(p.n)}</strong><p>${esc(p.fr)}</p></div></div><div class="ops">${bt(`Usar una llave para que se quede (tienes ${G.llaves})`,'salva','',G.llaves?'p':'',G.llaves?'':'disabled')}${bt('Dejar que se vaya','suelta','')}</div></section>`;}
 const tablaL=()=>`<table class="tb"><tr><th></th><th>Celda</th><th>Dif.</th><th>Pts</th></tr>${LJ.tablaLiga(G).map((x,i)=>`<tr class="${x.yo?'yo':''} ${i<2?'pa':''}"><td>${i+1}</td><td>${x.n}</td><td>${x.dg>0?'+':''}${x.dg}</td><td>${x.p}</td></tr>`).join('')}</table>`;
 function vCorte(){const k=LJ.tablaLiga(G).findIndex(x=>x.yo)+1,pasa=k<=2;return `<section class="pag cen" ${fondo('fase-2')}><h1>${k}º</h1>${tablaL()}<p>${pasa?'Las dos primeras pasan. Vosotros pasáis.':'Pasan dos. No sois una de ellas.'}</p>${act(bt('Seguir','cortefin',pasa?1:0,'p'))}</section>`;}
@@ -183,7 +193,7 @@ function vActo(){const n=LJ.nodo(G)[1],[t,s]=LJ.ACTOS[n];return `<section class=
 /* ---------- qué toca ---------- */
 function nodo(){
   if(G.J)return vCampo();if(G.res)return vRes();if(G.dec)return vDecide();if(G.prem)return vPremio();if(G.escAlt)return vEsc();if(G.piz)return vPizarra();
-  if(G.M)return vPartido();
+  if(G.M)return vPartido();if(G.bau||LJ.tocaApodo(G))return vBautizo();
   const [t,x]=LJ.nodo(G);
   if(t==='esc')return vEsc();if(t==='acto')return vActo();if(t==='dia')return vDia();if(t==='puerta')return vPuerta();if(t==='corte')return vCorte();if(t==='acad')return vAcad();if(t==='subasta')return vSub();if(t==='pro')return vPro();
   if(t==='tuto')return `<section class="pag cen" ${fondo('partido-noche')}><h1>89'</h1><p>${G.rol==='POR'?'Contra suya. El nueve se planta delante de ti.':LJ.ROL[G.rol].m[1]>.6?'Contra suya. Solo quedas tú.':'Te llega el balón. No queda tiempo para dos ideas.'}</p>${act(bt('Jugar la última','tuto','','p g'))}</section>`;
@@ -212,12 +222,15 @@ function trasMomento(){
   if(M.k<M.min.length){const o=LJ.entre(G,M);M.nar=o.includes('mio')&&o.includes('riv')?'Un gol para cada uno mientras corrías sin balón.':o.includes('mio')?'Marcan los tuyos. No hizo falta que la tocaras.':o.includes('riv')?'Os marcan. El silencio dura tres segundos.':'';}
 }
 const A={
+ bauti(v){const B=G.bau;if(v==='no'){if(B.k===2){G.apOk=2;G.bau=null;}else{G.apodo='Ninguno';G.apOk=1;B.ok='«¿Ninguno?», dice Dário. «Perfecto. Ninguno. Encantado, Ninguno.» Ya no hay quien lo pare.';G.vinc.dario=Math.min(100,(G.vinc.dario||0)+10);}}
+  else{const o=B.l[+v];G.apodo=o.n;G.apOk=B.k===2?2:1;G.hambre=LJ.cl(G.hambre+6,0,100);G.vinc[o.w]=Math.min(100,(G.vinc[o.w]||0)+12);G.hitos.push(`${LJ.G9(o.w).n.split(' ')[0]} le puso «${o.n}»`);B.ok=B.k===2?'Mañana estará en todas las portadas. Y en alguna camiseta mal impresa.':'Alguien lo repite en voz baja. Luego otro. A la tercera ya no hay vuelta atrás.';}LJ.son('arma');guarda();},
+ baufin(){G.bau=null;guarda();},
  menu(){V={t:'menu'};},seguir(){V=null;},perfil(){V={t:'perfil'};},llavero(){V={t:'llavero'};},libreta(){V={t:'libreta'};},gente(){V={t:'gente'};},ranking(){V={t:'ranking'};},ayuda(){V={t:'ayuda',a:V};},cierra(){V=V&&V.a||null;},
  no(){V=V.ant;},si(){const f=V.f;V=V.ant;f();},recarga(){location.reload();},
- nuevo(){const f=()=>{CR={p:0,pais:G?G.pais:'México',nombre:'',apodo:'',dorsal:9,rol:'DC',arma:'canon'};CR.nombre=NOMP();V={t:'crear'};};if(G&&!(G.pro&&G.pro.ret))pide('¿Empezar otro jugador?',`${G.nombre} se borra de esta ranura al crear el nuevo.`,'Empezar',f);else f();},
- azar(){lee();CR.nombre=NOMP();},cpaso(v){lee();CR.p=+v;if(CR.p>=1&&!CR.nombre)CR.nombre=NOMP();if(CR.p===2&&!LJ.ROL[CR.rol].ar.includes(CR.arma))CR.arma=LJ.ROL[CR.rol].ar[0];},crol(v){CR.rol=v;CR.arma=LJ.ROL[v].ar[0];},carma(v){CR.arma=v;},
+ nuevo(){const f=()=>{CR={p:0,pais:G&&LJ.CC[G.pais]?G.pais:'México',nombre:'',apodo:'',dorsal:9,rol:'DC',arma:'canon'};CR.nombre=NOMP();V={t:'crear'};};if(G&&!(G.pro&&G.pro.ret))pide('¿Empezar otro jugador?',`${G.nombre} se borra de esta ranura al crear el nuevo.`,'Empezar',f);else f();},
+ azar(){lee();CR.mio=0;CR.nombre=NOMP();},cpaso(v){lee();CR.p=+v;if(CR.p>=1&&!CR.nombre)CR.nombre=NOMP();if(CR.p===2&&!LJ.ROL[CR.rol].ar.includes(CR.arma))CR.arma=LJ.ROL[CR.rol].ar[0];},crol(v){CR.rol=v;CR.arma=LJ.ROL[v].ar[0];},carma(v){CR.arma=v;},
  crear(){G=LJ.nuevo(CR);V=null;try{localStorage.setItem(KEY+'.no','1');}catch(e){}guarda();},
- sonido(){LJ.SND.on=!LJ.SND.on;try{localStorage.setItem('gaffer.jaula.snd',LJ.SND.on?'1':'0');}catch(e){}LJ.son('ok');},ranura(){try{localStorage.setItem('gaffer.jaula.ranura',RAN?'1':'2');}catch(e){}location.reload();},
+ sonido(){LJ.SND.on=!LJ.SND.on;try{localStorage.setItem('gaffer.jaula.snd',LJ.SND.on?'1':'0');}catch(e){}LJ.son('ok');},ranura(){location.href='index.html';},
  exporta(){const b=new Blob([JSON.stringify(G)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='la-jaula.json';a.click();},
  mas(){const E=G.escAlt?LJ.esc(G.escAlt):LJ.esc(LJ.nodo(G)[1]==='carta'?(G.tuto?'carta_si':'carta_no'):LJ.nodo(G)[1]);if(!E)return;if((G.vk||0)<E.p.length-1){G.vk=(G.vk||0)+1;LJ.son('ok');}},
  op(v){let id=G.escAlt||LJ.nodo(G)[1];if(id==='carta')id=G.tuto?'carta_si':'carta_no';const o=LJ.esc(id).op[+v];G.eres={t:o[2],c:LJ.efectos(G,o[1])};guarda();},
@@ -265,11 +278,11 @@ const A={
 function gasta(){const D=G.dia;D.n--;if(D.n<=0){G.dia=null;if(G.pro)G.M=LJ.partidoPro(G);else LJ.avanza(G);}guarda();}
 function ofertaVerano(){const P=G.pro;if(P.edad>=39){P.ret=1;return;}const l=LJ.ofertas(G,P.anos<=0?4:3,0);if(P.anos<=0||Math.random()<.75){G.of=l.concat(P.anos<=0?[{slug:P.club,sueldo:Math.round(LJ.sueldo(LJ.media(G),LJ.CLUB[P.club])/100)*100,anos:3,rol:LJ.papel(G),prima:0}]:[]);P.of=G.of.length?1:0;if(!P.of)LJ.temporada(G);}else LJ.temporada(G);}
 function partidoSel(){const S=G.pro.selT,ps=LJ.mez(['Brasil','Argentina','Francia','España','Alemania','Italia','Inglaterra','Portugal','Uruguay','Países Bajos','Marruecos','Japón'].filter(p=>p!==G.pais)),r=S.r||(S.r=ps.slice(0,3));G.M=LJ.partido(G,{t:'sel',riv:r[S.k],niv:76+S.k*3,inst:4,extra:{tit:`Con ${G.pais} · ${['cuartos de final','semifinal','final'][S.k]}`,lema:'Un país entero apagando la tele de la cocina para oír mejor.',fondo:'fase-8',papel:'Titular'}});}
-const lee=()=>{if(!CR||CR.p!==0)return;const g=i=>$('c_'+i);if(g('nombre')){CR.nombre=g('nombre').value.trim()||CR.nombre;CR.apodo=g('apodo').value.trim();CR.dorsal=LJ.cl(+g('dorsal').value||9,1,99);CR.pais=g('pais').value;}};
+const lee=()=>{if(!CR||CR.p!==0)return;const g=i=>$('c_'+i);if(g('nombre')){CR.nombre=g('nombre').value.trim()||CR.nombre;CR.dorsal=LJ.cl(+g('dorsal').value||9,1,99);CR.pais=g('pais').value;}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!b.dataset.a||!A[b.dataset.a])return;e.preventDefault();if(A[b.dataset.a](b.dataset.v)!==1)pinta();});
-document.addEventListener('change',e=>{if(e.target.id==='c_pais'){lee();CR.nombre=NOMP();pinta();}});
+document.addEventListener('change',e=>{if(e.target.id==='c_nombre'){CR.mio=1;}if(e.target.id==='c_pais'){lee();if(!CR.mio)CR.nombre=NOMP();pinta();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)guarda();});
 Object.assign(LJ,{app:{get G(){return G;},set G(v){G=v;},get V(){return V;},set V(v){V=v;},A,pinta,get campo(){return CAMPO;}}});
-carga();if(!V)V={t:'menu'};pinta();
+carga();if(!V)V={t:'menu'};if(location.hash==='#nuevo'){try{history.replaceState(null,'',location.pathname);}catch(e){}if(!G||V.t==='migrado')V={t:'menu'};A.nuevo();}pinta();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

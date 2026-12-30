@@ -1,6 +1,14 @@
-# Gaffer — Modo Carrera (v8.0)
+# Gaffer — Modo Carrera (v9.0)
 
-Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras de carrera** para jugar partidas simultáneas.
+Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 9.0
+- **Portada nueva (`js/v12-inicio.js`):** 6 ranuras para entrenador y 6 para La Jaula, con el escudo de cada partida.
+- **Inicio de carrera por pasos:** nacionalidad, nombre, apellido y edad; liga; club con sus objetivos y finanzas reales; y firma del contrato con animación. La edad y el país influyen en tu reputación.
+- **Mundo más grande (`js/data6.js`, `js/names2.js`, `js/v12-mundo.js`):** 18 países nuevos con 2 divisiones y 456 clubes. Los clubes sin escudo salen con sus iniciales y colores. Las partidas anteriores reciben los países nuevos al abrirlas.
+- **Dinero del entrenador (`js/v12-dt.js`):** sueldo y primas que se ahorran, acciones de clubes y compra del 51 %. Con un club en propiedad se abre la gestión: cuentas, política de fichajes, entradas, obras, entrenador e imprevistos de despacho. Hasta 3 clubes, uno por país.
+- **Escuelas y cantera (`js/v12-cantera.js`):** escuelas en ciudades, semillero de 12 a 16 años que se va conociendo poco a poco, becas, torneos juveniles, soplos y métodos de trabajo de los ojeadores.
+- **La Jaula:** nombres acordes al país elegido y apodo que te ponen los compañeros según cómo juegas (`js/lj-apodo.js`).
 
 ## Novedades de la 8.0
 - **La Jaula, rehecha desde cero:** cada ocasión se juega con el dedo en el campo (correr, pasar, apuntar, defender, parar), historia en actos con 17 personajes propios, 21 armas, 29 fórmulas por descubrir, liga de celdas, La Torre, academias y carrera profesional hasta la retirada. Archivos `js/lj-*.js` y `css/lj.css`. Las partidas anteriores se convierten solas y la original no se borra.
@@ -23,7 +31,7 @@ Abre **`index.html`** con doble clic en cualquier navegador (también en móvil)
 - **La Jaula:** motor de duelos (`js/jaula-duelo.js`), pantallas (`js/jaula-campo.js`), sueño y capítulos (`js/jaula-historia.js`), uno contra uno, La Torre y un rival para toda la carrera.
 
 ## Qué incluye
-- **20 países con liga (80 divisiones, 1.388 clubes, ~35.000 jugadores) y 118 naciones para ojear (Japón, China, Australia, Sudáfrica, Canadá, Suecia…).** Europa (España, Inglaterra, Alemania, Italia, Francia, Portugal, Rusia, Países Bajos, Turquía, Bélgica, Escocia, Austria, Suiza, Dinamarca, Polonia, Grecia) y América con temporada de año natural (Brasil, Argentina, México, EE. UU.). Cada país tiene 4 divisiones, copa nacional, ventanas de fichajes de fechas reales y, los europeos, plazas continentales.
+- **41 países con liga (128 divisiones, 2.000 clubes, ~50.000 jugadores) y más naciones para ojear.** Europa (España, Inglaterra, Alemania, Italia, Francia, Portugal, Rusia, Países Bajos, Turquía, Bélgica, Escocia, Austria, Suiza, Dinamarca, Polonia, Grecia) y América con temporada de año natural (Brasil, Argentina, México, EE. UU.). Los países de siempre tienen 4 divisiones y los añadidos en la 9.0 tienen 2; copa nacional, ventanas de fichajes de fechas reales y, los europeos, plazas continentales.
 - **Temporada por país:** los países de año natural cierran su liga en diciembre y arrancan en su pretemporada; el 30 de junio solo cambian contratos y cantera. Las carreras empiezan siempre al principio de la temporada de tu liga.
 - **Mercado mundial estilo FIFA:** buscas en todas las ligas, filtras por posición concreta, liga, nacionalidad, edad, nivel, potencial y precio, ordenas por calidad/precio, margen de crecimiento, salario… y ofertas por **cualquier** jugador. Atajos: «Alcanzables ahora», «Promesas baratas», «Fin de contrato», «Veteranos útiles». Indica si el precio y el salario te entran. **Pre-contrato** gratis desde enero a quien acaba contrato en junio.
 - **Negociación en dos fases** (club y agente) con contraofertas, cláusulas, rivales que pujan, cesión con opción, **analista A–F** y **medidor del límite salarial** que se mueve con el deslizador.

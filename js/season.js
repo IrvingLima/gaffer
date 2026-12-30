@@ -15,7 +15,7 @@ function genObjectives(){
   }else{
     if(r<=3){target=L.ud;txt='Ascender de categoría';}
     else if(r<=Math.round(n/2)){target=Math.round(n*0.55);txt='Acabar en la mitad alta de la tabla';}
-    else{target=n-L.ud-1;txt=c.tier<4?'Evitar el descenso':'Evitar la zona baja de la tabla';}
+    else{target=n-L.ud-1;txt=c.tier<LG_BY_CC[c.cc].t.length?'Evitar el descenso':'Evitar la zona baja de la tabla';}
   }
   let yt=c.tier===1?1:2;if(c.phil==='cantera')yt+=1;else if(c.phil==='fichajes')yt=Math.max(0,yt-1);
   S.obj={rank:target,rtxt:txt,youth:yt,fin:true,cup:cupTarget(),phil:c.phil||null};

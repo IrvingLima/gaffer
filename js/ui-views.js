@@ -297,7 +297,7 @@ function natPanel(cc){
   const known=S.reports.filter(r=>r.nat===cc).map(r=>S.players[r.pid]).filter(p=>p&&p.where!=='retired'&&p.club!==S.user);
   const uniq=[...new Map(known.map(p=>[p.id,p])).values()].sort((a,b)=>midPot(b)-midPot(a)).slice(0,6);
   return `<div class="panel"><div class="hd"><h2>${N.nm}</h2><span class="chip">${REGIONS[N.reg]}</span></div>
-  <div class="grid g3 keep"><div><div class="lbl">Cantera local</div><div class="stars">${starsFor(N.yq*60+20)}</div></div><div><div class="lbl">Liga simulada</div><b>${hasLeague(cc)?'Sí · 4 divisiones':'No · pool de jóvenes'}</b></div><div><div class="lbl">Informes</div><b>${S.reports.filter(r=>r.nat===cc).length}</b></div></div>
+  <div class="grid g3 keep"><div><div class="lbl">Cantera local</div><div class="stars">${starsFor(N.yq*60+20)}</div></div><div><div class="lbl">Liga simulada</div><b>${hasLeague(cc)?`Sí, ${LG_BY_CC[cc].t.length} divisiones`:'No, solo jóvenes'}</b></div><div><div class="lbl">Informes</div><b>${S.reports.filter(r=>r.nat===cc).length}</b></div></div>
   <div class="row" style="margin:12px 0">${m.length?m.map(s=>`<span class="chip good">${esc(s.nm)} ojeando</span>`).join(''):'<span class="chip bad">Sin ojeador asignado</span>'}<button class="btn sm pri" data-act="missionnat" data-v="${cc}" ${sc.length?'':'disabled'}>Asignar ojeador aquí</button></div>
   ${uniq.length?`<div class="lbl" style="margin-bottom:8px">Mejores hallazgos</div><div class="fcs">${uniq.map(p=>fcard(p,{extra:p.club!=null&&S.clubs[p.club]?S.clubs[p.club].short:''})).join('')}</div>`:'<div class="empty">Aún no hay informes de esta nación.</div>'}</div>`;
 }
@@ -363,7 +363,7 @@ function vLeague(){
   if(UI.sub.league==='table'||UI.sub.league==='world'){
     const t=sortedTable(lg),L=LG_BY_CC[lg.cc],n=t.length;
     /* zonas: ascenso y descenso directos, playoff y arranque de cada grupo de la fase final */
-    const above=lg.tier>1&&PO[lg.cc]&&POF[PO[lg.cc][lg.tier-2]],below=PO[lg.cc]&&POF[PO[lg.cc][lg.tier-1]],dirUp=lg.tier>1&&!L.closed?L.ud-(above&&!above.extra?1:0):0,dirDn=lg.tier<4&&!L.closed?L.ud-(below&&!below.extra?1:0):0;
+    const above=lg.tier>1&&PO[lg.cc]&&POF[PO[lg.cc][lg.tier-2]],below=PO[lg.cc]&&POF[PO[lg.cc][lg.tier-1]],dirUp=lg.tier>1&&!L.closed?L.ud-(above&&!above.extra?1:0):0,dirDn=lg.tier<L.t.length&&!L.closed?L.ud-(below&&!below.extra?1:0):0;
     const zoneOf=i=>i>=n-dirDn?'zone-dn':i<dirUp?'zone-up':(above&&i<dirUp+above.m)||(below&&below.u&&i===n-dirDn-1)?'zone-po':'';
     const cut=i=>lg.grp&&i&&lg.grp[t[i].id]!==lg.grp[t[i-1].id]?'grp':'';
     h+=`<div class="panel"><div class="hd"><h2>${LG_BY_CC[lg.cc].nm} · ${lg.nm}</h2><span class="sub">${lg.rd}/${lg.sched.length} jornadas</span></div>${UI.sub.league==='world'?sel:''}<div class="scroll"><table><tr><th>#</th><th>Club</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">DG</th><th class="n">Pts</th></tr>

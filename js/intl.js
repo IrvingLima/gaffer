@@ -1,14 +1,15 @@
 "use strict";
 /* ================= torneos internacionales: clubes de todos los continentes y selecciones ================= */
 /* gd = fechas de grupos, ko = rondas [nombre, fechas]; cal = año natural; fx = jornadas de grupo (3 = una vuelta) */
-const KO_SA=[['Cuartos de final',[[8,12],[8,19]]],['Semifinales',[[10,21],[10,28]]],['Final',[[11,28]]]];
+const KO_SA=[['Octavos de final',[[7,15],[7,22]]],['Cuartos de final',[[8,12],[8,19]]],['Semifinales',[[10,21],[10,28]]],['Final',[[11,28]]]];
 const KO_EU=[['Cuartos de final',[[3,4],[3,11]]],['Semifinales',[[4,8],[4,15]]],['Final',[[5,20]]]];
 const GD_SA=[[3,4],[3,18],[4,8],[4,22],[5,6],[5,27]],GD_EU=[[9,17],[10,1],[10,22],[11,5],[11,26],[12,10]];
 Object.assign(CONT,{
-  CO:{nm:'Liga Conferencia',q:{ES:2,EN:2,DE:2,IT:2,FR:2,PT:3,NL:3,TR:3,RU:2,BE:3,SC:2,AT:2,CH:2,DK:2,PL:2,GR:2},skip:{},lp:6,gd:[[10,2],[10,23],[11,6],[11,27],[12,11],[12,18]],dow:4,prize:1},
-  AS:{nm:'Champions de Asia',q:{JP:6,SA:6,QA:4},skip:{},lp:6,gd:GD_EU,dow:2,prize:2},
-  LI:{nm:'Copa Libertadores',q:{BR:8,AR:8},skip:{},cal:true,gd:GD_SA,ko:KO_SA,dow:3,prize:2.5},
-  SU:{nm:'Copa Sudamericana',q:{BR:8,AR:8},skip:{BR:8,AR:8},cal:true,gd:GD_SA,ko:KO_SA,dow:4,prize:1.2},
+  CO:{nm:'Liga Conferencia',q:{ES:2,EN:2,DE:2,IT:2,FR:2,PT:2,NL:2,TR:2,RU:1,BE:2,SC:1,AT:1,CH:1,DK:2,PL:2,GR:2,SE:1,NO:1,CZ:1,HR:1,RS:1,UA:2,RO:1},skip:{},lp:6,gd:[[10,2],[10,23],[11,6],[11,27],[12,11],[12,18]],dow:4,prize:1},
+  AS:{nm:'Champions de Asia',q:{JP:3,SA:3,QA:2,KR:3,CN:3,AU:2},skip:{},lp:6,gd:GD_EU,dow:2,prize:2},
+  AF:{nm:'Champions de África',q:{MA:6,EG:5,ZA:5},skip:{},lp:6,gd:GD_EU,dow:3,prize:1.6},
+  LI:{nm:'Copa Libertadores',q:{BR:7,AR:6,CO:4,CL:4,UY:4,EC:4,PE:3},skip:{},cal:true,gd:GD_SA,ko:KO_SA,dow:3,prize:2.5},
+  SU:{nm:'Copa Sudamericana',q:{BR:7,AR:6,CO:4,CL:4,UY:4,EC:4,PE:3},skip:{BR:7,AR:6,CO:4,CL:4,UY:4,EC:4,PE:3},cal:true,gd:GD_SA,ko:KO_SA,dow:4,prize:1.2},
   CC:{nm:'Copa de Campeones Concacaf',q:{MX:8,US:8},skip:{},cal:true,cup:[[[2,4],[2,11]],[[3,4],[3,11]],[[4,8],[4,15]],[[5,31]]],dow:3,prize:1.5},
   LC:{nm:'Leagues Cup',q:{MX:8,US:8},skip:{},cal:true,cup:[[[8,2]],[[8,9]],[[8,16]],[[8,23]]],dow:6,prize:1},
   SE:{nm:'Supercopa de Europa',q:{},skip:{}},
@@ -17,13 +18,13 @@ Object.assign(CONT,{
 });
 /* formato real desde 2024: fase liga de 36, los 8 primeros a octavos y del 9º al 24º un playoff */
 CONT.CL.q={ES:5,EN:5,DE:5,IT:5,FR:3,PT:2,NL:2,TR:1,RU:1,BE:1,SC:1,AT:1,CH:1,DK:1,PL:1,GR:1};
-CONT.EL.q={ES:4,EN:4,DE:4,IT:4,FR:4,PT:2,NL:2,TR:2,RU:2,BE:2,SC:1,AT:1,CH:1,DK:1,PL:1,GR:1};
+CONT.EL.q={ES:4,EN:4,DE:4,IT:4,FR:4,PT:2,NL:2,TR:1,RU:1,BE:1,SC:1,AT:1,CH:1,DK:1,PL:1,GR:1,CZ:1,HR:1,RS:1};
 CONT.EL.skip=CONT.CL.q;
 for(const cc in CONT.CO.q)CONT.CO.skip[cc]=(CONT.CL.q[cc]||0)+(CONT.EL.q[cc]||0);
 Object.assign(CONT.CL,{nm:'Liga de Campeones',lp:8,gd:[[9,17],[10,1],[10,22],[11,5],[11,26],[12,10],[1,21],[1,28]],prize:3});
 Object.assign(CONT.EL,{nm:'Liga Europa',lp:8,gd:[[9,18],[10,2],[10,23],[11,6],[11,27],[12,11],[1,22],[1,29]],prize:1.5});
 const KO_LP=[[[2,11],[2,18]],[[3,11],[3,18]],[[4,8],[4,15]],[[4,29],[5,6]],[[5,30]]];
-const REG_CLUB={EU:['ES','EN','DE','IT','FR','PT','RU','NL','TR','BE','SC','AT','CH','DK','PL','GR'],SA:['BR','AR'],NA:['MX','US'],AS:['JP','SA','QA']};
+const REG_CLUB={EU:['ES','EN','DE','IT','FR','PT','RU','NL','TR','BE','SC','AT','CH','DK','PL','GR','SE','NO','CZ','HR','RS','UA','RO'],SA:['BR','AR','CO','CL','UY','EC','PE'],NA:['MX','US'],AS:['JP','SA','QA','KR','CN','AU'],AF:['MA','EG','ZA']};
 const bestOf=(ccs,n,first)=>{
   const top=S.clubs.filter(c=>c.tier===1&&ccs.includes(c.cc)).sort((a,b)=>b.skill-a.skill).map(c=>c.id);
   return [...new Set(first.filter(i=>ccs.includes(S.clubs[i].cc)).concat(top))].slice(0,n);
@@ -89,7 +90,7 @@ function superCup(id,a,b,date,Y){
 const _itBuild=buildTournaments;
 buildTournaments=function(){_itBuild.apply(this,arguments);superCup('SE','CL','EL',[8,13],S.Y);};
 /* Mundial de Clubes: campeones recientes y, hasta completar, los más fuertes de cada continente */
-const clubWorldTeams=()=>bestOf(REG_CLUB.EU,16,champsOf(['CL'])).concat(bestOf(REG_CLUB.SA,6,champsOf(['LI'])),bestOf(REG_CLUB.NA,5,champsOf(['CC'])),bestOf(REG_CLUB.AS,5,champsOf(['AS'])));
+const clubWorldTeams=()=>bestOf(REG_CLUB.EU,14,champsOf(['CL'])).concat(bestOf(REG_CLUB.SA,6,champsOf(['LI'])),bestOf(REG_CLUB.NA,4,champsOf(['CC'])),bestOf(REG_CLUB.AS,4,champsOf(['AS'])),bestOf(REG_CLUB.AF,4,champsOf(['AF'])));
 /* Intercontinental: Asia contra Norteamérica, el ganador contra Sudamérica y la final contra Europa */
 function createIC(){
   const seeds=[['EU','CL'],['SA','LI'],['NA','CC'],['AS','AS']].map(([reg,id])=>bestOf(REG_CLUB[reg],1,champsOf([id]))[0]);

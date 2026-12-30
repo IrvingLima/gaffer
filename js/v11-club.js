@@ -178,7 +178,7 @@ genObjectives=function(){
     if(has('descenso')||pk==='dormido'||e<=2.6){rank=L.ud;txt=has('descenso')?'Volver a subir a la primera':pk==='dormido'?'El sitio de este club está más arriba: ascender':'Ascender de categoría';}
     else if(e<=6.5){rank=Math.min(6,L.ud+3);txt=`Pelear el ascenso: entre los ${rank} primeros`;}
     else if(e<=n*.62){rank=Math.round(n*.5);txt='Acabar en la mitad alta de la tabla';}
-    else{rank=safe;txt=c.tier<4?'Evitar el descenso':'Evitar la zona baja de la tabla';}
+    else{rank=safe;txt=c.tier<LG_BY_CC[c.cc].t.length?'Evitar el descenso':'Evitar la zona baja de la tabla';}
   }
   rank=clamp(rank,1,n);S.objR=rank;
   S.obj={rank,rtxt:txt,youth:pk==='cantera'?2:0,fin:has('deuda'),cup:copaMeta(pk,M),phil:c.phil||null,pk,ptx,por:M.slice(0,3).map(x=>x[1]),imp:{rank:2}};
@@ -284,7 +284,7 @@ function dejaClub(c,motivo){
   Object.assign(S,{neg:{},prep:{},memo:{},tlog:[],finH:[],ledger:[],trainRep:[],psl:[],mres:[],lastRes:null,chal:null,lastYouth:null,yp:null,dd:null,fundCond:null,objPrev:[],objR:null,cap:null,press:null,pre:null,trial:undefined,sty:undefined,celebrate:[],midMsg:false,leyendas:[]});
   S.hist.grads=[];S.reports=[];if(S.scout){S.scout.miss={};S.scout.deliv=[];}
   /* mensajes del club anterior fuera; lo personal se queda */
-  S.inbox=S.inbox.filter(m=>['jobOffer','ntjob','season'].includes(m.ty)||/^Logro|Has sido|Nuevo rango|Balón de Oro|Gala/.test(m.title));
+  S.inbox=S.inbox.filter(m=>['jobOffer','ntjob','season','duen'].includes(m.ty)||/^Logro|Has sido|Nuevo rango|Balón de Oro|Gala/.test(m.title));
   c.incRef=0;c.formOut=null;c.preB=null;
 }
 takeJob=(f=>function(cid){const old=userClub();if(old)dejaClub(old,'Cambio de banquillo');f(cid);S.mgr.desde=S.t;S.mgr.ofT=S.t;const c=userClub();c.form=formationReport(cid)[0].fk;UI.prev=null;

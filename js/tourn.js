@@ -17,7 +17,7 @@ function buildTournaments(qual){
   Object.keys(CONT).forEach(id=>{if(CONT[id].cal&&old[id]){keepT[id]=old[id];Object.keys(oev).forEach(t=>{const k=oev[t].filter(e=>e.tid===id);if(k.length)keepE[t]=(keepE[t]||[]).concat(k);});}});
   S.tn=keepT;S.ev=keepE;
   LEAGUES.forEach(L=>{if(!L.cal)createCup(L.cc);else if(!keepT['cup:'+L.cc]){const l1=S.leagues.find(l=>l.cc===L.cc&&l.tier===1);createCup(L.cc,l1?l1.Y:S.Y);}});
-  ['CL','EL','CO','AS'].forEach(id=>createCont(id,qual));
+  ['CL','EL','CO','AS','AF'].forEach(id=>createCont(id,qual));
   if(S.Y%4===0)createCont('MC',qual);
   createIC();
 }

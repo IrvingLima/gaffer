@@ -112,7 +112,7 @@ mainGoal=function(c,lg){
     if(r<=8){S.obj.rtxt=r<=3?'Liguilla entre los 4 primeros y pelear el título':'Clasificar a la Liguilla (top 8)';S.obj.rank=r<=3?4:8;}}
 };
 /* ================= logros según tu club y país ================= */
-const CONT_OF=cc=>['BR','AR'].includes(cc)?['LI','Copa Libertadores']:['MX','US'].includes(cc)?['CC','Copa de Campeones Concacaf']:['JP','SA','QA'].includes(cc)?['AS','Champions de Asia']:['CL','Liga de Campeones'];
+const CONT_OF=cc=>REG_CLUB.SA.includes(cc)?['LI','Copa Libertadores']:['MX','US'].includes(cc)?['CC','Copa de Campeones Concacaf']:REG_CLUB.AS.includes(cc)?['AS','Champions de Asia']:REG_CLUB.AF.includes(cc)?['AF','Champions de África']:['CL','Liga de Campeones'];
 const ACH_BASE=ACH.slice(),ACH_GENERIC=['ch1','ch3','cup','eur','c4','road','save','star'];
 function syncAch(){
   const c=userClub(),m=repInit();if(!m)return;
