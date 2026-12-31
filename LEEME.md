@@ -1,8 +1,9 @@
-# Gaffer — Modo Carrera (v9.2)
+# Gaffer — Modo Carrera (v9.2.1)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
 
 ## Novedades de la 9.2
+- **9.2.1:** el ojeador trae solo chicos nacidos en el país del encargo; antes se colaban extranjeros de sus clubes. Los informes de región llevan el nombre de la región, y con el mercado cerrado solo salen chicos que puedes fichar.
 - **Ojeo para la cantera (`js/v14-ojeo.js`):** los ojeadores buscan chicos de 15 a 18 años. Encuentran chavales sin club en cada país, además de juveniles de otros clubes que vendrían. Los informes comparan con tu cantera y se fichan directo. El Ojeo pasa a Equipo, junto a Cantera; para el primer equipo está Mercado.
 - El plan intensivo y los viajes de los ojeadores cuestan según el tamaño del club; antes eran €10k y hasta €6k fijos por semana.
 - Un joven libre de 18 años o menos ya puede ir a la cantera.

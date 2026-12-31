@@ -4,15 +4,17 @@
    y también juveniles de otros clubes que vendrían. Para el primer equipo está el mercado. */
 const OJ_MAX=18,ojChico=p=>!!p&&p.club==null&&p.age<=OJ_MAX&&(p.where==='ojeo'||p.where==='pool');
 const ojLista=()=>{const c=S.scout.chicos||(S.scout.chicos=[]);return c;};
-/* quién entra en la búsqueda de un país */
+/* un juvenil con club solo se negocia si los dos mercados están abiertos */
+const ojAbierto=p=>p.club!=null&&S.clubs[p.club]&&openToday(userClub().cc)&&openToday(S.clubs[p.club].cc);
+/* quién entra en la búsqueda de un país: solo los nacidos ahí (en sus clubes también juegan extranjeros) */
 function ojeoDe(nat){
   const b=userClub().budget,l=ojLista().map(i=>S.players[i]).filter(p=>p&&p.where==='ojeo'&&p.nat===nat);
-  playersOfCountry(nat).forEach(p=>{if(!p||p.age>OJ_MAX||p.club===S.user||p.where==='retired')return;
-    if(p.club==null)l.push(p);else if(p.ovr<=66&&!p.lo&&!p.pre&&askOf(p).fee<=b&&!interes(p).no)l.push(p);});
+  playersOfCountry(nat).forEach(p=>{if(!p||p.nat!==nat||p.age>OJ_MAX||p.club===S.user||p.where==='retired')return;
+    if(p.club==null)l.push(p);else if(ojAbierto(p)&&p.ovr<=66&&!p.lo&&!p.pre&&askOf(p).fee<=b&&!interes(p).no)l.push(p);});
   return l;
 }
 Object.assign(SC_TESTS,{age:(p,m)=>p.age<=Math.min(OJ_MAX,m.maxAge||OJ_MAX),val:()=>true,only:()=>true,ovr:()=>true});
-const ojArregla=m=>{m.maxAge=Math.min(OJ_MAX,m.maxAge||OJ_MAX);m.maxVal=0;m.only='all';m.minOvr=0;return m;};
+const ojArregla=m=>{if(!m.nz&&m.found&&!m.region){const ok=i=>{const p=S.players[i];return p&&p.nat===m.nat&&p.age<=OJ_MAX;};m.found=m.found.filter(ok);m.pending=(m.pending||[]).filter(ok);m.nz=1;}m.maxAge=Math.min(OJ_MAX,m.maxAge||OJ_MAX);m.maxVal=0;m.only='all';m.minOvr=0;return m;};
 /* un chico nuevo de ese país; con filtros exigentes el ojeador descarta a muchos antes de avisarte */
 function ojNace(m,s){
   const N=NAT[m.nat]||{yq:1},jp=s.jp||6,cs=hasLeague(m.nat)?ciudades(m.nat):[];
@@ -28,6 +30,11 @@ function ojNace(m,s){
   }
   return null;
 }
+/* si recorre una región, el informe se llama como la región: trae chicos de varios países */
+deliverReport=(f=>function(s,o){
+  const m=S.scout.miss[s.id],rec=f.apply(this,arguments);
+  if(m&&m.region&&!rec.follow){rec.reg=m.region;const x=S.inbox[0],a=NAT[o.nat].nm;if(x&&x.rep===rec.id){x.title=x.title.replace(a,REGIONS[m.region]);x.body=x.body.replace(a,REGIONS[m.region]);}}
+  return rec;})(deliverReport);
 /* los chicos no esperan para siempre: otro club se los lleva */
 function ojLimpia(){
   if(!S.scout)return;const fuera=new Set();
@@ -69,7 +76,7 @@ scoutGrade=(f=>function(p){
   return {l:'No mejora lo que tienes',cls:'',score:sc,why:`Tu cantera promedia ${med} de potencial.`};})(scoutGrade);
 /* ---------- pantallas ---------- */
 const ojBtn=(p,cl)=>{const lleno=acadFree()<=0;return ojChico(p)?`<button class="btn pri ${cl||'sm'}" data-act="ojficha" data-id="${p.id}" ${lleno?'disabled':''}>${lleno?'Cantera llena':'Fichar'}</button>`
-  :canSignNow(p)?`<button class="btn pri ${cl||'sm'}" data-act="ojoferta" data-id="${p.id}" ${lleno?'disabled':''}>${lleno?'Cantera llena':'Negociar con su club'}</button>`:'<span class="chip">Mercado cerrado</span>';};
+  :ojAbierto(p)?`<button class="btn pri ${cl||'sm'}" data-act="ojoferta" data-id="${p.id}" ${lleno?'disabled':''}>${lleno?'Cantera llena':'Negociar con su club'}</button>`:'<span class="chip">Mercado cerrado</span>';};
 const ojQueda=p=>p.oj?Math.max(1,Math.ceil((p.oj-S.t)/7)):0;
 scoutCard=(f=>function(pid){
   const p=S.players[pid];if(!p||p.age>OJ_MAX||p.where==='retired'||p.club===S.user)return p?f(pid):'';
@@ -80,8 +87,12 @@ scoutCard=(f=>function(pid){
     <div class="sc-facts">${kv('Potencial',showPot(p),'gold')}${kv('Cuesta',EUR(estFee(p)))}${kv(q?'Se decide en':'Juega en',q?`${q} sem.`:esc(p.club!=null?S.clubs[p.club].short:NAT[p.nat].nm))}</div>
     <p class="sc-verdict"><b>${g.l}.</b> ${g.why}</p>${at}<div class="sc-know"><span>Conocimiento</span><div class="wbar"><i style="width:${k}%"></i></div><span>${Math.round(k)}%</span></div>
     <footer>${k<100?`<button class="btn sm" data-act="followm" data-id="${pid}">Informe completo</button>`:''}${ojBtn(p)}</footer></article>`;})(scoutCard);
+/* informes anteriores a la 9.2.1: fuera los extranjeros que se colaron */
+function ojViejos(){if(S.scout.nz)return;S.scout.nz=1;(S.scout.deliv||[]).forEach(r=>{if(r.follow||r.reg)return;const n=r.pids.length;r.pids=r.pids.filter(i=>{const p=S.players[i];return !p||p.age>OJ_MAX||p.nat===r.nat;});if(n&&!r.pids.length)r.note='Este informe traía extranjeros por un error y se vació. Tu ojeador sigue buscando.';});
+  S.reports=S.reports.filter(r=>{const p=S.players[r.pid];return !p||p.age>OJ_MAX||p.nat===r.nat||S.short.includes(r.pid);});}
 const ojTabla=l=>l.length?`<div class="eqt" role="table" style="--n:3;--w:56px"><div class="eqr eqh ojh"><span>Chico</span><span>Nivel</span><span>Pot.</span><span>Cuesta</span></div>${l.map(p=>`<div class="eqr" role="row" data-act="player" data-id="${p.id}">${posTag(p.pos,p)}<span class="eqn"><b>${esc(shortName(p,16))}</b><small>${flag(p.nat,11)} ${p.age} años${ojQueda(p)&&ojQueda(p)<=3?', se va':''}</small></span><span class="eqc">${showOvr(p)}</span><span class="eqc gold">${showPot(p)}</span><span class="eqc">${EUR(estFee(p))}</span></div>`).join('')}</div>`:'';
 vScout=(f=>function(){
+  ojViejos();
   const s0=S.short,r0=S.reports,t0=playerTable,ok=i=>{const p=S.players[i];return p&&p.age<=OJ_MAX&&p.club!==S.user&&p.where!=='retired';};
   let h;try{S.short=s0.filter(ok);S.reports=r0.filter(r=>ok(r.pid));playerTable=l=>ojTabla(l)||'<div class="empty">Todavía no hay nadie con esos filtros.</div>';h=f.apply(this,arguments);}finally{S.short=s0;S.reports=r0;playerTable=t0;}
   h=h.replace(/Lista corta \((\d+)\)/,'Seguidos ($1)').replace('<h2>Lista corta</h2><span class="sub">Se guarda aunque cambies de pantalla</span>','<h2>Chicos que sigues</h2>').replace('Añade jugadores con la estrella desde cualquier ficha o informe.','Toca la estrella de un chico para seguirlo. Te avisaremos si otro club se lo lleva.').replace('No, solo jóvenes','No');

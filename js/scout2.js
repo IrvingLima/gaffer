@@ -66,7 +66,7 @@ scoutWeek=function(){
     m.found.concat(S.short||[]).slice(-60).forEach(i=>{const p=S.players[i];if(p&&match.includes(p)&&(S.know[i]||0)>=35&&(S.know[i]||0)<100&&Math.random()<0.4)raiseK(p,s,4+kn*0.3);});
     if(m.found.length>120)m.found=m.found.slice(-120);
     const done=!!m.dur&&m.wk>=m.dur;
-    if(done||m.wk%m.every===0||(m.wk===1&&!match.length)){
+    if(done||m.wk%m.every===0){
       const pids=m.pending.filter(i=>S.players[i]&&S.players[i].club!==S.user).sort((a,b)=>midPot(S.players[b])-midPot(S.players[a])).slice(0,8);
       deliverReport(s,{nat:m.nat,pids,note:pids.length?'':emptyReason(m,all,match),done,wk:m.wk});
       m.pending=[];

@@ -25,7 +25,7 @@ function scoutsTabHTML(){
     let mis='<div class="why">Sin encargo: no está buscando a nadie.</div>';
     if(m){
       const every=m.every||2,next=m.dur?Math.min(every-(m.wk%every),Math.max(0,m.dur-m.wk)):every-(m.wk%every),prog=m.dur?Math.min(100,m.wk/m.dur*100):((m.wk%every)/every)*100,f=m.follow&&S.players[m.follow];
-      mis=`<div class="scmis"><div class="row spread"><b>${f?'Siguiendo a '+esc(f.name):flag(m.nat,12)+' '+NAT[m.nat].nm}</b><span class="chip good">Semana ${m.wk}${m.dur?' de '+m.dur:''}</span></div>
+      mis=`<div class="scmis"><div class="row spread"><b>${f?'Siguiendo a '+esc(f.name):m.region?REGIONS[m.region]+' · ahora '+NAT[m.nat].nm:flag(m.nat,12)+' '+NAT[m.nat].nm}</b><span class="chip good">Semana ${m.wk}${m.dur?' de '+m.dur:''}</span></div>
         <div class="sub">${f?'Conocimiento '+(S.know[f.id]||0)+'%':critText(m)}</div><div class="wbar" style="margin:6px 0"><i style="width:${f?(S.know[f.id]||0):prog}%"></i></div>
         <div class="sub">${f?'Avisa al completar el informe.':`${(m.found||[]).length} jugadores vistos · próximo informe en ${next} semana${next===1?'':'s'}`}</div></div>`;
     }
@@ -51,7 +51,7 @@ function scoutReportsHTML(){
   const D=S.scout.deliv||[];
   const html=D.slice(0,12).map((r,i)=>{
     const cards=r.pids.map(scoutCard).join(''),isNew=!r.read,open=isNew||i===0;
-    return `<details class="screp ${isNew?'new':''}" ${open?'open':''}><summary><span class="grow"><b>${NAT[r.nat]?flag(r.nat,12)+' '+NAT[r.nat].nm:r.nat}</b> · ${esc(r.sname)}<span class="sub"> · ${fmtD(r.t)} · ${r.pids.length?r.pids.length+' jugador'+(r.pids.length===1?'':'es'):'sin resultados'}</span></span>${isNew?'<span class="chip acc">Nuevo</span>':''}${r.done?'<span class="chip">Terminada</span>':''}</summary>
+    return `<details class="screp ${isNew?'new':''}" ${open?'open':''}><summary><span class="grow"><b>${r.reg?REGIONS[r.reg]:NAT[r.nat]?flag(r.nat,12)+' '+NAT[r.nat].nm:r.nat}</b> · ${esc(r.sname)}<span class="sub"> · ${fmtD(r.t)} · ${r.pids.length?r.pids.length+' chico'+(r.pids.length===1?'':'s'):'sin resultados'}</span></span>${isNew?'<span class="chip acc">Nuevo</span>':''}${r.done?'<span class="chip">Terminada</span>':''}</summary>
       ${r.note&&!r.follow?`<div class="why">${esc(r.note)}</div>`:''}${cards?`<div class="mcards">${cards}</div>`:(r.pids.length?'<div class="sub">Esos jugadores ya no están disponibles.</div>':`<div class="row" style="justify-content:flex-end"><button class="btn sm pri" data-act="mission" data-id="${r.sid}">Cambiar el encargo</button></div>`)}</details>`;}).join('');
   D.forEach(r=>{r.read=true;});
   S.inbox.forEach(m=>{if(m.ty==='scoutrep')m.done=true;});
@@ -65,6 +65,6 @@ document.addEventListener('click',e=>{
     if(v==='see'){UI.m=null;$('#modalRoot').innerHTML='';UI.tab='scout';UI.sub.scout='reports';save();render();window.scrollTo(0,0);}
     else{if(r)r.read=true;save();render();}}
   else if(a==='msval'||a==='msonly'||a==='msevery'||a==='msdur'){stop();syncMis();UI.mis[{msval:'maxVal',msonly:'only',msevery:'every',msdur:'dur'}[a]]=a==='msonly'?v:+v;renderModal();}
-  else if(a==='mission'){stop();const sid=+b.dataset.id,old=S.scout.miss[sid]||{};UI.mis={sid,nat:old.nat||UI.sel.nat||userClub().cc,pos:old.pos||'ALL',maxAge:old.maxAge||23,minPot:old.minPot||0,maxVal:old.maxVal||0,only:old.only||'all',every:old.every||2,dur:old.dur||0};openModal({type:'mission'});}
+  else if(a==='mission'){stop();const sid=+b.dataset.id,old=S.scout.miss[sid]||{};UI.mis={sid,nat:old.nat||UI.sel.nat||userClub().cc,pos:old.pos||'ALL',maxAge:old.maxAge||23,minPot:old.minPot||0,maxVal:old.maxVal||0,only:old.only||'all',every:old.every||2,dur:old.dur||0,region:old.region||'',sp:old.sp||'ALL'};openModal({type:'mission'});}
   else if(a==='msstop'){stop();delete S.scout.miss[+b.dataset.id];save();render();toast('Encargo retirado.');}
 },true);
