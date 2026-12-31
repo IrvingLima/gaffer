@@ -185,7 +185,7 @@ function attendance(c){
 }
 function injuryWeeks(p,isUser){
   let w=ri(1,6);if(Math.random()<0.15)w+=ri(3,10);
-  w=Math.max(1,Math.round(w*(1-(isUser?staffAb('phys'):aiAb(S.clubs[p.club]||{skill:60}))*0.04)*(isUser&&typeof facL==='function'?1-(facL('medical')-3)*0.1:1)));
+  w=Math.max(1,Math.round(w*(1-(isUser?staffAb('phys'):aiAb(S.clubs[p.club]||{skill:60}))*0.04)*(isUser&&typeof facN==='function'?1-facN('medical')*0.1:1)));
   return w;
 }
 function applyResult(lg,M){
@@ -297,7 +297,7 @@ function weeklyTick(){
     const inc=c.tv+c.sp+(c.id===S.user&&c.incRef?gateWeek(c):0);{const net=inc-W-staff+(c.id===S.user&&typeof facUpkeep==='function'&&S.fac&&S.fac.cid===c.id?commIncome(S.fac.comm.l)-facUpkeep():0);if(c.id===S.user)c.caja=Math.round((c.caja||0)+net);else c.budget+=net;}
     c.players.forEach(id=>{const p=S.players[id];if(!p)return;
       if(p.inj>0)p.inj--;
-      let rec=6+sAb(c.id,'fit')*0.6+(c.id===S.user&&typeof facL==='function'?(facL('medical')-3)*2:0);
+      let rec=6+(c.id===S.user?sAb(c.id,'fit'):Math.max(6,sAb(c.id,'fit')))*0.6+(c.id===S.user&&typeof facN==='function'?facRec(facN('medical')):0);
       if(c.train==='fit'&&c.id===S.user)rec+=5;
       p.fit=clamp(p.fit+rec,0,100);
     });

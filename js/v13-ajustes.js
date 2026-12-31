@@ -14,3 +14,9 @@ const SIN_CLUB=['offer','prepdd','loan','loanm','renew','sell','sellp','listp','
 mPlayer=(f=>function(pid){let h=f.apply(this,arguments);if(S.user!=null||typeof h!=='string')return h;
   return h.replace(/<button[^>]*data-act="([^"]+)"[^>]*>[^]*?<\/button>/g,(m,a)=>SIN_CLUB.includes(a)?'':m);})(mPlayer);
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b||!S||S.user!=null||UI.menu||!SIN_CLUB.includes(b.dataset.act))return;e.stopImmediatePropagation();e.preventDefault();toast('Necesitas un club para negociar. Mira Mi carrera → Empleos.');},true);
+/* partidas anteriores a la 9.1.1: devuelve una sola vez la condición que quitaba de más el centro médico */
+dayTick=(f=>function(){
+  if(S.user!=null&&S.fac&&S.fac.cid===S.user&&!S.fitOk){S.fitOk=1;const c=userClub();
+    if(c.tier>1){let n=0;c.players.forEach(i=>{const p=S.players[i];if(p&&p.fit<75&&S.t>30){p.fit=75;n++;}});
+      if(n)inbox({ty:'info',title:'El equipo recupera el físico',body:`Tu plantilla se cansaba más de lo debido por un error del centro médico en las divisiones bajas. Ya está corregido y ${n} jugador${n===1?' recupera':'es recuperan'} su condición.`});}}
+  return f.apply(this,arguments);})(dayTick);

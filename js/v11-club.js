@@ -16,7 +16,7 @@ function psElige(p){
 }
 function psRitmo(p){
   const c=userClub(),juega=playsLately(p),ed=p.age<=21?1.35:p.age<=24?1.1:p.age<=28?.85:p.age<=31?.6:.35;
-  return (juega?2.6:1)*ed*rateOf(p)*(1+(staffAbSafe('tech')-10)*.03)*(1+(facL('train')-3)*.08)*(p.psE?1.35:1);
+  return (juega?2.6:1)*ed*rateOf(p)*(1+(staffAbSafe('tech')-10)*.03)*(1+facN('train')*.08)*(p.psE?1.35:1);
 }
 function psSuma(p,n,txt){
   if(!p.psp||!PLAYSTYLES[p.psp.k]){const k=psElige(p);if(!k){delete p.psp;return;}p.psp={k,x:0};}

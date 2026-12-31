@@ -1,8 +1,9 @@
-# Gaffer — Modo Carrera (v9.1)
+# Gaffer — Modo Carrera (v9.1.1)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
 
 ## Novedades de la 9.1
+- **9.1.1:** en 2ª, 3ª y 4ª división el centro médico de inicio restaba recuperación solo a tu club; el equipo acababa la temporada agotado. Las instalaciones se comparan ahora con lo normal de cada división.
 Auditoría general (`js/v13-ajustes.js`):
 - **Mercado:** los clubes endeudados ya no fichan sin fin; antes algunos grandes pasaban de €300M en rojo.
 - **Estadísticas:** al cambiar de país el jugador empieza de cero, así que ya no salen temporadas de más de 100 partidos.

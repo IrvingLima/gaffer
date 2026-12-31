@@ -38,11 +38,11 @@ staffCard=function(s,mode){
 };
 /* ---------- instalaciones ---------- */
 const FAC={
-  train:{nm:'Ciudad deportiva',ic:'tactics',ef:l=>`${fxPct((l-3)*10)} de progreso de la plantilla`},
-  medical:{nm:'Centro médico',ic:'plus',ef:l=>`${fxPct(-(l-3)*10)} de semanas de baja · recuperación ${fxPct((l-3)*2,'')}`},
+  train:{nm:'Ciudad deportiva',ic:'tactics',ef:l=>`${fxPct(facD(l)*10)} de progreso de la plantilla`},
+  medical:{nm:'Centro médico',ic:'plus',ef:l=>`${fxPct(-facD(l)*10)} de semanas de baja · recuperación ${fxPct(facRec(facD(l)),'')}`},
   stadium:{nm:'Estadio',ic:'shield',ef:l=>`${userClub().cap.toLocaleString('es')} asientos (+12 % por nivel)`},
   comm:{nm:'Área comercial',ic:'chart',ef:l=>`+${EUR(commIncome(l))}/sem extra`},
-  data:{nm:'Red de ojeo y datos',ic:'eye',ef:l=>`${fxPct((l-3)*15)} de velocidad de ojeo`}};
+  data:{nm:'Red de ojeo y datos',ic:'eye',ef:l=>`${fxPct(facD(l)*15)} de velocidad de ojeo`}};
 const fxPct=(v,u)=>v===0?'nivel normal':(v>0?'+':'')+v+(u===''?'':' %');
 function initFac(reset){
   const c=userClub();if(!c)return;
@@ -50,6 +50,10 @@ function initFac(reset){
   const base=clamp([3,2,2,1][c.tier-1]+(c.tier===1&&c.skill>=80?1:0),1,4);
   S.fac={cid:c.id};Object.keys(FAC).forEach(k=>{S.fac[k]={l:base,s:base,end:0};});
 }
+/* lo normal depende de la división: un club de cuarta con instalaciones de cuarta no parte con desventaja */
+const FAC_NORMA=[3,2,2,1],facN=k=>{const c=userClub();return c&&S.fac&&S.fac.cid===c.id&&S.fac[k]?S.fac[k].l-FAC_NORMA[c.tier-1]:0;},facD=l=>l-FAC_NORMA[userClub().tier-1];
+/* recuperación semanal: mejorar suma 2 por nivel; quedarse atrás resta 1, nunca más de 2 */
+const facRec=n=>n>0?n*2:Math.max(-2,n);
 const facL=k=>S.fac&&S.fac.cid===S.user&&S.fac[k]?S.fac[k].l:3;
 const commIncome=l=>{const c=userClub();return Math.round(c.sp*0.07*(l-S.fac.comm.s)/100)*100;};
 const facCost=(k,l)=>Math.round(Math.max(150000,wageBill(userClub())*[8,14,24,40][l-1]*(k==='stadium'?1.8:1))/1e4)*1e4;
@@ -101,7 +105,7 @@ scoutWeek=function(){
   _v6Scout.apply(this,arguments);
 };
 const _v6Raise=raiseK;
-raiseK=function(p,s,inc){return _v6Raise(p,s,inc*(1+(facL('data')-3)*0.15));};
+raiseK=function(p,s,inc){return _v6Raise(p,s,inc*(1+facN('data')*0.15));};
 const _v6Mis=mMission;
 mMission=function(){
   const M=UI.mis||{},sel=(id,label,opts,cur)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`;
