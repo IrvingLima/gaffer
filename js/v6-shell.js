@@ -2,8 +2,8 @@
 /* ================= «Consola Matchday» · fase 1: 5 canales, marcador persistente y ticker ================= */
 const CHANNELS=[
   {k:'md',l:'Matchday',i:'home',tabs:[['home','Hoy']],sub:'Tu día de partido'},
-  {k:'eq',l:'Equipo',i:'users',tabs:[['team','Primer equipo'],['acad','Cantera']],sub:'Plantilla y táctica'},
-  {k:'mk',l:'Mercado',i:'swap',tabs:[['market','Fichajes'],['scout','Ojeo']],sub:'Altas, bajas y ojeo'},
+  {k:'eq',l:'Equipo',i:'users',tabs:[['team','Primer equipo'],['acad','Cantera'],['scout','Ojeo']],sub:'Plantilla, cantera y ojeo'},
+  {k:'mk',l:'Mercado',i:'swap',tabs:[['market','Fichajes']],sub:'Altas y bajas'},
   {k:'cl',l:'Club',i:'wallet',tabs:[['club','Club']],sub:'Finanzas e instalaciones'},
   {k:'lg',l:'Liga',i:'trophy',tabs:[['league','Competición'],['career','Mi carrera']],sub:'Tabla, copas y carrera'}];
 UI.last={};
@@ -51,7 +51,7 @@ _render=function(){
   const chans=emp?CHANNELS.filter(c=>c.k==='lg'):CHANNELS,tabs=chans.flatMap(c=>c.tabs.map(t=>t[0]));
   if(!tabs.includes(UI.tab))UI.tab=tabs[0];
   const ch=chOf(UI.tab);UI.last[ch.k]=UI.tab==='career'&&ch.k==='md'?'home':UI.tab;
-  const badge={md:pc,mk:su};
+  const badge={md:pc,eq:su};
   const links=chans.map(c=>`<button data-tab="${UI.last[c.k]||c.tabs[0][0]}" ${ch===c?'aria-current="page"':''}>${ic(c.i)}<span>${c.l}</span>${badge[c.k]?`<span class="badge">${badge[c.k]}</span>`:''}</button>`).join('');
   const sw=ch.tabs.length>1&&!emp?`<div class="chsw" role="group" aria-label="${ch.l}">${ch.tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-tab="${k}">${l}${k==='scout'&&su?` (${su})`:''}</button>`).join('')}</div>`:'';
   const body=({home:vHome,team:vTeam,acad:vAcad,scout:vScout,market:vMarket,club:vClub,league:vLeague,career:vCareer})[UI.tab]();

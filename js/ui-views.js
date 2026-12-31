@@ -277,15 +277,15 @@ function vScout(){
       cells.push(`<button class="tile k${lvl} ${hasLeague(cc)?'lg':''} ${UI.sel.nat===cc?'sel':''}" data-act="nat" data-v="${cc}" aria-label="${NAT[cc].nm}${pin?', con ojeador':''}">${flag(cc,14)}<span>${cc}</span>${pin?'<span class="pin"></span>':''}</button>`);
     }
     h+=`<div class="panel"><div class="hd"><h2>Mapa de ojeo</h2><div class="legend"><span><i style="background:var(--s1);border:1px solid var(--line)"></i>sin informes</span><span><i style="background:color-mix(in srgb,var(--acc) 42%,var(--s1))"></i>conocida</span><span><i style="background:var(--acc)"></i>bien cubierta</span><span><i style="background:var(--gold)"></i>liga simulada</span></div></div>
-    ${worldMapHTML(sc)}<details class="mapfold" ${typeof innerWidth!=='undefined'&&innerWidth<640?'open':''}><summary class="sub">Lista de naciones (más fácil de tocar en el móvil)</summary><div class="map">${(typeof innerWidth!=='undefined'&&innerWidth<640?cells.filter(x=>x!=='<div></div>'):cells).join('')}</div></details><p class="sub" style="margin-bottom:0">Toca una nación del mapa para ver su talento y asignar un ojeador. Tus ${sc.length} ojeadores trabajan una nación cada uno; sus viajes se ven animados.</p></div>`;
+    ${worldMapHTML(sc)}<details class="mapfold" ${typeof innerWidth!=='undefined'&&innerWidth<640?'open':''}><summary class="sub">Lista de naciones (más fácil de tocar en el móvil)</summary><div class="map">${(typeof innerWidth!=='undefined'&&innerWidth<640?cells.filter(x=>x!=='<div></div>'):cells).join('')}</div></details><p class="sub" style="margin-bottom:0">Toca una nación para mandar a un ojeador a buscar chicos de 15 a 18 años para tu cantera. Para el primer equipo, usa Mercado.</p></div>`;
     if(UI.sel.nat)h+=natPanel(UI.sel.nat);
   }else if(UI.sub.scout==='scouts'){h+=scoutsTabHTML();
   }else if(UI.sub.scout==='reports'){
     h+=scoutReportsHTML();
     const list=S.reports.map(r=>S.players[r.pid]).filter(p=>p&&p.where!=='retired'&&p.club!==S.user&&(UI.f.rep.pos==='ALL'||p.pos===UI.f.rep.pos)&&p.age<=UI.f.rep.maxAge);
     const seenIds=new Set(),uniq=list.filter(p=>seenIds.has(p.id)?false:seenIds.add(p.id));
-    h+=`<div class="panel"><div class="hd"><h2>Todos los jugadores vistos</h2><span class="sub">${uniq.length} jugadores</span></div><div class="row" style="margin-bottom:10px"><div class="seg">${['ALL','GK','DEF','MID','FWD'].map(k=>`<button class="${UI.f.rep.pos===k?'on':''}" data-act="rpos" data-v="${k}">${k==='ALL'?'Todos':POSL[k]}</button>`).join('')}</div>
-    <div class="seg">${[[40,'Todos'],[21,'≤21'],[18,'≤18']].map(([v,l])=>`<button class="${UI.f.rep.maxAge===v?'on':''}" data-act="rage" data-v="${v}">${l}</button>`).join('')}</div></div>${playerTable(uniq.slice(0,60),true)}</div>`;
+    h+=`<div class="panel"><div class="hd"><h2>Todos los chicos vistos</h2><span class="sub">${uniq.length} en la agenda</span></div><div class="row" style="margin-bottom:10px"><div class="seg">${['ALL','GK','DEF','MID','FWD'].map(k=>`<button class="${UI.f.rep.pos===k?'on':''}" data-act="rpos" data-v="${k}">${k==='ALL'?'Todos':POSL[k]}</button>`).join('')}</div>
+    <div class="seg">${[[40,'Todos'],[17,'≤17'],[16,'≤16']].map(([v,l])=>`<button class="${UI.f.rep.maxAge===v?'on':''}" data-act="rage" data-v="${v}">${l}</button>`).join('')}</div></div>${playerTable(uniq.slice(0,60),true)}</div>`;
   }else{
     const list=S.short.map(i=>S.players[i]).filter(p=>p&&p.where!=='retired'&&p.club!==S.user);
     h+=`<div class="panel"><div class="hd"><h2>Lista corta</h2><span class="sub">Se guarda aunque cambies de pantalla</span></div>${list.length?playerTable(list,true):'<div class="empty">Añade jugadores con la estrella desde cualquier ficha o informe.</div>'}</div>`;

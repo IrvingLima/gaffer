@@ -47,7 +47,7 @@ function torneoJuega(m){
 function soplos(){
   const c=userClub();scoutsList().forEach(s=>{const m=S.scout.miss[s.id];if(m&&m.nat)s.kn[m.nat]=Math.min(20,Math.round(((s.kn[m.nat]||3)+.12)*100)/100);
     if(Math.random()>.035+s.jp*.0015)return;const tier=Object.keys(s.kn).filter(n=>s.kn[n]>=11);if(!tier.length)return;
-    const nat=pick(tier),l=playersOfCountry(nat).filter(p=>p&&p.age<=20&&p.pot>=Math.max(76,c.skill-1)&&p.club!==S.user&&p.where!=='retired'&&(S.know[p.id]||0)<45).sort((a,b)=>b.pot-a.pot);if(!l.length)return;
+    const nat=pick(tier),l=playersOfCountry(nat).filter(p=>p&&p.age<=18&&p.pot>=Math.max(76,c.skill-1)&&p.club!==S.user&&(p.club==null||!interes(p).no)&&p.where!=='retired'&&(S.know[p.id]||0)<45).sort((a,b)=>b.pot-a.pot);if(!l.length)return;
     const p=l[ri(0,Math.min(l.length-1,Math.max(0,6-Math.floor(s.jp/4))))];S.know[p.id]=Math.max(S.know[p.id]||0,46+Math.round(s.jp));S.kq[p.id]=[Math.max(s.ja,(S.kq[p.id]||[0])[0]),Math.max(s.jp,(S.kq[p.id]||[0,0])[1])];
     deliverReport(s,{nat,pids:[p.id],note:''});const x=S.inbox[0];if(x&&x.ty==='scoutrep'){x.title=`Soplo de ${s.nm}: ${p.name}`;x.body=`«Un conocido en ${NAT[nat].nm} no para de hablar de él.» ${p.age} años, ${POSL[p.pos]}, ${clubLabel(p)}. Potencial ${showPot(p)}. Casi nadie lo tiene en la agenda todavía.`;}});
 }

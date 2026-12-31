@@ -4,6 +4,8 @@ const ACAD_SLOTS=l=>6+l*2;
 const acadFree=()=>ACAD_SLOTS(S.ac.lvl)-S.ac.list.length;
 const upgCost=lvl=>Math.round(Math.max(300000,wageBill(userClub())*2.5)*[0,0.6,1.2,2.4,4.8][lvl]/1e4)*1e4;
 function academyCost(){const W=wageBill(userClub());return Math.round(W*0.006*S.ac.lvl+S.ac.list.length*W*0.0006);}
+/* plan intensivo: antes costaba €10k fijos a la semana, una ruina para un club pequeño */
+const planCoste=c=>{const W=wageBill(c);return Math.round(Math.max(100,Math.min(W>1e6?1e5:1e4,W*.02))/10)*10;};
 function youthDebuts(){return userClub().players.map(i=>S.players[i]).filter(p=>p.h&&p.ap>=5).length;}
 
 function genProspect(hidden){
@@ -70,7 +72,7 @@ function academyWeek(){
   A.list.map(i=>S.players[i]).forEach(p=>{
     p.wk++;p.ymw=(p.ymw||0)*0.78;
     const {m}=devMult(p);const g=tickDev(p,m*ACAD_PACE);
-    if(p.int){c.budget-=10000*(wageBill(c)>1e6?10:1);if(Math.random()<0.03){p.ovr=Math.max(30,p.ovr-1);notes.push(`${p.name} sufre sobrecarga por el plan intensivo.`);}}
+    if(p.int){c.budget-=planCoste(c);if(Math.random()<0.03){p.ovr=Math.max(30,p.ovr-1);notes.push(`${p.name} sufre sobrecarga por el plan intensivo.`);}}
     // potencial dinámico
     if(p.known&&p.age<=20){
       if((p.ymw||0)>=2&&p.yg>=4&&Math.random()<0.04&&p.pot<96){p.pot++;notes.push(`${p.name} rinde por encima de lo esperado: su techo sube (${p.pot}).`);}

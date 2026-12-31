@@ -13,7 +13,7 @@ const SC_TESTS={
   only:(p,m)=>!m.only||m.only==='all'||(m.only==='ending'&&(p.club==null||p.ce<=expY(p)))
 };
 const SC_NAMES={pos:'posición',age:'edad máxima',pot:'potencial mínimo',val:'precio máximo',only:'situación de contrato'};
-const scoutPool=m=>playersOfCountry(m.nat).filter(p=>p&&p.club!==S.user&&p.where!=='retired');
+const scoutPool=m=>ojeoDe(m.nat); /* v14-ojeo.js: el ojeo busca chicos para la cantera */
 const scoutMatches=(m,all,skip)=>all.filter(p=>Object.keys(SC_TESTS).every(k=>k===skip||SC_TESTS[k](p,m)));
 /* si no hay nadie, dice qué filtro está sobrando */
 function emptyReason(m,all,match){
@@ -39,7 +39,7 @@ function deliverReport(s,o){
 scoutWeek=function(){
   const c=userClub();if(!c)return;
   S.staff.hired.filter(s=>s.role==='scout').forEach(s=>{
-    const m=S.scout.miss[s.id];if(!m)return;m.wk++;c.budget-=2500+(NAT[m.nat].reg!==NAT[c.cc].reg?3500:0);
+    const m=S.scout.miss[s.id];if(!m)return;m.wk++;{const W=wageBill(c);c.budget-=Math.round(Math.min(2500,W*.02)+(NAT[m.nat].reg!==NAT[c.cc].reg?Math.min(3500,W*.03):0));} /* viajes acordes al tamaño del club */
     m.found=m.found||[];m.pending=m.pending||[];m.every=m.every||2;
     const kn=s.kn[m.nat]||3;
     if(m.follow){
