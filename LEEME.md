@@ -1,6 +1,9 @@
-# Gaffer — Modo Carrera (v9.2.1)
+# Gaffer — Modo Carrera (v9.3)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 9.3
+- **Plan individual (`js/morale.js`):** los jugadores con plan llevan una marca en tarjetas y tabla, y la plantilla muestra quién ocupa las 5 plazas. Con todas llenas se puede pasar una plaza desde la ficha de cualquier jugador. Avisa cuando el plan no sirve (mayor de 29 o en su techo) y ya no aparece en la cantera, donde no hacía nada.
 
 ## Novedades de la 9.2
 - **9.2.1:** el ojeador trae solo chicos nacidos en el país del encargo; antes se colaban extranjeros de sus clubes. Los informes de región llevan el nombre de la región, y con el mercado cerrado solo salen chicos que puedes fichar.

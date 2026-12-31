@@ -20,3 +20,5 @@ dayTick=(f=>function(){
     if(c.tier>1){let n=0;c.players.forEach(i=>{const p=S.players[i];if(p&&p.fit<75&&S.t>30){p.fit=75;n++;}});
       if(n)inbox({ty:'info',title:'El equipo recupera el físico',body:`Tu plantilla se cansaba más de lo debido por un error del centro médico en las divisiones bajas. Ya está corregido y ${n} jugador${n===1?' recupera':'es recuperan'} su condición.`});}}
   return f.apply(this,arguments);})(dayTick);
+/* los planes individuales se revisan cada semana */
+weeklyTick=(f=>function(){const r=f.apply(this,arguments);planLimpia();return r;})(weeklyTick);

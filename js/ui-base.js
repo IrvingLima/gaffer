@@ -89,7 +89,7 @@ function fcard(p,opt){
    <span class="tl">${flag(p.nat,13)}<small>${p.nat}</small></span>${opt.tag?`<span class="tag">${opt.tag}</span>`:''}
    <div class="fo ${s.e1?'rg':''}">${showOvr(p)}</div>${deltaChip(p,true)}<div class="fp">${p.sp?SPL[p.sp]:POSL[p.pos]}</div><div class="fn">${esc(p.name)}</div>
    <div class="fs">${p.a.map((v,i)=>`<span>${L[i]} <b>${show?v:'?'}</b></span>`).join('')}</div>
-   <div class="st">${p.age} años${opt.extra?' · '+opt.extra:''}</div><div class="fk" title="Regates ${p.sm||1}★ · Pie malo ${p.wf||1}★"><span>RG ${'★'.repeat(p.sm||1)}</span><span>PM ${'★'.repeat(p.wf||1)}</span></div></div>`;
+   <div class="st">${p.age} años${opt.extra?' · '+opt.extra:''}</div><div class="fk" title="Regates ${p.sm||1}★ · Pie malo ${p.wf||1}★">${typeof planChip==='function'?planChip(p):''}<span>RG ${'★'.repeat(p.sm||1)}</span><span>PM ${'★'.repeat(p.wf||1)}</span></div></div>`;
 }
 function radar(p,size){
   size=size||210;const c=size/2,r=size*0.36,L=statLabels(p),n=6;

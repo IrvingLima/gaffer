@@ -21,7 +21,7 @@ function eqCel(r,k,on){
 }
 function eqSub(p){
   const o=[];if(p.inj)o.push(`<span class="bad">Baja ${p.inj} sem.</span>`);if(p.lock)o.push(p.lock==='start'?'Fijo':'Descansa');if(p.tl)o.push('<span class="info">En venta</span>');if(p.h)o.push('Canterano');
-  return `${flag(p.nat,11)} ${o.join(', ')||NAT[p.nat].nm}`;
+  return `${planChip(p)}${flag(p.nat,11)} ${o.join(', ')||NAT[p.nat].nm}`;
 }
 /* dos con el mismo apellido llevan la inicial delante */
 const eqNom=(p,m)=>{const n=shortName(p,m);return userClub().players.some(i=>i!==p.id&&S.players[i]&&shortName(S.players[i],m)===n)?p.name[0]+'. '+n:n;};
@@ -51,6 +51,7 @@ vTeam=(f=>function(){
   /* Tabla/Tarjetas sube al encabezado y los filtros ocupan el ancho */
   if(t==='squad'){let sw='';h=h.replace(/<div class="seg"><button class="[^"]*" data-act="cards"[^]*?<\/div>/,m=>{sw=m;return '';}).replace(/<span class="sub">Salarios [^<]*<\/span>/,()=>sw).replace('<div class="row spread" style="margin-bottom:10px"><div class="seg"','<div style="margin-bottom:10px"><div class="seg eqv"');}
   if(t==='stats')h=h.replace('<div class="seg" role="group" aria-label="Posición" style','<div class="seg eqv" role="group" aria-label="Posición" style');
+  if(t==='squad'){const k=UI.f.cards?'<div class="fcs">':'<div class="scroll"><table><tr><th>Pos</th>';h=h.replace(k,()=>planFranja()+k);}
   if(t==='squad'&&!UI.f.cards)return h.replace(/<div class="scroll"><table><tr><th>Pos<\/th>[^]*?<\/table><\/div>/,()=>eqPlantilla()).replace(/<p class="sub" style="margin-bottom:0">Toca un jugador[^<]*<\/p>/,'');
   if(t==='stats')return h.replace(/<div class="scroll"><table class="tstab">[^]*?<\/table><\/div>/,()=>eqStats());
   if(t==='contracts')return h.replace(/<div class="scroll"><table><tr><th>Jugador<\/th>[^]*?<\/table><\/div>/,()=>eqContratos());
