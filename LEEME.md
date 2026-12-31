@@ -1,4 +1,4 @@
-# Gaffer — Modo Carrera (v9.0)
+# Gaffer — Modo Carrera (v9.0.1)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
 
