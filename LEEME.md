@@ -5,7 +5,7 @@ Abre **`index.html`** con doble clic en cualquier navegador (también en móvil)
 ## Novedades de la 9.0
 - **Portada nueva (`js/v12-inicio.js`):** 6 ranuras para entrenador y 6 para La Jaula, con el escudo de cada partida.
 - **Inicio de carrera por pasos:** nacionalidad, nombre, apellido y edad; liga; club con sus objetivos y finanzas reales; y firma del contrato con animación. La edad y el país influyen en tu reputación.
-- **Mundo más grande (`js/data6.js`, `js/names2.js`, `js/v12-mundo.js`):** 18 países nuevos con 2 divisiones y 456 clubes. Los clubes sin escudo salen con sus iniciales y colores. Las partidas anteriores reciben los países nuevos al abrirlas.
+- **Mundo más grande (`js/data6.js`, `js/names2.js`, `js/v12-mundo.js`):** 18 países nuevos con 2 divisiones y 456 clubes. Los 2.000 clubes tienen escudo, y las 41 ligas emblema y trofeo; si faltara uno, sale con iniciales y colores. Las partidas anteriores reciben los países nuevos al abrirlas.
 - **Dinero del entrenador (`js/v12-dt.js`):** sueldo y primas que se ahorran, acciones de clubes y compra del 51 %. Con un club en propiedad se abre la gestión: cuentas, política de fichajes, entradas, obras, entrenador e imprevistos de despacho. Hasta 3 clubes, uno por país.
 - **Escuelas y cantera (`js/v12-cantera.js`):** escuelas en ciudades, semillero de 12 a 16 años que se va conociendo poco a poco, becas, torneos juveniles, soplos y métodos de trabajo de los ojeadores.
 - **La Jaula:** nombres acordes al país elegido y apodo que te ponen los compañeros según cómo juegas (`js/lj-apodo.js`).
