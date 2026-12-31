@@ -218,13 +218,13 @@ function logrosMira(sum){
   LOGROS.forEach(L=>{if(m.ach[L[0]])return;let ok=false;try{ok=L[4](x);}catch(e){}if(ok&&n<3){n++;achGive(L[0]);}});
 }
 const logrosSemana=()=>logrosMira();
-endSeason=(f=>function(){const c=userClub(),lg=c&&leagueOf(c.id),T=lg&&lg.tab[c.id];if(T&&T.p>=20&&T.l===0)S.mgr.invicto=1;const O=c?objetivos():[];if(O.length>=4&&O.every(o=>o.ok||o.va))S.mgr.pleno=1;const r=f.apply(this,arguments);if(S.mgr)logrosMira(S.summary);return r;})(endSeason);
+endSeason=(f=>function(){const c=userClub(),lg=c&&leagueOf(c.id),T=lg&&lg.tab[c.id];const O=c&&!calOf(c.cc)?objetivos():[];if(O.length>=4&&O.every(o=>o.ok||o.va))S.mgr.pleno=1;const r=f.apply(this,arguments);if(S.mgr)logrosMira(S.summary);return r;})(endSeason);
 sellPlayer=(f=>function(pid,fee){const p=S.players[pid],pagado=p&&p.paid,r=f.apply(this,arguments);if(!r&&pagado>=5e5&&fee>pagado*3&&S.mgr)S.mgr.negocio=1;return r;})(sellPlayer);
 matchBook=(f=>function(M,lg){const r=f(M,lg);if(M&&(M.hid===S.user||M.aid===S.user)&&S.mgr){const h=M.hid===S.user;let a=0,b=0,mn=0;(M.goals||[]).forEach(g=>{if(g.home===h)a++;else b++;mn=Math.min(mn,a-b);});if(mn<=-2&&a>b)S.mgr.remontada=1;}return r;})(matchBook);
 achGive=(f=>function(id,ctx){f(id,ctx);const l=S.celebrate;if(l&&l.length&&l[l.length-1].pos==null&&!l[l.length-1].champ)l[l.length-1].aid=id;})(achGive);
 vAchv=function(){
   const m=repInit();if(!m)return '';syncAch();const x=logroCtx(),F=UI.f.ach||'all',L=ACH.map(a=>({a,g:m.ach[a.id],r:RAR[a.id]!=null?RAR[a.id]:/^(co|lg)/.test(a.id)?2:1,pr:(LOGROS.find(l=>l[0]===a.id)||[])[5]})),P=palmares();
-  const uno=({a,g,r,pr})=>{let p=null;if(!g&&pr)try{p=pr(x);}catch(e){}return `<li class="r${r} ${g?'ok':''}"><span class="med">${logroImg(a.id,46)||ic(g?'trophy':'star')}</span><div><b>${esc(a.nm)}</b><small>${esc(a.d)}</small>${p?`<i class="b9"><i style="width:${clamp(p[0]/p[1]*100,0,100)}%"></i></i><small>${p[0]} de ${p[1]}</small>`:''}${g?`<small class="gold">${esc(seasonLabel(g.Y))}${g.club?' · '+esc(g.club):''}</small>`:`<small>${RAREZA[r]}</small>`}</div></li>`;};
+  const uno=({a,g,r,pr})=>{let p=null;if(!g&&pr)try{p=pr(x);}catch(e){}return `<li class="r${r} ${g?'ok':''}"><span class="med">${logroImg(a.id,46)||ic(g?'trophy':'star')}</span><div><b>${esc(a.nm)}</b><small>${esc(a.d)}</small>${p?`<i class="b9"><i style="width:${clamp(p[0]/p[1]*100,0,100)}%"></i></i><small>${p[0]} de ${p[1]}</small>`:''}${g?`<small class="gold">${esc(seasonLabel(g.Y,g.cal))}${g.club?' · '+esc(g.club):''}</small>`:`<small>${RAREZA[r]}</small>`}</div></li>`;};
   const ok=L.filter(z=>z.g),l=(F==='ok'?ok:F==='all'?L:L.filter(z=>z.r===+F)).slice().sort((p,q)=>!!q.g-!!p.g||(p.g&&q.g?q.g.t-p.g.t:p.r-q.r));
   return `<div class="panel vit"><div class="hd"><h2>Sala de trofeos</h2><span class="cnt">${P.length}</span></div>${P.length?`<div class="sala">${P.map(t=>`<figure class="${t.k}">${trofeoImg(t,74)}<figcaption><b>${esc(t.nm)}</b><small>${seasonLabel(t.Y,t.cal)}</small><small class="ellip">${esc(t.club||'')}</small></figcaption></figure>`).join('')}</div>`:'<p class="sub">Aquí irá cada trofeo que ganes, con el año y el club.</p>'}</div>
    <div class="panel"><div class="hd"><h2>Logros</h2><span class="cnt">${ok.length} de ${L.length}</span></div><div class="rars">${RAREZA.map((n,i)=>{const t=L.filter(z=>z.r===i);return `<div class="r${i}"><b>${t.filter(z=>z.g).length}/${t.length}</b><small>${n}</small></div>`;}).join('')}</div>
@@ -233,7 +233,7 @@ vAchv=function(){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="achf"]');if(!b)return;e.stopImmediatePropagation();UI.f.ach=b.dataset.v;render();},true);
 mTrophy=(f=>function(){let h=f.apply(this,arguments);const x=(S.celebrate||[])[0];if(!x||!h)return h;
   if(x.aid){const i=logroImg(x.aid,120);if(i)h=h.replace(/(<div class="trophy[^>]*>)(?:<svg[^]*?<\/svg>|<img[^>]*>|<span class="crest[^]*?<\/span>)?/,`$1${i}`);}
-  else if(x.champ){const t=palmares()[0],r=t&&trofeoRuta(t).find(z=>RECURSOS.has(z));if(r)h=h.replace(/<svg viewBox="0 0 64 64" class="tcup"[^]*?<\/svg>/,recImg(r,170));}
+  else if(x.champ){const t=x.tr===undefined?palmares()[0]:x.tr,r=t&&trofeoRuta(t).find(z=>RECURSOS.has(z));if(r)h=h.replace(/<svg viewBox="0 0 64 64" class="tcup"[^]*?<\/svg>/,recImg(r,170));}
   return h;})(mTrophy);
 galaHTML=(f=>function(){let h=f();if(!h)return h;const p=[['Balón de Oro','balon'],['Bota de Oro','bota'],['Mejor joven','joven']];p.forEach(([l,k])=>{const r=`premios/${k}.webp`;if(RECURSOS.has(r))h=h.replace(new RegExp(`(<h2>|<span>)${l}`),`$1${recImg(r,k==='balon'?44:26)} ${l}`);});return h;})(galaHTML);
 vLeague=(f=>function(){const h=f.apply(this,arguments),c=userClub();if(!RECURSOS.size||UI.sub.league!=='table')return h;const lg=S.leagues[UI.f.lg!=null?UI.f.lg:c?leagueOf(c.id).id:0],i=lg&&ligaImg(lg,44);return i?h.replace(/<div class="hd">\s*(<h2[^>]*>[^]*?<\/h2>)/,`<div class="hd"><span class="hlg">${i}$1</span>`):h;})(vLeague);

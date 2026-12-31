@@ -143,6 +143,6 @@ let _rz;window.addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout((
 const _v6Car=vCareer;
 vCareer=function(){
   const h=_v6Car.apply(this,arguments);if(UI.sub.career!=='profile'||!userClub())return h;
-  const c=userClub(),card=`<div class="pband gold" style="--h:${c.c1};margin:12px -14px"><div class="povr">${Math.round(S.mgr.rep)}<span>Reputación</span></div><div class="pid">${crest(c,52)}<span><b>${esc(S.mgr.name)}</b> · ${S.mgr.titles||0} títulos</span></div></div>`;
+  const c=userClub(),card=`<div class="pband gold" style="--h:${c.c1};margin:12px -14px"><div class="povr">${Math.round(S.mgr.rep)}<span>Reputación</span></div><div class="pid">${crest(c,52)}<span><b>${esc(S.mgr.name)}</b> · ${palmares().length} título${palmares().length===1?'':'s'}</span></div></div>`;
   const i=h.indexOf('</div>')+6;return h.slice(0,i)+card+h.slice(i);
 };

@@ -136,6 +136,7 @@ function promoSpots(U,D,i){
   return {up,down:uf.slice(uf.length-direct).concat([T.up,T.up2].filter(x=>x!=null&&!w.includes(x)))};
 }
 function moveOf(c){
+  if(LG_BY_CC[c.cc].closed)return ''; /* ligas cerradas: nadie sube ni baja */
   const lgs=lgsOf(c.cc),i=c.tier-1;
   if(i>0&&promoSpots(lgs[i-1],lgs[i],i-1).up.includes(c.id))return 'up';
   if(i<lgs.length-1&&promoSpots(lgs[i],lgs[i+1],i).down.includes(c.id))return 'down';

@@ -114,15 +114,22 @@ mainGoal=function(c,lg){
 /* ================= logros según tu club y país ================= */
 const CONT_OF=cc=>REG_CLUB.SA.includes(cc)?['LI','Copa Libertadores']:['MX','US'].includes(cc)?['CC','Copa de Campeones Concacaf']:REG_CLUB.AS.includes(cc)?['AS','Champions de Asia']:REG_CLUB.AF.includes(cc)?['AF','Champions de África']:['CL','Liga de Campeones'];
 const ACH_BASE=ACH.slice(),ACH_GENERIC=['ch1','ch3','cup','eur','c4','road','save','star'];
+/* logros de club: cada uno lleva la división en la que se ganó, no la que tiene el club hoy */
+function clubAch(k,c,tier){
+  const lg=S.leagues.find(l=>l.cc===c.cc&&l.tier===tier)||S.leagues[c.lg],nl=lg.nm,cn=LG_BY_CC[c.cc].nm;
+  return k==='lg'?{id:`lg:${c.id}:${tier}`,nm:tier===1?`Campeón de ${cn}`:`Campeón de ${nl}`,d:tier===1?`Gana la ${nl} de ${cn} con ${c.name}.`:`Gana la ${nl} de ${cn} con ${c.name}.`,ic:'🏆'}
+   :k==='up'?{id:`up:${c.id}:${tier}`,nm:`Ascenso desde ${nl}`,d:`Sube a ${c.name} de ${nl}.`,ic:'⬆️'}
+   :k==='sv'?{id:'sv:'+c.id,nm:'Permanencia',d:`Mantén a ${c.name} en la ${nl} de ${cn}.`,ic:'🩹'}:{id:'tp:'+c.id,nm:'Dar la campanada',d:`Termina en la mitad alta de la ${nl} con ${c.name}.`,ic:'📈'};
+}
 function syncAch(){
   const c=userClub(),m=repInit();if(!m)return;
   const list=ACH_BASE.filter(a=>!ACH_GENERIC.includes(a.id));
   if(c){
-    const nmL=S.leagues[c.lg].nm,cn=LG_BY_CC[c.cc].nm,[cid,cnm]=CONT_OF(c.cc),add=(id,nm,d,ic)=>list.push({id:id,nm,d,ic});
-    if(c.tier===1&&c.skill>=(S.leagues[c.lg].ids.reduce((s,i)=>s+S.clubs[i].skill,0)/S.leagues[c.lg].ids.length)){
-      add('lg:'+c.id,`Campeón de ${cn}`,`Gana la liga con ${c.name}.`,'🏆');add('co:'+c.id,`${cnm}`,`Gana la ${cnm} con ${c.name}.`,'🌍');}
-    else if(c.tier===1){add('sv:'+c.id,'Permanencia',`Mantén a ${c.name} en la ${nmL} de ${cn}.`,'🩹');add('tp:'+c.id,'Dar la campanada',`Termina en la mitad alta con ${c.name}.`,'📈');}
-    else{add('up:'+c.id,'Ascenso',`Sube a ${c.name} de ${nmL}.`,'⬆️');add('lg:'+c.id,`Campeón de ${nmL}`,`Gana la ${nmL} de ${cn} con ${c.name}.`,'🏆');}
+    const [cid,cnm]=CONT_OF(c.cc),add=(id,nm,d,ic)=>list.push({id,nm,d,ic}),L=S.leagues[c.lg];
+    if(c.tier===1){
+      list.push(clubAch('lg',c,1));
+      if(c.skill>=L.ids.reduce((s,i)=>s+S.clubs[i].skill,0)/L.ids.length)add('co:'+c.id,cnm,`Gana la ${cnm} con ${c.name}.`,'🌍');else list.push(clubAch('sv',c,1),clubAch('tp',c,1));
+    }else{if(!LG_BY_CC[c.cc].closed)list.push(clubAch('up',c,c.tier));list.push(clubAch('lg',c,c.tier));}
     add('cp:'+c.id,CUP_NAMES[c.cc]||'Copa nacional',`Gana la ${CUP_NAMES[c.cc]||'copa'} con ${c.name}.`,'🥇');
     if(c.rival!=null&&S.clubs[c.rival])add('dy:'+c.id,'El clásico es nuestro',`Gana 3 veces a ${S.clubs[c.rival].name}.`,'🔥');
   }
@@ -130,11 +137,15 @@ function syncAch(){
   ACH.length=0;ACH.push(...list);
 }
 function giveClub(id,ctx){const m=repInit(),A=ACH.find(x=>x.id===id);if(!A||m.ach[id])return;achGive(id,ctx);if(m.ach[id])Object.assign(m.ach[id],{nm:A.nm,d:A.d,ic:A.ic});}
+/* entrega un logro aunque el club ya haya cambiado de división */
+function giveDef(A){const m=repInit();if(!m||m.ach[A.id])return;if(!ACH.some(x=>x.id===A.id))ACH.push(A);giveClub(A.id);}
 function checkClubAch(sum){
   const c=userClub(),m=repInit();if(!c||!m)return;syncAch();
-  (S.hist.tn||[]).forEach(t=>{if(t.cid!==c.id||t.Y<(m.since||0))return;if(t.id==='cup:'+c.cc)giveClub('cp:'+c.id);if(t.id===CONT_OF(c.cc)[0])giveClub('co:'+c.id);});
+  (S.hist.tn||[]).forEach(t=>{if(t.cid!==c.id||t.Y<(m.since||0)||t.mg===0)return;if(t.id==='cup:'+c.cc)giveClub('cp:'+c.id);
+    if(t.id===CONT_OF(c.cc)[0])giveDef({id:'co:'+c.id,nm:CONT_OF(c.cc)[1],d:`Gana la ${CONT_OF(c.cc)[1]} con ${c.name}.`,ic:'🌍'});});
   const u=sum&&sum.user,h=m.hist&&m.hist[m.hist.length-1];
-  if(u&&h){if(u.champion)giveClub('lg:'+c.id);if(h.mv==='up')giveClub('up:'+c.id);if(h.mv!=='down')giveClub('sv:'+c.id);if(u.pos<=u.n/2)giveClub('tp:'+c.id);}
+  if(u&&h&&h.club===c.name){const t=h.tier||1;if(u.champion)giveDef(clubAch('lg',c,t));if(h.mv==='up')giveDef(clubAch('up',c,t));
+    if(t===1){if(h.mv!=='down')giveClub('sv:'+c.id);if(u.pos<=u.n/2)giveClub('tp:'+c.id);}}
 }
 const _v6AchM=achMatch;achMatch=function(my,op){syncAch();_v6AchM.apply(this,arguments);checkClubAch();};
 const _v6AchS=achSeason;achSeason=function(sum){syncAch();_v6AchS.apply(this,arguments);checkClubAch(sum);};

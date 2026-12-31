@@ -10,7 +10,7 @@ function mainGoal(c,lg){
   if(!last)return;
   const set=(rank,txt)=>{o.rank=clamp(rank,1,n);o.rtxt=txt;};
   const top=r=>r===1?'Ganar el título':`Terminar entre los ${r} primeros`;
-  if(last.champion&&c.tier===1)set(2,'Defender el título: acabar entre los 2 primeros');
+  if(last.champion&&c.tier===1&&last.mv!=='up')set(2,'Defender el título: acabar entre los 2 primeros');
   else if(last.mv==='up')expectedRank(c)<=n*0.35?set(Math.round(n/2),'Recién ascendidos y con equipo: acabar en la mitad alta'):set(safe,'Consolidarse tras el ascenso: evitar el descenso');
   else if(L.closed&&c.tier>1)return;
   else if(last.mv==='down')set(L.ud,'Volver a subir a la primera oportunidad');

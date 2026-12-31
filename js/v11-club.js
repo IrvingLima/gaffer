@@ -131,9 +131,9 @@ function perfilClub(c){
 function momentoClub(c){
   const last=lastHere(c),L=S.leagues[c.lg],n=L.ids.length,sq=c.players.map(i=>S.players[i]).filter(Boolean),edad=sq.reduce((s,p)=>s+p.age,0)/Math.max(1,sq.length),m=[],real=puestoReal(c);
   if(!last)m.push(['llegada','acabas de llegar']);
-  if(last&&last.champion)m.push(['campeon','defiendes el título']);
+  if(last&&last.champion&&!last.mv)m.push(['campeon','defiendes el título']);
   if(last&&last.mv==='up')m.push(['ascenso','el equipo acaba de ascender']);
-  if(last&&last.mv==='down')m.push(['descenso','venís de un descenso que dolió']);
+  if(last&&last.mv==='down')m.push(['descenso','el descenso todavía duele']);
   if(last&&!last.mv&&!last.champion&&last.pos!=null&&S.objR&&last.pos>S.objR+3)m.push(['crisis','el año pasado no se cumplió']);
   if(last&&last.pos<=4&&!last.champion&&!last.mv&&c.tier===1)m.push(['cerca',`el ${last.pos}º puesto supo a poco`]);
   if(c.budget<wageBill(c)*8||(c.caja||0)<0)m.push(['deuda','las cuentas aprietan']);
@@ -175,7 +175,7 @@ genObjectives=function(){
     if(L.lig&&rank<=8&&n>=12){const t4=rank<=3;rank=t4?4:8;txt=t4?'Liguilla entre los 4 primeros y pelear el título':'Clasificar a la Liguilla (entre los 8 primeros)';}
   }else if(L.closed){rank=e<=3?3:e<=n/2?Math.round(n/2):n-3;txt=rank===3?'Terminar entre los 3 primeros':rank===Math.round(n/2)?'Acabar en la mitad alta de la tabla':'No acabar en los tres últimos puestos';}
   else{
-    if(has('descenso')||pk==='dormido'||e<=2.6){rank=L.ud;txt=has('descenso')?'Volver a subir a la primera':pk==='dormido'?'El sitio de este club está más arriba: ascender':'Ascender de categoría';}
+    if(has('descenso')||pk==='dormido'||e<=2.6){rank=L.ud;txt=has('descenso')?'Recuperar la categoría: ascender':pk==='dormido'?'El sitio de este club está más arriba: ascender':'Ascender de categoría';}
     else if(e<=6.5){rank=Math.min(6,L.ud+3);txt=`Pelear el ascenso: entre los ${rank} primeros`;}
     else if(e<=n*.62){rank=Math.round(n*.5);txt='Acabar en la mitad alta de la tabla';}
     else{rank=safe;txt=c.tier<LG_BY_CC[c.cc].t.length?'Evitar el descenso':'Evitar la zona baja de la tabla';}
@@ -294,8 +294,9 @@ promote=(f=>function(pid){const r=f(pid),g=S.hist.grads;if(!r&&g&&g.length)g[g.l
 /* todos los títulos, con el club donde los ganaste */
 function palmares(){
   const m=S.mgr,out=[];if(!m)return out;const por=(Y,cid)=>(m.hist||[]).some(h=>h.club===(S.clubs[cid]||{}).name&&h.Y===Y);
-  (m.hist||[]).filter(h=>h.champion).forEach(h=>{const c=S.clubs.find(x=>x.name===h.club);out.push({Y:h.Y,cal:h.cal,k:'liga',id:`liga-${h.cc}-${h.tier||1}`,nm:h.lg,cc:h.cc,club:h.club,cid:c?c.id:null});});
-  (S.hist.tn||[]).filter(t=>t.mg||(t.mg==null&&(por(t.Y,t.cid)||(S.user===t.cid&&t.Y>=S.Y&&!(m.etapas||[]).length)))).forEach(t=>out.push({Y:t.Y,cal:t.cal,k:t.id.startsWith('cup:')?'copa':'cont',id:t.id,nm:t.nm,cc:t.id.startsWith('cup:')?t.id.slice(4):null,club:(S.clubs[t.cid]||{}).name||t.champ,cid:t.cid}));
+  const conLig=h=>(h.tier||1)===1&&LG_BY_CC[h.cc]&&LG_BY_CC[h.cc].lig&&(S.hist.tn||[]).some(t=>t.mg&&t.id.startsWith('lig:'+h.cc)&&t.Y===h.Y);
+  (m.hist||[]).filter(h=>h.champion&&!conLig(h)).forEach(h=>{const c=S.clubs.find(x=>x.name===h.club);out.push({Y:h.Y,cal:h.cal,k:'liga',id:`liga-${h.cc}-${h.tier||1}`,nm:h.lg,cc:h.cc,club:h.club,cid:c?c.id:null});});
+  (S.hist.tn||[]).filter(t=>t.mg||(t.mg==null&&(por(t.Y,t.cid)||(S.user===t.cid&&t.Y>=S.Y&&!(m.etapas||[]).length)))).forEach(t=>t.id.startsWith('lig:')?out.push({Y:t.Y,cal:t.cal,k:'liga',id:`liga-${t.id.split(':')[1]}-1`,nm:t.nm,cc:t.id.split(':')[1],club:(S.clubs[t.cid]||{}).name||t.champ,cid:t.cid}):out.push({Y:t.Y,cal:t.cal,k:t.id.startsWith('cup:')?'copa':'cont',id:t.id,nm:t.nm,cc:t.id.startsWith('cup:')?t.id.slice(4):null,club:(S.clubs[t.cid]||{}).name||t.champ,cid:t.cid}));
   return out.sort((a,b)=>b.Y-a.Y);
 }
 crown=(f=>function(T){const n=(S.hist.tn||[]).length;f(T);const l=S.hist.tn||[];if(l.length>n)l[l.length-1].mg=T.champion===S.user&&S.user!=null?1:0;})(crown);

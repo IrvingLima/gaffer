@@ -1,8 +1,9 @@
-# Gaffer — Modo Carrera (v9.3)
+# Gaffer — Modo Carrera (v9.3.1)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
 
 ## Novedades de la 9.3
+- **9.3.1 (`js/v15-titulos.js`):** logros, trofeos, celebraciones e historial llevan la división en la que se ganaron, no la que tiene el club tras ascender. Hay un logro de campeón y de ascenso por división. En ligas con Liguilla el campeón es quien la gana, no el líder de la tabla. Las ligas cerradas ya no anotan ascensos ni descensos. El resumen de temporada muestra los ascensos de tu división. Las partidas guardadas se corrigen solas.
 - **Plan individual (`js/morale.js`):** los jugadores con plan llevan una marca en tarjetas y tabla, y la plantilla muestra quién ocupa las 5 plazas. Con todas llenas se puede pasar una plaza desde la ficha de cualquier jugador. Avisa cuando el plan no sirve (mayor de 29 o en su techo) y ya no aparece en la cantera, donde no hacía nada.
 
 ## Novedades de la 9.2

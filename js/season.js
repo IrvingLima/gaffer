@@ -29,7 +29,7 @@ function leagueClose(sum,sel){
     if(lg.h1){lg.ids.forEach(id=>{const a=lg.h1[id],b=lg.tab[id];if(a&&b)Object.keys(b).forEach(k=>{b[k]+=a[k];});});delete lg.h1;}
     const tab=sortedTable(lg);lg.final=tab.map(r=>r.id);
     const po=lg.lig&&S.tn['lig:'+lg.cc+':'+(LG_BY_CC[lg.cc].lig.halves-1)];
-    const ch=S.clubs[po&&po.champion!=null?po.champion:tab[0].id];S.hist.champs.push({Y,lg:lg.id,club:ch.name,cid:ch.id,pts:tab[0].pts,cal:calOf(lg.cc)});
+    const ch=S.clubs[po&&po.champion!=null?po.champion:tab[0].id];lg.ch=ch.id;S.hist.champs.push({Y,lg:lg.id,club:ch.name,cid:ch.id,pts:tab[0].pts,cal:calOf(lg.cc)});
     if(lg.tier===1)ch.hist.titles++;
     tab.forEach((r,i)=>{const c=S.clubs[r.id],n=tab.length;
       c.hist.seasons++;c.hist.best=Math.min(c.hist.best,i+1);
@@ -37,10 +37,10 @@ function leagueClose(sum,sel){
     if(lg.tier===1)sum.champs.push({lg:lg.nm,cc:lg.cc,club:ch.name,cid:ch.id});
   });
   if(uc&&sel(uc.cc)){
-    const lg=leagueOf(uc.id),Y=calOf(uc.cc)?lg.Y:S.Y,pos=lg.final.indexOf(uc.id)+1,n=lg.ids.length;
+    const lg=leagueOf(uc.id),Y=calOf(uc.cc)?lg.Y:S.Y,pos=lg.final.indexOf(uc.id)+1,n=lg.ids.length,camp=lg.ch===uc.id; /* con Liguilla, el campeón no es el líder de la tabla */
     const o=S.obj||{};
     const rankOk=pos<=(o.rank||n),yd=youthDebuts(),youthOk=yd>=(o.youth||0),finOk=uc.budget>=0;
-    sum.user={pos,n,lg:lg.nm,cc:uc.cc,champion:pos===1,prize:uc.lastPrize,rankOk,youthOk,finOk,yd,
+    sum.user={pos,n,lg:lg.nm,cc:uc.cc,tier:lg.tier,champion:camp,prize:uc.lastPrize,rankOk,youthOk,finOk,yd,
       pts:lg.tab[uc.id].pts,gf:lg.tab[uc.id].gf,ga:lg.tab[uc.id].ga,rtxt:o.rtxt,yTarget:o.youth,
       top:Object.values(S.players).filter(p=>p.club===uc.id&&p.where==='first').sort((a,b)=>b.g-a.g).slice(0,3).map(p=>({n:p.name,g:p.g,ap:p.ap}))};
     uc.board=clamp(Math.round(uc.board+(rankOk?12:-10)+(youthOk?(uc.phil==='cantera'?7:4):0)+(finOk?(uc.phil==='fichajes'?4:2):-5)),0,100);
@@ -48,16 +48,16 @@ function leagueClose(sum,sel){
     const L=LG_BY_CC[uc.cc];
     fundCondEnd(uc,pos);
     const mvU=moveOf(uc);
-    S.mgr.rep=clamp(S.mgr.rep+(rankOk?3:-3)+(pos===1?(uc.tier===1?6:3):0)+(mvU==='up'?4:mvU==='down'?-8:0),5,98);
+    S.mgr.rep=clamp(S.mgr.rep+(rankOk?3:-3)+(camp?(uc.tier===1?6:3):0)+(mvU==='up'?4:mvU==='down'?-8:0),5,98);
     {const XI=lineup(uc.id).xi.filter(x=>x.p.id>0).map(x=>({id:x.p.id,n:x.p.name,sp:x.spos,ovr:x.p.ovr,g:x.p.g||0,ap:x.p.ap||0}));
      const upd=mvU==='up',dwn=mvU==='down';
-     S.mgr.hist.push({Y,club:uc.name,cc:uc.cc,lg:lg.nm,pos,n,champion:pos===1,cal:calOf(uc.cc),xi:XI,champ:S.clubs[lg.final[0]].name,pts:lg.tab[uc.id].pts,gf:lg.tab[uc.id].gf,ga:lg.tab[uc.id].ga,mv:upd?'up':dwn?'down':'',tier:uc.tier,topscorer:(sum.user.top&&sum.user.top[0])?sum.user.top[0]:null});}
-    S.mgr.titles=(S.mgr.titles||0)+(pos===1&&uc.tier===1?1:0);
+     S.mgr.hist.push({Y,club:uc.name,cc:uc.cc,lg:lg.nm,pos,n,champion:camp,cal:calOf(uc.cc),xi:XI,champ:S.clubs[lg.ch].name,pts:lg.tab[uc.id].pts,gf:lg.tab[uc.id].gf,ga:lg.tab[uc.id].ga,mv:upd?'up':dwn?'down':'',tier:uc.tier,topscorer:(sum.user.top&&sum.user.top[0])?sum.user.top[0]:null});}
+    S.mgr.titles=(S.mgr.titles||0)+(camp&&uc.tier===1?1:0);
   }
   S.nextQual=S.nextQual||{};LEAGUES.forEach(L=>{if(sel(L.cc))S.nextQual[L.cc]=S.leagues.find(l=>l.cc===L.cc&&l.tier===1).final.slice();});
   const tnSum=[];
   const ucIn=!!(uc&&sel(uc.cc)),ucY=ucIn?leagueOf(uc.id).Y:0;
-  if(ucIn&&S.tn){Object.values(S.tn).forEach(T=>{if(T.kind==='po'||(T.kind!=='cont'&&T.cc!==uc.cc))return;if(T.kind==='lig'&&(!T.teams.includes(uc.id)||T.Y!==ucY))return;if(T.kind==='cup'&&calOf(uc.cc)&&T.Y!==ucY)return;if(T.kind==='cont'&&(!T.teams.includes(uc.id)||(T.cal&&T.Y!==ucY)))return;const o=T.champion===uc.id?1:(T.out[uc.id]!=null?T.out[uc.id]:99);tnSum.push({nm:T.nm,champ:T.champion===uc.id,out:o,txt:T.champion===uc.id?'Campeón':o===99?'No disputada':o===32&&T.kind==='cont'?'Fase de grupos':'Eliminado en '+roundNameBySize(T,o)});});}
+  if(ucIn&&S.tn){Object.values(S.tn).forEach(T=>{if(T.kind==='po'||(T.kind!=='cont'&&T.cc!==uc.cc))return;if(T.kind==='lig'&&(!T.teams.includes(uc.id)||T.Y!==ucY))return;if(T.kind==='cup'&&calOf(uc.cc)&&T.Y!==ucY)return;if(T.kind==='cont'&&(!T.teams.includes(uc.id)||(T.cal&&T.Y!==ucY)))return;const o=T.champion===uc.id?1:(T.out[uc.id]!=null?T.out[uc.id]:99);tnSum.push({nm:T.nm,k:T.kind,champ:T.champion===uc.id,out:o,txt:T.champion===uc.id?'Campeón':o===99?'No disputada':o===32&&T.kind==='cont'?'Fase de grupos':'Eliminado en '+roundNameBySize(T,o)});});}
   sum.tn=tnSum;
   const cupPlayed=ucIn&&(!calOf(uc.cc)||(S.tn['cup:'+uc.cc]&&S.tn['cup:'+uc.cc].Y===ucY));
   if(cupPlayed&&S.obj&&S.obj.cup){const co=userCupOut();sum.cupOk=co<=S.obj.cup.out;uc.board=clamp(Math.round(uc.board+(sum.cupOk?3:0)),0,100);}
@@ -68,12 +68,13 @@ function leagueClose(sum,sel){
     const lgs=S.leagues.filter(l=>l.cc===L.cc).sort((a,b)=>a.tier-b.tier),k=L.ud,mv={cc:L.cc,up:[],down:[]};
     for(let i=0;i<(L.closed?0:lgs.length-1);i++){
       const U=lgs[i],D=lgs[i+1],{up,down}=promoSpots(U,D,i);
+      if(uc&&uc.cc===L.cc&&(U.final.includes(uc.id)||D.final.includes(uc.id)))(sum.mine=sum.mine||[]).push({a:U.nm,b:D.nm,up:up.map(id=>S.clubs[id].name),down:down.map(id=>S.clubs[id].name)});
       U.ids=U.ids.filter(id=>!down.includes(id)).concat(up);D.ids=D.ids.filter(id=>!up.includes(id)).concat(down);
       up.forEach(id=>{const c=S.clubs[id];c.tier=U.tier;c.lg=U.id;c.rep=Math.min(95,c.rep+6);c.tv=Math.round(c.tv*1.5);});
       down.forEach(id=>{const c=S.clubs[id];c.tier=D.tier;c.lg=D.id;c.rep=Math.max(2,c.rep-6);c.tv=Math.round(c.tv*0.8);});
       if(i===0){mv.up=up.map(id=>S.clubs[id].name);mv.down=down.map(id=>S.clubs[id].name);}
     }
-    sum.moves.push(mv);
+    if(mv.up.length||mv.down.length)sum.moves.push(mv);
   });
 }
 function endSeason(){

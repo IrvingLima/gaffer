@@ -172,7 +172,7 @@ const ACH=[
   {id:'ch1',nm:'Campeón de liga',d:'Gana una liga de 1ª división.',ic:'🏆'},
   {id:'ch3',nm:'Dinastía',d:'Gana 3 ligas de 1ª división.',ic:'👑'},
   {id:'cup',nm:'Rey de copas',d:'Gana un torneo de copa.',ic:'🥇'},
-  {id:'eur',nm:'Noche europea',d:'Gana una competición continental.',ic:'🌍'},
+  {id:'eur',nm:'Noche continental',d:'Gana una competición continental.',ic:'🌍'},
   {id:'up1',nm:'Ascenso',d:'Asciende de división.',ic:'⬆️'},
   {id:'up2',nm:'Doble salto',d:'Asciende dos temporadas seguidas.',ic:'⏫'},
   {id:'c4',nm:'Cuarta división campeona',d:'Gana la liga de una 4ª división.',ic:'🌱'},
@@ -216,15 +216,14 @@ function achMatch(my,op){
 function achSeason(sum){
   const m=repInit();if(!m||!sum||!sum.user)return;
   const h=m.hist,last=h[h.length-1],c=userClub();if(!last)return;
-  if(last.champion&&last.tier===1){achGive('ch1');if(m.titles>=3)achGive('ch3');}
+  if(last.champion&&last.tier===1){achGive('ch1');if(palmares().filter(t=>t.k==='liga'&&/-1$/.test(t.id)).length>=3)achGive('ch3');}
   if(last.champion&&last.tier===4)achGive('c4');
   if(last.mv==='up'){achGive('up1');const prev=h[h.length-2];if(prev&&prev.mv==='up')achGive('up2');}
   if(c&&c.tier===1&&h.some(x=>x.tier===4))achGive('road');
   if(sum.user.rankOk&&S.obj&&S.obj.rank&&S.obj.rank>=sum.user.n-3&&last.tier!==undefined)achGive('save');
   if(new Set(h.map(x=>x.cc)).size>=2)achGive('abroad');
   if(h.length>=5)achGive('s5');if(h.length>=10)achGive('s10');
-  (sum.tn||[]).forEach(t=>{if(!t.champ)return;
-    if(/champions|europa|conference|libertadores|sudamericana|concacaf|continental/i.test(t.nm))achGive('eur');else achGive('cup');});
+  (sum.tn||[]).forEach(t=>{if(t.champ&&(t.k==='cont'||t.k==='cup'))achGive(t.k==='cont'?'eur':'cup');});
   if(m.rep>=58)achGive('rep58');if(m.rep>=86)achGive('rep86');
 }
 
