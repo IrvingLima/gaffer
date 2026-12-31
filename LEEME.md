@@ -1,8 +1,9 @@
-# Gaffer — Modo Carrera (v9.0.1)
+# Gaffer — Modo Carrera (v9.0.2)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
 
 ## Novedades de la 9.0
+- **9.0.2:** la ficha de jugador y las demás ventanas anchas vuelven a verse bien (una regla `.wide` de botones las rompía). Tablas nuevas en Equipo (`js/v13-equipo.js`).
 - **Portada nueva (`js/v12-inicio.js`):** 6 ranuras para entrenador y 6 para La Jaula, con el escudo de cada partida.
 - **Inicio de carrera por pasos:** nacionalidad, nombre, apellido y edad; liga; club con sus objetivos y finanzas reales; y firma del contrato con animación. La edad y el país influyen en tu reputación.
 - **Mundo más grande (`js/data6.js`, `js/names2.js`, `js/v12-mundo.js`):** 18 países nuevos con 2 divisiones y 456 clubes. Los 2.000 clubes tienen escudo, y las 41 ligas emblema y trofeo; si faltara uno, sale con iniciales y colores. Las partidas anteriores reciben los países nuevos al abrirlas.

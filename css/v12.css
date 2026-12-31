@@ -1,6 +1,6 @@
 /* ================= v9 · portada, alta del entrenador, patrimonio y escuelas ================= */
 .sinesc{display:inline-grid;place-items:center;flex:none;font:700 14px/1 var(--display);font-style:normal;letter-spacing:.3px;border-radius:22% 22% 46% 46%;background:linear-gradient(115deg,var(--a) 0 74%,var(--b) 74%);box-shadow:inset 0 0 0 1.5px #ffffff40}
-.blk{display:block}.wide{width:100%;justify-content:center;display:flex;align-items:center;gap:8px}
+.blk{display:block}.btn.wide{width:100%;justify-content:center;display:flex;align-items:center;gap:8px}
 .setup.ini9,.setup.alta9{padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));max-width:1080px}
 .ini-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 @keyframes sube9{from{transform:translateY(18px);opacity:0}}@keyframes pop9{from{transform:scale(.72);opacity:0}60%{transform:scale(1.05)}}@keyframes late9{50%{transform:translate(4%,-3%) rotate(3deg) scale(1.05)}}
@@ -66,3 +66,19 @@
 .can-h.quieto{cursor:default}.edad{display:grid;justify-items:center;border-radius:8px;background:var(--s2);padding:5px 0}.edad b{font:700 25px/1 var(--display)}.edad small{font-size:11px;color:var(--mute)}
 .escs{margin:6px 0 14px}.escu{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 12px;padding:13px 0;border-bottom:1px solid var(--line)}.escu b{font:600 19px var(--display)}.escu small{display:block;color:var(--mute);font-size:13px}.escu .lv{display:grid;gap:3px;align-content:center;grid-template-rows:repeat(3,10px);direction:ltr;transform:scaleY(-1)}.escu .lv i{border-radius:2px;background:var(--line2)}.escu .lv .on{background:var(--acc)}.escu .bt{grid-column:2;display:flex;gap:8px;align-items:center;margin-top:4px}
 @media(prefers-reduced-motion:reduce){.modo *,.alta9 *,.firma9 *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* ================= Equipo: tablas de plantilla, estadísticas y contratos ================= */
+.eqv{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 0 6px}.eqv button{min-height:44px;padding:0 4px}
+.eqt{margin:0 -10px;font-variant-numeric:tabular-nums}
+.eqr{display:grid;grid-template-columns:40px minmax(0,1fr) repeat(var(--n),var(--w,42px));gap:0 4px;align-items:center;min-height:54px;padding:5px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.eqr:last-child{border-bottom:0}.eqr:active{background:var(--s2)}@media(hover:hover){.eqr:not(.eqh):hover{background:var(--s2)}}
+.eqh{min-height:44px;padding-block:0;cursor:default;border-bottom:2px solid var(--line2)}
+.eqh button{min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:600 13px/1.1 var(--body);text-align:center;cursor:pointer}.eqh button:first-child{grid-column:1/3;text-align:left}
+.eqh .on{color:var(--ink);box-shadow:inset 0 -3px var(--acc)}
+.eqg{display:flex;justify-content:space-between;align-items:baseline;padding:16px 10px 6px;font:600 17px/1.1 var(--display);text-transform:uppercase;letter-spacing:.4px}.eqg small{font:400 13px var(--body);color:var(--mute);text-transform:none;letter-spacing:0}
+.eqr .pos{width:38px;padding:5px 0}.eqr .pos.xi{color:#0b1a18!important;border-color:transparent}.pos.xi.GK{background:#e0b341}.pos.xi.DEF{background:#6aa5ff}.pos.xi.MID{background:#59d18c}.pos.xi.FWD{background:#ff8f5c}
+.eqn{min-width:0;padding-left:5px}.eqn b,.eqn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqn b{font-size:15.5px;line-height:1.25}.eqn small{font-size:13px;color:var(--mute);line-height:1.3}
+.eqc{text-align:center;font-size:15px;white-space:nowrap}.eqc.z{color:var(--mute)}.eqc.k{font-weight:700}.eqc .ovr{min-width:34px;justify-content:center}.eqc .chip{display:none}
+.eqf{display:grid;justify-items:center;gap:4px;font-size:13.5px}.eqf i{width:32px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--p),var(--line2) 0)}
+.eqp{font-size:13px;color:var(--mute);margin:10px 0 0}.eqp .pos{width:auto;padding:1px 6px;margin:0 2px;color:#0b1a18!important;border-color:transparent}
+.eqx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 6px;align-items:center;min-height:62px;padding:6px 10px;border-bottom:1px solid var(--line)}.eqx .eqn{cursor:pointer}.eqx .btn{min-height:44px}
+@media(min-width:700px){.eqt{--w:74px!important;margin:0}}

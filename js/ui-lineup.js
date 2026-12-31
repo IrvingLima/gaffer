@@ -15,7 +15,7 @@ function slotXY(xi){
   });
   return out;
 }
-const shortName=(p,max)=>{const w=sname(p).split(' '),n=w.length>1&&/^(de|del|da|das|dos|di|le|la|van|von|el|al|der|den|mac|san)$/i.test(w[0])?w[0]+' '+w[1]:w[0];return n.length>max?n.slice(0,max-1)+'…':n;};
+const shortName=(p,max)=>{const w=sname(p).split(' ');let i=0;while(i<w.length-1&&i<2&&/^(de|del|da|das|dos|di|le|la|las|los|van|von|el|al|der|den|mac|san)$/i.test(w[i]))i++;const n=w.slice(0,i+1).join(' ');return n.length>max?n.slice(0,max-1)+'…':n;};
 function pitchInteractive(c,L){
   const xy=slotXY(L.xi),ink=lum(c.c1)>0.4?'#111':'#fff';
   const nodes=L.xi.map(x=>{
