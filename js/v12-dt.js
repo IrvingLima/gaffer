@@ -25,7 +25,7 @@ function valorClub(c){
   const v=[30e6,9e6,4.5e6,3e6][c.tier-1]*ligaF(c.cc)+squadValue(c)*.62+c.cap*[3400,1900,1000,600][c.tier-1]*(.5+c.rep/90)+Math.max(0,c.budget)*.5+(c.tv+c.sp)*52*(.8+c.rep/70);return _vc.m[c.id]=Math.round(v/1e5)*1e5||1e5;
 }
 /* los clubes grandes piden mucho más por el control */
-const factorControl=c=>c.rep>=85?2:c.rep>=70?1.6:c.rep>=50?1.35:1.2;
+const factorControl=c=>c.rep>=85?1.6:c.rep>=70?1.4:c.rep>=50?1.28:1.15;
 const tengo=c=>(dtD().acc[c.id]||0),esMio=c=>!!c&&!!S&&!!S.mgr&&!!S.mgr.dt&&(S.mgr.dt.acc[c.id]||0)>=51;
 function costeAcc(c,n){const h=tengo(c),V=valorClub(c)/100;return Math.round((n*V*1.03+(h<51&&h+n>=51?51*V*(factorControl(c)-1):0))/1e3)*1e3;}
 function compraAcc(cid,n){

@@ -68,9 +68,11 @@ function seasonEconomy(c,sum){
   c.incRef=Math.round(Math.max(c.incRef*up,weeklyCosts(c)*1.05));setUserIncome(c);
   /* la directiva reparte: dotación por categoría y resultados, más una parte de lo que hay en caja */
   const caja=c.caja||0,big=c.tier===1?(c.rep>=85?.1:c.rep>=70?.06:.03):0,base=c.incRef*52*(0.06+big+(u.champion?0.07:0)+(u.rankOk?0.05:-0.02))*dif().budget,de=caja>0?caja*0.5:caja*0.6;
-  const grant=Math.max(0,Math.round((base+de)/1e4)*1e4);c.budget+=grant;c.caja=Math.round(caja>0?caja*0.5:Math.min(0,caja+base*0.6));sum.grant=grant;
+  /* si sobró mucho del año pasado, la directiva pone menos: nunca te quita lo ahorrado */
+  const sobra=c.budget/Math.max(1,base),fr=sobra<1.5?1:sobra<3?.5:.15;
+  const grant=Math.max(0,Math.round((base*fr+de*(fr<1?Math.max(.4,fr):1))/1e4)*1e4);c.budget+=grant;c.caja=Math.round(caja>0?caja*0.5:Math.min(0,caja+base*0.6));sum.grant=grant;
   (S.finH=S.finH||[]).push({l:sum.label,grant,caja,valor:squadValue(c),pos:u.pos||null});if(S.finH.length>12)S.finH.shift();
-  inbox({ty:'info',title:'Presupuesto de la nueva temporada',body:`La directiva te da ${EXACT(grant)} para fichajes${caja>0?`, con ${EXACT(Math.round(de))} salidos de la caja del club`:caja<0?', recortado por las pérdidas del curso pasado':''}. Ingresos fijos: ${EXACT(c.tv+c.sp)} por semana.`});
+  inbox({ty:'info',title:'Presupuesto de la nueva temporada',body:`La directiva te da ${EXACT(grant)} para fichajes${caja>0?`, con ${EXACT(Math.round(de*(fr<1?Math.max(.4,fr):1)))} salidos de la caja del club`:caja<0?', recortado por las pérdidas del curso pasado':''}${fr<1&&grant>0?'. Es menos de lo normal porque aún tienes mucho sin gastar':''}. Ingresos fijos: ${EXACT(c.tv+c.sp)} por semana.`});
 }
 /* como en los juegos del género: dinero de fichajes ⇄ margen salarial (1 €/semana equivale a 52 € de fichajes) */
 const WAGE_RATE=52;

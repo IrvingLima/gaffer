@@ -1,6 +1,16 @@
-# Gaffer — Modo Carrera (v9.0.2)
+# Gaffer — Modo Carrera (v9.1)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 9.1
+Auditoría general (`js/v13-ajustes.js`):
+- **Mercado:** los clubes endeudados ya no fichan sin fin; antes algunos grandes pasaban de €300M en rojo.
+- **Estadísticas:** al cambiar de país el jugador empieza de cero, así que ya no salen temporadas de más de 100 partidos.
+- **Presupuesto:** si te sobra mucho dinero de un año a otro, la directiva pone menos; lo ahorrado no se toca.
+- **Sueldos:** se quitó el tope único de €650k; las estrellas piden según su nivel.
+- **Comprar clubes:** baja la prima por el control (60 % en los más grandes, antes 100 %).
+- **Sin club:** la ficha de jugador ya no enseña botones que no hacían nada.
+- **La Jaula:** los partidos de selección muestran los países, la frase del rival se lee completa, ordinales correctos y todo el texto en «ustedes».
 
 ## Novedades de la 9.0
 - **9.0.2:** la ficha de jugador y las demás ventanas anchas vuelven a verse bien (una regla `.wide` de botones las rompía). Tablas nuevas en Equipo (`js/v13-equipo.js`).

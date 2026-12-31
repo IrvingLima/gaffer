@@ -63,6 +63,7 @@ function refreshAll(){
 }
 function moveBall(){}
 function matchTick(){
+  if(!$("#mScore")){clearInterval(UI.mt);UI.mt=null;return;} /* la ventana ya no está */
   const ms=UI.ms;if(!ms||ms.done)return;const M=ms.M;
   const before=M.ev.length;runMinutes(M,M.m+1);
   if(M.keyPending){clearInterval(UI.mt);UI.mt=null;ms.paused=true;showKey();return;}

@@ -46,7 +46,7 @@ function escaparate(){
 }
 const bajo=(l,v)=>{let a=0,b=l.length;while(a<b){const m=(a+b)>>1;if(l[m].ovr<v)a=m+1;else b=m;}return a;};
 /* caja real de un club para un fichaje: los grandes financian operaciones importantes */
-const poder=c=>(Math.max(0,c.budget)*(c.rep>=80?1.25:.9)+(c.rep>=88?wageBill(c)*12:0))*(c.dueF==null?1:c.dueF);
+const poder=c=>Math.max(0,(c.budget>0?c.budget*(c.rep>=80?1.25:.9):c.budget)+(c.rep>=88?wageBill(c)*12:0))*(c.dueF==null?1:c.dueF); /* la deuda se come el crédito: nadie ficha sin fin en números rojos */
 const precioIA=p=>{const c=S.clubs[p.club],m=ctoMeses(p),desnivel=clamp((p.ovr-clubQ(c))/40,0,.2);return Math.round(valueOf(p)*ctoK(m)*rnd(1.02,1.3)*(1-desnivel)/1000)*1000;};
 const ventanaId=c=>{const w=winInfo(c.cc,S.t);return w.open?w.closes:-1;};
 const cupo=c=>{const w=ventanaId(c);if(!c.fw||c.fw[0]!==w)c.fw=[w,0];return c.fw;};

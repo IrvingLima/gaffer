@@ -20,7 +20,7 @@ function eqCel(r,k,on){
   const v=eqVal(r,k);return c(v,!v&&k!=='age'?'z':'');
 }
 function eqSub(p){
-  const o=[];if(p.inj)o.push(`<span class="bad">Lesión, ${p.inj} sem.</span>`);if(p.lock)o.push(p.lock==='start'?'Fijo':'Descansa');if(p.tl)o.push('<span class="info">En venta</span>');if(p.h)o.push('Canterano');
+  const o=[];if(p.inj)o.push(`<span class="bad">Baja ${p.inj} sem.</span>`);if(p.lock)o.push(p.lock==='start'?'Fijo':'Descansa');if(p.tl)o.push('<span class="info">En venta</span>');if(p.h)o.push('Canterano');
   return `${flag(p.nat,11)} ${o.join(', ')||NAT[p.nat].nm}`;
 }
 /* dos con el mismo apellido llevan la inicial delante */

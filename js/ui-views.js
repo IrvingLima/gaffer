@@ -389,7 +389,7 @@ function vLeague(){
 }
 /* ---------- CARRERA ---------- */
 function vCareer(){
-  const c=userClub();let h=subnav('career',[['profile','Perfil'],['achv','Logros'],['locker','Vestuario'],['inbox','Mensajes'],['jobs','Vacantes'],['history','Historial']]);
+  const c=userClub();let h=subnav('career',[['profile','Perfil'],['achv','Logros'],['locker','Vestuario'],['inbox','Mensajes'],['jobs','Empleos'],['history','Historial']]);
   if(UI.sub.career==='achv'){h+=vAchv();}
   else if(UI.sub.career==='locker'){h+=vLocker();}
   else if(UI.sub.career==='profile'){

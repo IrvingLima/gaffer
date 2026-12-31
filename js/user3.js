@@ -44,7 +44,7 @@ function negClub(pid,t,dest){
   }
   if(!n.rival&&n.round===1&&v>2e6&&Math.random()<0.3*dif().rival){
     const cand=S.clubs.filter(x=>x.id!==S.user&&x.id!==p.club&&x.tier<=Math.max(1,c.tier)&&x.budget>ask&&winOpen(x.cc,S.t));
-    if(cand.length){n.rival=pick(cand).id;n.askMult*=1.08;negLog(n,'club',`Ojo: ${S.clubs[n.rival].name} también ha preguntado por ${p.name}. Si tardas, puede llevárselo. El precio sube un 8%.`);}
+    if(cand.length){n.rival=pick(cand).id;n.askMult*=1.08;negLog(n,'club',`Ojo: ${S.clubs[n.rival].name} también ha preguntado por ${p.name}. Si tardas, puede llevárselo.${p.where==='free'?'':' El precio sube un 8 %.'}`);}
   }
   if(p.where==='free'){n.stage='player';n.patience=NEG_PATIENCE;res.state='accept';res.msg=`${p.name} es agente libre: pasamos a hablar con su agente.`;negLog(n,'club',res.msg);return res;}
   const ask2=Math.round(A.fee*n.askMult/1000)*1000;

@@ -8,7 +8,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const $=s=>document.querySelector(s);
 const hsh=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);};
 const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
-const EUR=n=>{const a=Math.abs(n),s=a>=1e9?(a/1e9).toFixed(2)+'MM':a>=1e6?(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?Math.round(a/1e3)+'k':String(Math.round(a));return (n<0?'-':'')+'€'+s;};
+const EUR=n=>{const a=Math.abs(n),s=a>=1e9?(a/1e9).toFixed(2)+' mil M':a>=1e6?(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?Math.round(a/1e3)+'k':String(Math.round(a));return (n<0?'-':'')+'€'+s;};
 /* sin repetir la ciudad si el nombre ya la lleva («Cantera FC» en «Cantera City») */
 const clubNameOf=(city,suf)=>{const a=strip(String(city)).toLowerCase().trim(),b=strip(String(suf)).toLowerCase().trim();return typeof REAL_SET!=='undefined'&&REAL_SET.has(String(suf))?String(suf):!a||b.includes(a)||b.split(' ')[0]===a.split(' ')[0]?String(suf):city+' '+suf;};
 const EXACT=v=>((v||0)<0?'-':'')+'€'+Math.round(Math.abs(v||0)).toLocaleString('de-DE');
@@ -70,7 +70,7 @@ function valueOf(p){
 function wageOf(p){
   const v=baseVal(p.ovr)*(p.age<=20?0.55:p.age>=31?0.75:1)*(p.pos==='GK'?0.8:1);
   const base=v<2e7?v*0.0065:0.0065*2e7*Math.pow(v/2e7,0.75);
-  return Math.max(300,Math.min(650000,Math.round(base/100)*100));
+  return Math.max(300,Math.round((base<540000?base:540000+(base-540000)*.4)/100)*100); /* las estrellas también se distinguen entre sí */
 }
 function mkPlayer(pos,target,ageMin,ageMax,nat,clubId,opt){
   opt=opt||{};

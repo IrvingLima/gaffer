@@ -82,3 +82,5 @@
 .eqp{font-size:13px;color:var(--mute);margin:10px 0 0}.eqp .pos{width:auto;padding:1px 6px;margin:0 2px;color:#0b1a18!important;border-color:transparent}
 .eqx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 6px;align-items:center;min-height:62px;padding:6px 10px;border-bottom:1px solid var(--line)}.eqx .eqn{cursor:pointer}.eqx .btn{min-height:44px}
 @media(min-width:700px){.eqt{--w:74px!important;margin:0}}
+.tsgrid .wdl{font-size:19px;letter-spacing:-1px}
+@media(max-width:360px){.modal .seg button{padding-inline:2px;letter-spacing:-.3px}}

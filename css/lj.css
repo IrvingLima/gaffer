@@ -83,3 +83,7 @@ h1+.sb,h1+p{margin-top:10px}.campo .arsenal{margin-top:auto}.vs .cara b{font:400
 .esc{display:flex;flex-direction:column}.esc .vins{margin-top:auto;padding-top:26vh}.esc .vins:has(>:nth-child(3)){padding-top:12px}.esc h1{font-size:clamp(38px,11.5vw,64px)}
 .sesc{display:inline-grid;place-items:center;flex:none;background:var(--papel);color:var(--tinta);font-family:var(--g);font-style:normal;line-height:1;vertical-align:middle}
 .esc>h1+.vi{margin-top:16px}.esc>.vi+.vins{margin-top:14px;padding-top:0}
+/* 9.1: frase del rival sin retrato, banderas de selección, ordinales y gritos que no caben */
+.vi.dic.sola{display:block!important;width:100%}.ban9{display:grid;place-items:center;height:64px}.ban9>*{border:2px solid var(--papel)}
+.ord{font:700 .5em/1 var(--c);text-decoration:underline;vertical-align:.62em;margin-left:.06em}
+h1{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}.res h1{overflow-wrap:normal;white-space:nowrap}.res h1.lar{font-size:clamp(30px,9.9vw,62px);letter-spacing:-1.5px}

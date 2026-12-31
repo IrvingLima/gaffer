@@ -141,7 +141,7 @@ function momentoClub(c){
   if(edad>=27.6)m.push(['viejo','la plantilla se hace mayor']);
   if(edad<=23.8)m.push(['joven','la plantilla es muy joven']);
   if(real<=2)m.push(['favorito','tienes de las mejores plantillas de la liga']);
-  const sin=(S.mgr.hist||[]).filter(h=>h.club===c.name&&h.pos!=null);if(c.tier===1&&sin.length>=3&&!sin.slice(-3).some(h=>h.champion))m.push(['sequia','lleváis años sin ganar la liga']);
+  const sin=(S.mgr.hist||[]).filter(h=>h.club===c.name&&h.pos!=null);if(c.tier===1&&sin.length>=3&&!sin.slice(-3).some(h=>h.champion))m.push(['sequia','llevan años sin ganar la liga']);
   return m;
 }
 const IMP=['Deseable','Importante','Imprescindible'];
