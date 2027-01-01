@@ -322,7 +322,7 @@ function moveTo(p,toId,fee,note){
   else if(p.where==='free')S.free=S.free.filter(i=>i!==p.id);
   else if(p.where==='pool'&&S.pools[p.nat])S.pools[p.nat]=S.pools[p.nat].filter(i=>i!==p.id);
   p.club=toId;p.where='first';tc.players.push(p.id);tc.budget-=fee;
-  p.ce=S.Y+ri(1,4);p.w=Math.max(300,Math.round(Math.max(p.w*0.9,wageOf(p)*rnd(1,1.12))/100)*100);p.lock=null;
+  p.ce=S.Y+ri(1,4);{const w0=wageOf(p);p.w=Math.max(300,Math.round((from==null?w0*rnd(.92,1.06):clamp(p.w,w0*rnd(1,1.1),w0*1.2))/100)*100);}p.lock=null; /* un libre firma a precio de mercado, no con su sueldo de antes */
   delete p.vc;if(S.short.includes(p.id)&&false)0;
   if(fc&&fc.id!==S.user&&(fc.players.length<21||(p.pos==='GK'&&fc.players.filter(i=>S.players[i].pos==='GK').length<2)))refillClub(fc);
   if(tc.players.length>27&&tc.id!==S.user)releaseWorst(tc);
@@ -335,7 +335,7 @@ function refillClub(c,min){
     let [pos]=need.sort((a,b)=>a[1]/(a[0]==='GK'?2:a[0]==='DEF'?6:a[0]==='MID'?6:4)-b[1]/(b[0]==='GK'?2:b[0]==='DEF'?6:b[0]==='MID'?6:4))[0];
     if(c.players.length>=min)pos='GK';
     const low=localShare(c)<localTarget(c);
-    const fa=S.free.length>120?S.free.map(i=>S.players[i]).filter(p=>p&&p.pos===pos&&p.ovr>=clubQ(c)-9&&(!low||p.nat===c.cc)).sort((a,b)=>b.ovr-a.ovr)[0]:null;
+    const fa=S.free.length>120?S.free.map(i=>S.players[i]).filter(p=>p&&p.pos===pos&&p.ovr>=clubQ(c)-9&&p.ovr<=clubQ(c)+5&&(!low||p.nat===c.cc)).sort((a,b)=>b.ovr-a.ovr)[0]:null;
     if(fa){S.free=S.free.filter(i=>i!==fa.id);fa.club=c.id;fa.where='first';fa.ce=S.Y+ri(1,2);fa.w=Math.round(wageOf(fa)/100)*100;c.players.push(fa.id);}
     else{const p=mkPlayer(pos,clubQ(c)-6,17,20,low?c.cc:pickNat(c.cc),c.id,{yq:1});p.where='first';S.players[p.id]=p;c.players.push(p.id);}
   }

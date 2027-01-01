@@ -46,7 +46,7 @@ function escaparate(){
 }
 const bajo=(l,v)=>{let a=0,b=l.length;while(a<b){const m=(a+b)>>1;if(l[m].ovr<v)a=m+1;else b=m;}return a;};
 /* caja real de un club para un fichaje: los grandes financian operaciones importantes */
-const poder=c=>Math.max(0,(c.budget>0?c.budget*(c.rep>=80?1.25:.9):c.budget)+(c.rep>=88?wageBill(c)*12:0))*(c.dueF==null?1:c.dueF); /* la deuda se come el crédito: nadie ficha sin fin en números rojos */
+let poder=c=>Math.max(0,(c.budget>0?c.budget*(c.rep>=80?1.25:.9):c.budget)+(c.rep>=88?wageBill(c)*12:0))*(c.dueF==null?1:c.dueF); /* la deuda se come el crédito: nadie ficha sin fin en números rojos */
 const precioIA=p=>{const c=S.clubs[p.club],m=ctoMeses(p),desnivel=clamp((p.ovr-clubQ(c))/40,0,.2);return Math.round(valueOf(p)*ctoK(m)*rnd(1.02,1.3)*(1-desnivel)/1000)*1000;};
 const ventanaId=c=>{const w=winInfo(c.cc,S.t);return w.open?w.closes:-1;};
 const cupo=c=>{const w=ventanaId(c);if(!c.fw||c.fw[0]!==w)c.fw=[w,0];return c.fw;};
@@ -75,7 +75,7 @@ function buscaRefuerzo(c,R,pos,moved){
   return best?{p:best,fee}:null;
 }
 function ficharIA(c,p,fee,moved){
-  const from=p.club;warnLostTarget(p,c);moveTo(p,c.id,fee);p.ce=S.Y+ri(3,5);p.fch=S.t;if(fee>1.5*wageBill(c))c.wageCap=Math.max(c.wageCap,Math.round(wageBill(c)*1.06));
+  const from=p.club;warnLostTarget(p,c);moveTo(p,c.id,fee);p.ce=S.Y+ri(3,5);p.fch=S.t;
   if(moved)moved.add(p.id);cupo(c)[1]++;
   if(fee>=1.2e7||(p.ovr>=80)||(fee>=3e6&&c.tier===1&&Math.random()<.2))news(`${p.name} (${POSL[p.pos]} ${p.ovr}) ficha por ${c.name}${from!=null?' desde '+S.clubs[from].name:''} por ${EUR(fee)}.`,'t');
   return {n:p.name,pid:p.id,ovr:p.ovr,pos:p.pos,from:from!=null?S.clubs[from].name:null,to:c.name,fee,cc:c.cc};
@@ -120,7 +120,7 @@ offseasonMarket=function(sum,filter){
   /* libres con nivel: encuentran sitio antes de la pretemporada */
   let good=goodFree();const fr=S.free.map(i=>S.players[i]).filter(p=>p&&p.where==='free').sort((a,b)=>b.ovr-a.ovr).slice(0,160);
   fr.forEach(p=>{if(S.free.length<=FREE_MIN||(p.ovr>=75&&good<=FREE_GOOD)||Math.random()<.35)return;const c=clubs.slice(0,400).find(x=>Math.random()<.2&&clubWants(x,p,posCount(x)));if(!c)return;if(p.ovr>=75)good--;signFree(p,c,true);moves.push({n:p.name,pid:p.id,ovr:p.ovr,pos:p.pos,from:null,to:c.name,fee:0,cc:c.cc});});
-  clubs.forEach(c=>{if(c.players.length<20)refillClub(c,20);c.wageCap=Math.max(c.wageCap,Math.round(wageBill(c)*1.12));});
+  clubs.forEach(c=>{if(c.players.length<20)refillClub(c,20);});
   for(let i=0;i<500&&S.free.length<FREE_MIN+80;i++)genFreeTrickle();for(let i=0;i<12;i++)replenishFree();
   const my=ucc(),top=moves.slice().sort((a,b)=>b.fee-a.fee||b.ovr-a.ovr);
   S.offseason={Y:sum?sum.label:String(S.Y),t:S.t,total:moves.length,spent:moves.reduce((s,m)=>s+m.fee,0),top:top.slice(0,12),local:top.filter(m=>m.cc===my).slice(0,8),free:moves.filter(m=>!m.fee).sort((a,b)=>b.ovr-a.ovr).slice(0,6)};

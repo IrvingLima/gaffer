@@ -119,14 +119,10 @@ function endSeason(){
   {const mc=userClub();if(mc&&mc.players.length<16){const n=16-mc.players.length;refillClub(mc,16);news(`Tu plantilla se quedaba corta: se incorporan ${n} jugadores para completar el equipo.`,'n');}}
   refreshPools();buildTournaments(S.nextQual);
   genFreeClass(1);
-  // 5b. economía: los ingresos de la IA se reajustan a su masa salarial; sin números rojos ni acumulación infinita
+  // 5b. economía: cada club ingresa según su nivel, su división y su puesto (v16-economia.js)
   S.clubs.forEach(c=>{
-    const W=wageBill(c);
     if(c.id===S.user){if(!c.incRef){c.sp=Math.round(c.sp*1.02);c.tv=Math.round(c.tv*1.02);}return;}
-    const gateW=c.cap*clamp(0.42+c.rep/160,0.2,1)*c.price0*0.5,R=W*1.3,rest=Math.max(R-gateW,R*0.4);
-    c.tv=Math.round(rest*0.5);c.sp=Math.round(rest*0.5);c.staffC=Math.round(W*0.04);c.wageCap=Math.round(W*1.12);
-    if(c.budget<0)c.budget=0;
-    const cap=W*52*1.5;if(c.budget>cap)c.budget-=(c.budget-cap)*0.6;
+    finAnual(c);
   });
   offseasonMarket(sum,cc=>!calOf(cc));
   // 6. AI managers: cese de los peores
@@ -171,7 +167,7 @@ function expireContracts(sum,Y,sel){
     c.players.forEach(id=>{const p=S.players[id];
       if(p.ce<=Y){
         if(c.id===S.user)return;
-        if(Math.random()<0.72){p.ce=Y+ri(1,4);p.w=Math.round(p.w*1.08/100)*100;}
+        if(Math.random()<finRenueva(c,p)){p.ce=Y+ri(1,4);p.w=Math.round(p.w*1.08/100)*100;}
         else leave.push(p);
       }
     });

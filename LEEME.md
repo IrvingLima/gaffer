@@ -1,6 +1,12 @@
-# Gaffer — Modo Carrera (v9.3.1)
+# Gaffer — Modo Carrera (v9.4)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 9.4
+- **Economía de todos los clubes (`js/v16-economia.js`):** cada club ingresa según su nivel, su división y su puesto, no según lo que gasta. Los sueldos nuevos tienen que caber en los ingresos y se guarda una reserva antes de fichar. Los grandes pueden pagar a plazos.
+- Un club que va justo rebaja sueldos altos, no renueva a quien le sobra y pone jugadores en venta; si nadie los compra, rescinde. Si llega a números rojos, refinancia a tres años y tiene que vender. Los ricos invierten lo que les sobra en el estadio.
+- La ficha de cada club enseña sus cuentas y a quién vende. En Club → Finanzas está **Cuentas de tu liga**.
+- Las partidas guardadas se ponen al día solas.
 
 ## Novedades de la 9.3
 - **9.3.1 (`js/v15-titulos.js`):** logros, trofeos, celebraciones e historial llevan la división en la que se ganaron, no la que tiene el club tras ascender. Hay un logro de campeón y de ascenso por división. En ligas con Liguilla el campeón es quien la gana, no el líder de la tabla. Las ligas cerradas ya no anotan ascensos ni descensos. El resumen de temporada muestra los ascensos de tu división. Las partidas guardadas se corrigen solas.

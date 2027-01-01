@@ -95,3 +95,7 @@
 .plsw{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.plsw>b{display:block;margin-bottom:6px}.plsw>button:not(.btn){display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:56px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}.plsw small{display:block;font-size:13px;color:var(--mute)}.plsw small.warn{color:var(--warn)}.plsw i{font:600 14px var(--body);color:var(--acc)}.plsw .btn{margin-top:10px}
 .eqc{position:relative}.eqc .dl{position:absolute;top:-9px;right:-3px;margin:0;padding:0 3px;font-size:10.5px;line-height:15px;z-index:1}
 .plfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.plfs button{min-width:0}@media(min-width:700px){.plfs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* cuentas de los clubes */
+.finc .hd2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0}.finc .b9,.finl .b9{display:block}.b9.bad>i{background:var(--bad)}
+.finl{display:grid}.finl button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:8px 0;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;text-align:left;font:inherit}.finl button b{display:block;font-size:14px;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.finl em{font-style:normal;font-size:12px;font-weight:600}
