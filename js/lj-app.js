@@ -26,7 +26,7 @@ const cambios=l=>l.length?`<div class="cam">${l.map(([k,n])=>`<span class="${n>0
 
 /* ---------- barra superior ---------- */
 function cab(){
-  if(!G||['menu','crear','migrado'].includes(V&&V.t))return '';
+  if(!G||['menu','crear','migrado','escuela'].includes(V&&V.t))return '';
   const P=G.pro,m=LJ.media(G);
   return `<div class="cab"><button data-a="perfil" class="yo"><b>${P?G.dorsal:G.num}</b><span>${esc(G.apodo)}<small>${LJ.ROL[G.rol].c} · media ${m}</small></span></button>
    ${P?`<div class="pu">${escC(P.club,34)}</div>`:`<button data-a="ranking" class="pu"><small>puesto</small><b>${G.puesto}</b></button>`}
@@ -59,17 +59,39 @@ function vEsc(){
    ${fin?(G.eres||!E.op?act(bt('Seguir','sigue','','p')):`<div class="ops">${E.op.map((o,i)=>bt(tx(o[0]),'op',i,'')).join('')}</div>`):'<p class="toca">Toca para seguir</p>'}</section>`;
 }
 /* ---------- campo ---------- */
-const AYU={ataque:[['Arrastra','para correr. El tiempo casi se para mientras decides.'],['Toca a un compañero','para pasarle. La línea verde está libre; la roja, tapada.'],['Mantén pulsada la portería','para apuntar y suelta en la franja amarilla.'],['Cambia de dirección','cuando el defensa se lance: así se regatea.']],defensa:[['Arrastra','para moverte. Colócate entre el balón y tu portería.'],['Acércate de frente','cuando dude: se lo quitas al contacto.'],['Entrada','te lanza al suelo. Si fallas, te quedas fuera.']],arco:[['Mira su cadera','antes del tiro: la flecha a veces miente.'],['Toca el punto de la portería','al que quieres volar. Solo tienes un intento.']]};
+const AYU={ataque:[['Arrastra el dedo','para correr. Tú eres el círculo amarillo; los cuadrados rojos te la quitan.'],['PASAR','la da al mejor colocado. Si no la tienes, el botón dice PEDIR.'],['Mantén TIRAR','y suelta cuando la raya esté en lo amarillo.'],['Cambia de dirección','justo antes de chocar: así se regatea.']],defensa:[['Arrastra el dedo','para ponerte entre el rojo y tu portería, la de arriba.'],['Choca de frente','para quitársela.'],['ENTRADA','te lanza al suelo. Úsala solo de cerca: si fallas, te quedas fuera.']],arco:[['Mira la flecha','antes del tiro: dice hacia dónde mira, pero a veces miente.'],['Toca el punto de la portería','al que quieres volar. Solo tienes un intento.']]};
 const ayuda=m=>`<ol class="ayu">${AYU[m].map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ol>`;
+const mandos=(m,x)=>m==='ataque'?`<div class="mandos"><button data-a="nada9" id="bpase" class="pas"><b>PASAR</b><small>al mejor colocado</small></button><button data-a="nada9" id="btiro" class="tir"><b>TIRAR</b><small>mantén y suelta</small></button></div>`:m==='defensa'?`<div class="mandos uno"><button data-a="barre" id="bentra" class="ent"><b>ENTRADA</b><small>de cerca</small></button></div>`:'';
 function vCampo(){
-  const J=G.J,M=G.M,u=(M&&M.usos)||{},w=J.modo==='ataque'?'a':J.modo==='defensa'?'d':'p',l=G.eq.filter(id=>LJ.ARMA[id][2].includes(w)),e=(J.modo==='arco'?LJ.ARC:J.modo==='defensa'?LJ.DEF:LJ.ESC)[J.esc],vis=(G.vis=G.vis||{})[J.modo];
-  return `<section class="campo ${J.trance?'tr':''}"><div class="cc"><b>${esc(e.n)}</b><span>${esc(e.d)}</span></div><div class="lienzo"><canvas id="cv"></canvas><div id="golpe"></div>${vis?'':`<div class="tapa"><h2>${J.modo==='ataque'?'Tú tienes el balón':J.modo==='defensa'?'Que no pase':'Eres el último'}</h2>${ayuda(J.modo)}${bt('¡Ya!','ya','','p g')}</div>`}</div>
-   <div class="arsenal">${l.map(id=>`<button data-a="usa" data-v="${id}" ${(u[id]||0)<=0?'disabled':''}><b>${LJ.ARMA[id][0]}</b><small>${u[id]||0}</small></button>`).join('')}${J.modo==='defensa'?`<button data-a="barre" class="bar"><b>Entrada</b><small>al suelo</small></button>`:''}</div></section>`;
+  const J=G.J,M=G.M,u=(M&&M.usos)||{},w=J.modo==='ataque'?'a':J.modo==='defensa'?'d':'p',l=G.eq.filter(id=>LJ.ARMA[id][2].includes(w)),e=(J.modo==='arco'?LJ.ARC:J.modo==='defensa'?LJ.DEF:LJ.ESC)[J.esc],vis=(G.vis=G.vis||{})[J.modo]===2;
+  return `<section class="campo ${J.trance?'tr':''}"><div class="cc"><b>${esc(e.n)}</b><span id="guia">${esc(e.d)}</span></div><div class="lienzo"><canvas id="cv"></canvas><div id="golpe"></div>${vis?'':`<div class="tapa"><h2>${J.modo==='ataque'?'Te toca atacar':J.modo==='defensa'?'Te toca defender':'Eres el portero'}</h2>${ayuda(J.modo)}${LJ.quedan(J.modo)?bt('Practicar primero','escuela',J.modo,'p g')+bt('Ya sé, jugar','ya','',''):bt('Jugar','ya','','p g')}</div>`}</div>
+   <div class="pies">${mandos(J.modo)}${l.length&&M?`<div class="arsenal">${l.map(id=>`<button data-a="usa" data-v="${id}" ${(u[id]||0)<=0?'disabled':''}><b>${LJ.ARMA[id][0]}</b><small>${u[id]||0}</small></button>`).join('')}</div>`:''}</div></section>`;
+}
+const golpe9=(t,c)=>{const g=$('golpe');if(!g)return;g.className='';g.innerHTML=`<b>${t}</b>`;void g.offsetWidth;g.className='on '+c;};
+/* conecta los botones y la frase de guía con el campo */
+function conecta(C,guia){
+  const p=$('bpase'),t=$('btiro');
+  if(p)p.addEventListener('pointerdown',e=>{e.preventDefault();C.pasa();});
+  if(t){t.addEventListener('pointerdown',e=>{e.preventDefault();try{t.setPointerCapture(e.pointerId);}catch(x){}C.tiraIni(e.clientX);t.classList.add('on');});t.addEventListener('pointermove',e=>C.tiraMueve(e.clientX));['pointerup','pointercancel'].forEach(k=>t.addEventListener(k,()=>{t.classList.remove('on');C.suelta();}));t.addEventListener('contextmenu',e=>e.preventDefault());}
+  let ult='',up='';C.op.guia=S=>{const g=$('guia');if(g&&guia){const x=LJ.guia(S);if(x&&x!==ult){ult=x;g.textContent=x;}}if(p&&S.modo==='ataque'){const q=S.b.d===S.yo?'PASAR':'PEDIR';if(q!==up){up=q;p.querySelector('b').textContent=q;p.querySelector('small').textContent=q==='PASAR'?'al mejor colocado':'que te la den';}}};
 }
 function arranca(){
-  const J=G.J,M=G.M,cv=$('cv');if(!cv)return;const vis=G.vis[J.modo];
+  const J=G.J,M=G.M,cv=$('cv');if(!cv)return;const vis=G.vis[J.modo]===2;
   const cfg=LJ.cfg(G,M||{niv:J.niv||44},J.modo,J.esc,Object.assign({trance:J.trance},J.x||{}));
-  CAMPO=new LJ.Campo(cv,cfg,f=>{CAMPO=null;f.esc=J.esc;termina(f);},{pausa:!vis,golpe:(t,c)=>{const g=$('golpe');if(!g)return;g.className='';g.innerHTML=`<b>${t}</b>`;void g.offsetWidth;g.className='on '+c;}});
+  CAMPO=new LJ.Campo(cv,cfg,f=>{CAMPO=null;f.esc=J.esc;const por=f.por;termina(f);if(por&&G.res&&!G.res.bien){G.res.por=por;guarda();pinta();}},{pausa:!vis,golpe:golpe9});conecta(CAMPO,LJ.PREF.guia);
+}
+/* ---------- escuela: una cosa cada vez, sin reloj ---------- */
+function vEscuela(){
+  if(V.i==null)return `<section class="pag escu"><h1>Aprende a jugar</h1><p>Lecciones de diez segundos. Sin reloj y sin nada que perder.</p>${Object.keys(LJ.LEC).map(m=>{const X=LJ.LEC[m],q=LJ.quedan(m);return `<h2>${X.n}</h2><div class="lecs">${X.l.map((x,i)=>`<button data-a="lec" data-v="${m}:${i}" class="${LJ.PREF.lec.has(x.id)?'ok':''}"><i>${LJ.PREF.lec.has(x.id)?'✓':i+1}</i><b>${x.n}</b></button>`).join('')}</div>`;}).join('')}${act(bt(G&&G.J?'Volver al partido':'Volver','cierra','','p'))}</section>`;
+  const X=LJ.LEC[V.m],L=X.l[V.i],ult=V.i>=X.l.length-1;
+  return `<section class="campo escu"><div class="cc"><small>Lección ${V.i+1} de ${X.l.length}</small><b>${L.n}</b><span>${L.t}</span></div><div class="lienzo"><canvas id="cv"></canvas><div id="golpe"></div>${V.st==='bien'?`<div class="tapa fin"><h2>¡Eso es!</h2><p>${ult?'Ya sabes lo que hace falta aquí.':`Ahora: ${X.l[V.i+1].n.toLowerCase()}.`}</p>${ult?bt('Terminar','lecfin','','p g'):bt('Siguiente','lec',`${V.m}:${V.i+1}`,'p g')}${bt('Repetir','lec',`${V.m}:${V.i}`,'l')}</div>`:V.st==='mal'?`<div class="tapa fin"><h2>Otra vez</h2><p>${esc(L.mal)}</p>${bt('Repetir','lec',`${V.m}:${V.i}`,'p g')}${ult?'':bt('Saltar esta','lec',`${V.m}:${V.i+1}`,'l')}</div>`:''}</div>
+   <div class="pies">${mandos(V.m)}${bt('Salir de las lecciones','lecfin','','l')}</div></section>`;
+}
+function arrancaLec(){
+  const L=LJ.LEC[V.m].l[V.i],cv=$('cv'),W=V;if(!cv)return;const fin=V.st!=='juega';
+  CAMPO=new LJ.Campo(cv,L.c(),f=>{CAMPO=null;const b=f.r==='lec'||!!(L.ok&&L.ok(f));if(V!==W)return;V.st=b?'bien':'mal';if(b)LJ.hecha(L.id);pinta();},{pausa:fin,golpe:golpe9,marca:L.marca,meta:L.meta?S=>L.meta(S,L.marca):null,mano:L.mano?S=>L.mano(S,L.marca):null});conecta(CAMPO,false);
+  [['bpase',['a3','a4','a6']],['btiro',['a5','a6']],['bentra',['d3']]].forEach(([b,l])=>{const e=$(b);if(e&&!l.includes(L.id))e.disabled=true;});
+  if(L.boton&&!fin){const b=$(L.boton);if(b){b.classList.add('late');b.addEventListener('pointerdown',()=>b.classList.remove('late'));}}
 }
 /* fin de una ocasión: según de dónde venía */
 function termina(f){
@@ -82,7 +104,7 @@ function termina(f){
 const TIT={gol:'¡GOL!',asistencia:'¡ASISTENCIA!',golmio:'¡DENTRO!',corteyo:'¡MÍO!',corte:'¡CORTADO!',aguantas:'AGUANTAS',paradayo:'¡NO PASA!',encajado:'GOL EN CONTRA',robo:'TE LA QUITAN',parada:'PARADÓN',palo:'¡AL PALO!',fuera:'FUERA',bloqueo:'BLOQUEADO',tiempo:'TARDE'};
 function vRes(){
   const x=G.res,M=G.M,k={gol:'gol',asistencia:'asistencia',golmio:'gol',corteyo:'robo',corte:'robo',aguantas:'robo',paradayo:'parada'}[x.r]||'fallo',voz=x.voz||(x.voz=LJ.pk(LJ.VOZ[x.r]||LJ.VOZ.parada));
-  return `<section class="res ${x.bien?'bien':'mal'}"><div class="rayos"></div>${vin(k)}<h1${(TIT[x.r]||x.r).length>9?' class="lar"':''}>${TIT[x.r]||x.r}</h1><p class="voz">${esc(voz)}</p>${x.nuevas&&x.nuevas.length?x.nuevas.map(F=>`<div class="fnew"><small>Fórmula nueva</small><b>${F.n}</b><span>${F.d} +${F.x} punto${F.x>1?'s':''}</span></div>`).join(''):''}${x.rep&&x.rep.length?`<p class="rep">${x.rep.map(F=>F.n).join(' · ')}</p>`:''}
+  return `<section class="res ${x.bien?'bien':'mal'}"><div class="rayos"></div>${vin(k)}<h1${(TIT[x.r]||x.r).length>9?' class="lar"':''}>${TIT[x.r]||x.r}</h1><p class="voz">${esc(voz)}</p>${x.por?`<p class="por"><b>Por qué</b> ${esc(x.por)}</p>`:''}${x.nuevas&&x.nuevas.length?x.nuevas.map(F=>`<div class="fnew"><small>Fórmula nueva</small><b>${F.n}</b><span>${F.d} +${F.x} punto${F.x>1?'s':''}</span></div>`).join(''):''}${x.rep&&x.rep.length?`<p class="rep">${x.rep.map(F=>F.n).join(' · ')}</p>`:''}
    ${M&&!x.ent&&!x.tuto?`<div class="mk"><span>${M.gm}</span><i>${M.t==='piso'?'Tú':'Nosotros'} · ${M.t==='piso'?'él':'ellos'}</i><span>${M.gr}</span></div>`:''}${act(x.contra?bt('¡Contraataque!','contra','','p g'):bt('Seguir','trasres','','p'))}</section>`;
 }
 /* ---------- partido ---------- */
@@ -187,7 +209,12 @@ function vLlavero(){
 const vLibreta=()=>`<section class="pag"><h1>Libreta</h1><p class="sb">${Object.keys(G.form).length} de ${LJ.FORM.length} fórmulas. Cada una que descubres te da puntos.</p><ul class="forms">${LJ.FORM.filter(F=>G.rol==='POR'?['segura','estirada','doble','penal','final','dosarmas'].includes(F.id):!['segura','estirada','doble','penal'].includes(F.id)).map(F=>{const n=G.form[F.id]||0;return `<li class="${n?'ok':''}"><b>${n?F.n:'?????'}</b><span>${F.d}</span><i>${n?`×${n}`:`+${F.x}`}</i></li>`;}).join('')}</ul></section>`;
 const vGente=()=>`<section class="pag"><h1>${G.pro?'La gente de La Jaula':'Quién es quién'}</h1><div class="gent">${LJ.GENTE.filter(p=>p.num).map(p=>{const f=G.fuera.includes(p.id),c=G.equipo.includes(p.id)||(G.fich||[]).includes(p.id);return `<div class="${f?'fu':''}">${cara(p.id,'s')}<div><b>${esc(p.n)}</b><small>${LJ.ROL[p.rol].n}${f?' · entregó la llave':c?' · contigo':''}</small><p>${esc(p.q)}</p>${c?med(G.vinc[p.id]||0):''}</div></div>`;}).join('')}</div></section>`;
 function vRanking(){const n=G.puesto,l=LJ.GENTE.filter(p=>p.num&&!G.fuera.includes(p.id)).map(p=>({n:p.ap,p:Math.max(1,Math.min(G.vivos-1,p.id==='axel'?(G.uno?2:1):Math.round(p.num*G.vivos/240)))})).filter(x=>x.p!==n).concat({n:G.apodo,p:n,yo:1}).sort((a,b)=>a.p-b.p);return `<section class="pag cen"><p>Tu puesto</p><h1 class="gg">${n}</h1><p>de ${G.vivos}. Lo mejor que has sido: ${G.mejor}.</p><table class="tb">${l.map(x=>`<tr class="${x.yo?'yo':''}"><td>${x.p}</td><td>${esc(x.n)}</td></tr>`).join('')}</table><p class="sb">Sube con tu media, tus notas recientes y las fórmulas que descubres.</p></section>`;}
-const vAyuda=()=>`<section class="pag"><h1>Cómo se juega</h1><p>En cada partido te llegan unas pocas ocasiones. Las juegas tú, con el dedo.</p><h2>Con balón</h2>${ayuda('ataque')}<h2>Defendiendo</h2>${ayuda('defensa')}<h2>De portero</h2>${ayuda('arco')}<h2>Lo demás</h2><ol class="ayu"><li><b>Armas</b> Botones bajo el campo. Usos limitados por partido.</li><li><b>Trance</b> Se llena regateando, robando y marcando. Dentro, el tiempo se frena y ves el hueco del portero.</li><li><b>Hambre</b> Con cuánta barra de trance empiezas.</li><li><b>Energía</b> Con poca, corres menos. Descansa.</li><li><b>Puesto</b> En La Jaula sobreviven los números pequeños.</li></ol>${act(bt('Entendido','cierra','','p'))}</section>`;
+const vAyuda=()=>`<section class="pag"><h1>Cómo se juega</h1>${bt(`Practicar en el campo<small>${Object.keys(LJ.LEC).some(LJ.quedan)?'Lecciones cortas, sin reloj':'Ya las hiciste todas. Puedes repetirlas'}</small>`,'escuela','','p g')}
+  <h2>Ritmo</h2><div class="seg9">${LJ.RITMO.map((t,i)=>`<button data-a="ritmo" data-v="${i}" class="${LJ.PREF.ritmo===i?'on':''}" aria-pressed="${LJ.PREF.ritmo===i}">${t}</button>`).join('')}</div><p class="sb">${['El tiempo casi se detiene cuando tienes el balón y no tocas nada.','Todo va un poco más despacio que en la vida real.','Sin ayudas de tiempo.'][LJ.PREF.ritmo]}</p>
+  ${bt(`Consejos durante la jugada: ${LJ.PREF.guia?'sí':'no'}`,'guia9','','')}
+  <h2>Tu camino</h2><ol class="camino">${[['El pabellón','Entran 240. Aprendes la casa y llega la Puerta: de cada ocho, uno se va.'],['Cinco celdas','Una liga de cuatro partidos con tu celda. Si pierdes, alguien se va.'],['La Torre','Seis pisos, seis rivales. Uno contra uno.'],['El mundo mira','Eliges academia y juegas cinco partidos. Aquí sube tu precio.'],['La última cerradura','La final. Después, la subasta: los clubes pujan por ti.'],['Tu carrera','Liga, copas, selección, fichajes y premios, hasta que te retires.']].map(([a,b],i)=>`<li class="${G?((G.pro?6:Math.max(1,LJ.acto(G)))===i+1?'aqui':(G.pro?6:LJ.acto(G))>i+1?'ya':''):''}"><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
+  <h2>Cada vuelta</h2><ol class="ayu"><li><b>Historia</b> Escenas cortas. A veces eliges qué decir y eso cambia tus vínculos.</li><li><b>Rato libre</b> Entrenas, descansas, estudias al rival o pasas tiempo con alguien.</li><li><b>Partido</b> Te llegan unas pocas ocasiones y las juegas tú. El resto del partido pasa solo.</li><li><b>Mejorar</b> Con los puntos subes tus atributos en «Tú».</li></ol>
+  <h2>Con balón</h2>${ayuda('ataque')}<h2>Defendiendo</h2>${ayuda('defensa')}<h2>De portero</h2>${ayuda('arco')}<h2>Lo demás</h2><ol class="ayu"><li><b>Armas</b> Poderes con usos limitados por partido. Están bajo el campo.</li><li><b>Trance</b> Se llena regateando, robando y marcando. Dentro, el tiempo se frena y ves el hueco del portero.</li><li><b>Hambre</b> Con cuánta barra de trance empiezas.</li><li><b>Energía</b> Con poca, corres menos. Descansa.</li><li><b>Puesto</b> Tu lugar entre los que quedan. El 1 es el mejor.</li><li><b>Llaves</b> Se ganan venciendo. Compran armas o salvan a un compañero.</li></ol>${act(bt('Entendido','cierra','','p'))}</section>`;
 function vActo(){const n=LJ.nodo(G)[1],[t,s]=LJ.ACTOS[n];return `<section class="acto" ${fondo(['','fase-0','fase-2','fase-4','fase-6','fase-7'][n])} data-a="sigue"><small>Acto ${n}</small><h1>${esc(t)}</h1><p>${esc(s)}</p><p class="toca">Toca para seguir</p></section>`;}
 
 /* ---------- qué toca ---------- */
@@ -196,7 +223,7 @@ function nodo(){
   if(G.M)return vPartido();if(G.bau||LJ.tocaApodo(G))return vBautizo();
   const [t,x]=LJ.nodo(G);
   if(t==='esc')return vEsc();if(t==='acto')return vActo();if(t==='dia')return vDia();if(t==='puerta')return vPuerta();if(t==='corte')return vCorte();if(t==='acad')return vAcad();if(t==='subasta')return vSub();if(t==='pro')return vPro();
-  if(t==='tuto')return `<section class="pag cen" ${fondo('partido-noche')}><h1>89'</h1><p>${G.rol==='POR'?'Contra suya. El nueve se planta delante de ti.':LJ.ROL[G.rol].m[1]>.6?'Contra suya. Solo quedas tú.':'Te llega el balón. No queda tiempo para dos ideas.'}</p>${act(bt('Jugar la última','tuto','','p g'))}</section>`;
+  if(t==='tuto')return `<section class="pag cen" ${fondo('partido-noche')}><h1>89'</h1><p>${G.rol==='POR'?'Contra suya. El nueve se planta delante de ti.':LJ.ROL[G.rol].m[1]>.6?'Contra suya. Solo quedas tú.':'Te llega el balón. No queda tiempo para dos ideas.'}</p>${act(LJ.quedan(LJ.ROL[G.rol].m[2]?'arco':LJ.ROL[G.rol].m[1]>.6?'defensa':'ataque')?bt('Aprender los controles','escuela',LJ.ROL[G.rol].m[2]?'arco':LJ.ROL[G.rol].m[1]>.6?'defensa':'ataque','p g')+bt('Ya sé, jugar la última','tuto','',''):bt('Jugar la última','tuto','','p g'))}</section>`;
   if(t==='liga'){if(!G.liga)LJ.iniLiga(G);const c=LJ.CELDAS[x];G.M=LJ.partido(G,{t:'liga',riv:c.n,niv:c.niv,extra:{cap:c.cap,otro:c.otro,lema:c.l,tit:`Liga interna · jornada ${x+1}`,fondo:'fase-2'}});}
   else if(t==='piso'){const p=LJ.G9(LJ.TORRE[x]);G.M=LJ.partido(G,{t:'piso',riv:p.ap,niv:p.niv-3,inst:5,extra:{cap:p.id,meta:LJ.ROL[G.rol].m[0]>.6?2:3,lema:LJ.PISO[p.id]+` Cinco jugadas. Resuelve ${LJ.ROL[G.rol].m[0]>.6?'dos':'tres'} y subes.`,tit:`La Torre · piso ${x+1}`,fondo:'fase-4',desempate:false}});}
   else if(t==='mundo'){const a=LJ.ACAD.find(q=>q.slug===LJ.rivMundo(G)[x]);G.M=LJ.partido(G,{t:'mundo',riv:a.n,niv:LJ.NIVM[x],extra:{ac:a.slug,lema:a.filo+'.',tit:`El mundo · partido ${x+1} de 5`,fondo:'academia-'+a.slug}});}
@@ -206,11 +233,11 @@ function nodo(){
 let ultV='';
 function pinta(){
   if(CAMPO){CAMPO.quita();CAMPO=null;}let h;const T=V&&V.t;
-  try{h=!V||!T?(G?nodo():vMenu()):T==='menu'?vMenu():T==='crear'?vCrear():T==='perfil'?vPerfil():T==='llavero'?vLlavero():T==='libreta'?vLibreta():T==='gente'?vGente():T==='ranking'?vRanking():T==='ayuda'?vAyuda():T==='migrado'?`<section class="pag cen" ${fondo('fase-0')}><h1>${esc(G.nombre)}</h1><p>La Jaula es otra: ahora cada ocasión la juegas tú en el campo.</p><p>Tu jugador sigue aquí, con sus goles y su carrera. ${G.pro?`Empieza temporada nueva en ${esc(LJ.CLUB[G.pro.club].n)}.`:'Retoma la historia en el punto equivalente.'}</p>${act(bt('Seguir con él','seguir','','p g')+bt('Empezar de cero','nuevo',''))}</section>`:T==='pide'?`<section class="pag cen"><h1>${esc(V.ti)}</h1><p>${esc(V.s)}</p>${act(bt('No','no','')+bt(V.si,'si','','p'))}</section>`:vMenu();}
+  try{h=!V||!T?(G?nodo():vMenu()):T==='menu'?vMenu():T==='crear'?vCrear():T==='perfil'?vPerfil():T==='llavero'?vLlavero():T==='libreta'?vLibreta():T==='gente'?vGente():T==='ranking'?vRanking():T==='ayuda'?vAyuda():T==='escuela'?vEscuela():T==='migrado'?`<section class="pag cen" ${fondo('fase-0')}><h1>${esc(G.nombre)}</h1><p>La Jaula es otra: ahora cada ocasión la juegas tú en el campo.</p><p>Tu jugador sigue aquí, con sus goles y su carrera. ${G.pro?`Empieza temporada nueva en ${esc(LJ.CLUB[G.pro.club].n)}.`:'Retoma la historia en el punto equivalente.'}</p>${act(bt('Seguir con él','seguir','','p g')+bt('Empezar de cero','nuevo',''))}</section>`:T==='pide'?`<section class="pag cen"><h1>${esc(V.ti)}</h1><p>${esc(V.s)}</p>${act(bt('No','no','')+bt(V.si,'si','','p'))}</section>`:vMenu();}
   catch(e){console.error(e);h=`<section class="pag cen"><h1>Algo se rompió</h1><p>Tu partida está guardada. Puedes sacar una copia y volver a cargar.</p>${act(bt('Copiar partida','exporta','')+bt('Recargar','recarga','','p'))}</section>`;}
-  const enJ=G&&G.J&&!V,k=(T||'')+(G?G.nodo+'|'+!!G.J+!!G.res+(G.M?G.M.k+!!G.M.fin+!!G.M.jug:''):''),sc=k===ultV;const y=scrollY;
-  $('app').innerHTML=(enJ?'':cab())+h;$('nav').innerHTML=!G||enJ||['menu','crear','migrado','pide'].includes(T)?'':nav();document.body.classList.toggle('jug',!!enJ);
-  if(!sc)scrollTo(0,0);else scrollTo(0,y);ultV=k;const nw=document.querySelector('.vi.nw');if(nw&&G&&!V&&LJ.nodo(G)[0]==='esc'&&(G.vk||0)>1)nw.scrollIntoView({block:'nearest'});if(enJ)arranca();
+  const enL=T==='escuela'&&V.i!=null,enJ=(G&&G.J&&!V)||enL,k=(T||'')+(enL?V.m+V.i+V.st:'')+(G?G.nodo+'|'+!!G.J+!!G.res+(G.M?G.M.k+!!G.M.fin+!!G.M.jug:''):''),sc=k===ultV;const y=scrollY;
+  $('app').innerHTML=(enJ?'':cab())+h;$('nav').innerHTML=!G||enJ||(G.J&&T==='escuela')||['menu','crear','migrado','pide'].includes(T)?'':nav();document.body.classList.toggle('jug',!!enJ);
+  if(!sc)scrollTo(0,0);else scrollTo(0,y);ultV=k;const nw=document.querySelector('.vi.nw');if(nw&&G&&!V&&LJ.nodo(G)[0]==='esc'&&(G.vk||0)>1)nw.scrollIntoView({block:'nearest'});if(enL)arrancaLec();else if(enJ)arranca();
 }
 const sigue=()=>{G.vk=0;G.eres=null;LJ.avanza(G);guarda();};
 /* juega una ocasión concreta */
@@ -225,7 +252,9 @@ const A={
  bauti(v){const B=G.bau;if(v==='no'){if(B.k===2){G.apOk=2;G.bau=null;}else{G.apodo='Ninguno';G.apOk=1;B.ok='«¿Ninguno?», dice Dário. «Perfecto. Ninguno. Encantado, Ninguno.» Ya no hay quien lo pare.';G.vinc.dario=Math.min(100,(G.vinc.dario||0)+10);}}
   else{const o=B.l[+v];G.apodo=o.n;G.apOk=B.k===2?2:1;G.hambre=LJ.cl(G.hambre+6,0,100);G.vinc[o.w]=Math.min(100,(G.vinc[o.w]||0)+12);G.hitos.push(`${LJ.G9(o.w).n.split(' ')[0]} le puso «${o.n}»`);B.ok=B.k===2?'Mañana estará en todas las portadas. Y en alguna camiseta mal impresa.':'Alguien lo repite en voz baja. Luego otro. A la tercera ya no hay vuelta atrás.';}LJ.son('arma');guarda();},
  baufin(){G.bau=null;guarda();},
- menu(){V={t:'menu'};},seguir(){V=null;},perfil(){V={t:'perfil'};},llavero(){V={t:'llavero'};},libreta(){V={t:'libreta'};},gente(){V={t:'gente'};},ranking(){V={t:'ranking'};},ayuda(){V={t:'ayuda',a:V};},cierra(){V=V&&V.a||null;},
+ menu(){V={t:'menu'};},seguir(){V=null;},perfil(){V={t:'perfil'};},llavero(){V={t:'llavero'};},libreta(){V={t:'libreta'};},gente(){V={t:'gente'};},ranking(){V={t:'ranking'};},ayuda(){V={t:'ayuda',a:V};},nada9(){return 1;},ritmo(v){LJ.ponPref('ritmo',+v);},guia9(){LJ.ponPref('guia',!LJ.PREF.guia);},
+ escuela(m){V={t:'escuela',a:V};if(m){const i=LJ.LEC[m].l.findIndex(x=>!LJ.PREF.lec.has(x.id));Object.assign(V,{m,i:Math.max(0,i),st:'juega',dir:1});}},lec(v){const [m,i]=v.split(':');V={t:'escuela',a:V.a,dir:V.dir,m,i:+i,st:'juega'};},
+ lecfin(){const a=V.a;if(V.dir){V=a||null;if(G&&G.J&&!V){G.vis=G.vis||{};G.vis[G.J.modo]=2;guarda();}}else V={t:'escuela',a};},cierra(){V=V&&V.a||null;},
  no(){V=V.ant;},si(){const f=V.f;V=V.ant;f();},recarga(){location.reload();},
  nuevo(){const f=()=>{CR={p:0,pais:G&&LJ.CC[G.pais]?G.pais:'México',nombre:'',apodo:'',dorsal:9,rol:'DC',arma:'canon'};CR.nombre=NOMP();V={t:'crear'};};if(G&&!(G.pro&&G.pro.ret))pide('¿Empezar otro jugador?',`${G.nombre} se borra de esta ranura al crear el nuevo.`,'Empezar',f);else f();},
  azar(){lee();CR.mio=0;CR.nombre=NOMP();},cpaso(v){lee();CR.p=+v;if(CR.p>=1&&!CR.nombre)CR.nombre=NOMP();if(CR.p===2&&!LJ.ROL[CR.rol].ar.includes(CR.arma))CR.arma=LJ.ROL[CR.rol].ar[0];},crol(v){CR.rol=v;CR.arma=LJ.ROL[v].ar[0];},carma(v){CR.arma=v;},
@@ -236,7 +265,7 @@ const A={
  op(v){let id=G.escAlt||LJ.nodo(G)[1];if(id==='carta')id=G.tuto?'carta_si':'carta_no';const o=LJ.esc(id).op[+v];G.eres={t:o[2],c:LJ.efectos(G,o[1])};guarda();},
  sigue(){if(G.escAlt){const a=G.escAlt;G.escAlt=null;G.vk=0;G.eres=null;if(a.startsWith('noche')){LJ.avanza(G);G.vivos=48;LJ.recalcula(G);}guarda();return;}sigue();},
  tuto(){const m=LJ.ROL[G.rol].m;lanza('tuto',m[2]?'arco':m[1]>.6?'defensa':'ataque',m[2]?'cruzado':m[1]>.6?'cobertura':'pared',{niv:43});},
- ya(){G.vis[G.J.modo]=1;guarda();const t=document.querySelector('.tapa');if(t)t.remove();if(CAMPO)CAMPO.pau=false;return 1;},
+ ya(){G.vis[G.J.modo]=2;guarda();const t=document.querySelector('.tapa');if(t)t.remove();if(CAMPO)CAMPO.pau=false;return 1;},
  usa(v){const M=G.M;if(!M||!CAMPO||CAMPO.pau||(M.usos[v]||0)<=0||CAMPO.S.fin)return 1;M.usos[v]--;CAMPO.S.usar(v,G.armas[v]);const b=document.querySelector(`[data-a=usa][data-v=${v}]`);if(b){b.querySelector('small').textContent=M.usos[v];b.disabled=M.usos[v]<=0;}return 1;},
  barre(){if(CAMPO&&!CAMPO.pau)CAMPO.S.entrada();return 1;},
  salta(){G.M.jug=1;guarda();},equipa(v){const i=G.eq.indexOf(v);if(i>=0){if(G.eq.length>1)G.eq.splice(i,1);}else{G.eq.push(v);if(G.eq.length>LJ.ranuras(G))G.eq.shift();}if(G.M&&!G.M.jug)G.M.usos=Object.fromEntries(G.eq.map(id=>[id,1+Math.floor((G.armas[id]||1)/2)]));guarda();},

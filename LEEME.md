@@ -1,6 +1,14 @@
-# Gaffer — Modo Carrera (v9.4)
+# Gaffer — Modo Carrera (v9.5)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 9.5 (La Jaula)
+- **Aprende a jugar (`js/lj-escuela.js`):** once lecciones cortas en el campo, sin reloj: correr, regatear, pasar, pedir, tirar, defender y parar. Se abren al empezar, antes de la primera jugada y desde «Cómo se juega».
+- **Botones en el campo:** PASAR/PEDIR, TIRAR (mantener y soltar) y ENTRADA. Los gestos de antes siguen funcionando.
+- **Campo más claro:** tú en amarillo, compañeros en blanco, rivales en cuadrados rojos, portería rotulada y calidad del tiro.
+- Una frase de guía durante la jugada y, si sale mal, el motivo. Ritmo tranquilo, normal o rápido.
+- Corregido: con trazos rápidos el jugador se quedaba parado a mitad de la ruta.
+- «Cómo se juega» explica todo el camino de La Jaula y marca dónde estás.
 
 ## Novedades de la 9.4
 - **Economía de todos los clubes (`js/v16-economia.js`):** cada club ingresa según su nivel, su división y su puesto, no según lo que gasta. Los sueldos nuevos tienen que caber en los ingresos y se guarda una reserva antes de fichar. Los grandes pueden pagar a plazos.
