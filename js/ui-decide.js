@@ -97,7 +97,7 @@ function trainReportHTML(){
 
 function youthMatchPanel(){
   const q=S.yp;if(!q)return '';
-  const h=S.clubs[q.h],a=S.clubs[q.a],mine=q.h===S.user,opp=mine?a:h,ours=youthStrength(S.clubs[S.user]),theirs=youthStrength(opp);
+  const h=S.clubs[q.h],a=S.clubs[q.a],mine=q.h===S.user,opp=mine?a:h,ours=youthStrength(S.clubs[S.user]),theirs=q.fz!=null?q.fz:(q.fz=youthStrength(opp)); /* el nivel del rival no cambia cada vez que se pinta */
   return `<div class="panel"><div class="hd"><h2>Partido juvenil de la semana</h2><span class="chip ${ours>=theirs?'good':'warn'}">${ours>=theirs?'Favoritos':'Rival superior'}</span></div>
    <div class="row spread"><div class="row nw" style="gap:8px">${crest(h,26)}<b>${esc(h.name)}</b></div><span class="sub">vs</span><div class="row nw" style="gap:8px"><b>${esc(a.name)}</b>${crest(a,26)}</div></div>
    <p class="sub" style="margin:8px 0">Tu cantera: nivel ${Math.round(ours)} · rival ${Math.round(theirs)}. Si no lo juegas, se simula solo al empezar la semana siguiente. Los titulares suman minutos y los goleadores quedan registrados.</p>

@@ -1,6 +1,12 @@
-# Gaffer — Modo Carrera (v10.0)
+# Gaffer — Modo Carrera (v10.1)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 10.1
+- **Captación:** fichar chicos ya no congela el juego en partidas largas. La partida se guarda comprimida y por trozos (`pack:'gz'`; al salir de la app, `pack:'part'`). Con la cantera llena, el botón lleva a hacer sitio.
+- **Portada:** muestra el mismo escudo que se ve dentro del juego, también al abrir en frío y con clubes renombrados.
+- **Actualizaciones:** la portada y Ajustes enseñan la versión; si hay una nueva, sale el botón para actualizar.
+- El nivel del rival juvenil ya no cambia al repintar la pantalla.
 
 ## Novedades de la 10.0
 - **Sin bloqueos (`js/v17-estable.js`):** la partida ya no se copia entera tras cada toque, sino cuando dejas de tocar o sales. Si algo falla, la ventana se cierra y el juego sigue; el fallo queda anotado en Ajustes → Informe de fallos. Recupera los toques que se pierden al cerrar el teclado.

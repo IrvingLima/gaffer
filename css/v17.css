@@ -24,3 +24,4 @@
 @media(min-width:760px){.mej17{grid-template-columns:repeat(4,1fr)}}
 
 .panel>h3{margin:20px 0 4px}.panel>.hd+h3{margin-top:6px}
+.ver17{text-align:center;color:var(--mute);font-size:13px;margin:18px 0 6px}

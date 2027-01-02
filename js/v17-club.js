@@ -96,7 +96,9 @@ mSummary=(f=>function(){
 historyHTML=(f=>function(){const h=f.apply(this,arguments);return S.summary&&S.summary.user?`<button class="btn wide" data-act="sum17">Ver el resumen de ${esc(S.summary.label)}</button>`+h:h;})(historyHTML);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="sum17"]');if(!b)return;e.stopImmediatePropagation();openModal({type:'summary'});},true);
 /* ajustes: copiar los fallos anotados para poder arreglarlos */
-mSettings=(f=>function(){const h=f.apply(this,arguments);let n=0;try{n=JSON.parse(localStorage.getItem(FALLOS_K)||'[]').length;}catch(e){}return n?h.replace(/<\/div><\/div>\s*$/,`<div class="field"><label>Informe de fallos</label><button class="btn" data-act="fallos17">Copiar ${n} ${n===1?'fallo':'fallos'}</button></div></div></div>`):h;})(mSettings);
+mSettings=(f=>function(){const h=f.apply(this,arguments);let n=0;try{n=JSON.parse(localStorage.getItem(FALLOS_K)||'[]').length;}catch(e){}const ver=`<div class="field"><label>Versión ${VER}</label><button class="btn" data-act="act17">${AC.nueva?'Actualizar a la '+AC.nueva:'Buscar actualización y recargar'}</button></div>`;return h.replace(/<\/div><\/div>\s*$/,ver+(!n?'</div></div>':`<div class="field"><label>Informe de fallos</label><button class="btn" data-act="fallos17">Copiar ${n} ${n===1?'fallo':'fallos'}</button></div></div></div>`));})(mSettings);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="fallos17"]');if(!b)return;e.stopImmediatePropagation();const t=localStorage.getItem(FALLOS_K)||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado. Pégalo en el chat.'),()=>toast('No se pudo copiar.'));},true);
 /* desde Club → Dueño, las acciones se abren en Mi dinero */
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="accion"],[data-act="bolsa"]');if(b&&S&&UI.tab==='club'){UI.tab='career';UI.sub.career='dinero';}},true);
+/* la portada ya se había dibujado antes de cargar estos módulos: se repite con todo en su sitio */
+if(!S||UI.menu)render();
