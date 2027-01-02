@@ -1,6 +1,11 @@
-# Gaffer — Modo Carrera (v10.1)
+# Gaffer — Modo Carrera (v10.2)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 10.2
+- **Dinero del dueño (`js/v18-dinero.js`):** si el club es tuyo, tú decides a dónde va cada euro. «Mover dinero» pasa la cantidad exacta que quieras entre tus ahorros, la caja y fichajes, y enseña cómo quedaría antes de confirmar.
+- **Límite de sueldos:** lo pones tú con una barra, hasta lo que la caja aguanta un año. Avisa de cuánto duraría la caja.
+- Nadie mueve tu caja sin ti: ni a mitad de curso ni al acabar la temporada.
 
 ## Novedades de la 10.1
 - **Captación:** fichar chicos ya no congela el juego en partidas largas. La partida se guarda comprimida y por trozos (`pack:'gz'`; al salir de la app, `pack:'part'`). Con la cantera llena, el botón lleva a hacer sitio.

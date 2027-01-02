@@ -44,7 +44,7 @@ function movMes(){
   const G=[];(S.ledger||[]).forEach(l=>{const d=dateOf(l.t),k=d.getUTCFullYear()*12+d.getUTCMonth();let g=G.find(x=>x.k===k);if(!g)G.push(g={k,t:l.t,l:[]});g.l.push(l);});
   const nom=t=>dateOf(t).toLocaleDateString('es',{month:'long',year:'numeric',timeZone:'UTC'});
   return `<div class="panel"><div class="hd"><h2>Movimientos</h2></div>${G.slice(0,8).map((g,i)=>{const s=g.l.reduce((a,x)=>a+x.v,0),W=g.l.filter(x=>x.k==='wk'||/^Semana/.test(x.txt)),R=g.l.filter(x=>!W.includes(x)),ag={};R.forEach(x=>{const q=ag[x.txt]=ag[x.txt]||{n:0,v:0};q.n++;q.v+=x.v;});
-    const row=(t,v)=>`<div class="kv nw"><span>${esc(t)}</span><b class="${v<0?'bad':'good'}">${v<0?'−':'+'}${EUR(Math.abs(v))}</b></div>`;
+    const row=(t,v)=>`<div class="kv nw"><span>${esc(t)}</span><b class="${v<0?'bad':'good'}">${v?(v<0?'−':'+')+EUR(Math.abs(v)):''}</b></div>`;
     return `<details class="mes17" ${i?'':'open'}><summary><b>${nom(g.t)}</b><em class="${s<0?'bad':'good'}">${s<0?'−':'+'}${EUR(Math.abs(s))}</em></summary>${W.length?row(`Semanas normales (${W.length})`,W.reduce((a,x)=>a+x.v,0)):''}${Object.entries(ag).map(([t,q])=>row(q.n>1?`${t} (${q.n})`:t,q.v)).join('')}</details>`;}).join('')||'<p class="sub">Sin movimientos todavía.</p>'}</div>`;
 }
 function sueldosTop(){
@@ -100,5 +100,3 @@ mSettings=(f=>function(){const h=f.apply(this,arguments);let n=0;try{n=JSON.pars
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="fallos17"]');if(!b)return;e.stopImmediatePropagation();const t=localStorage.getItem(FALLOS_K)||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copiado. Pégalo en el chat.'),()=>toast('No se pudo copiar.'));},true);
 /* desde Club → Dueño, las acciones se abren en Mi dinero */
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="accion"],[data-act="bolsa"]');if(b&&S&&UI.tab==='club'){UI.tab='career';UI.sub.career='dinero';}},true);
-/* la portada ya se había dibujado antes de cargar estos módulos: se repite con todo en su sitio */
-if(!S||UI.menu)render();

@@ -111,7 +111,7 @@ economyPanel=function(compact){
     <div class="shift9">${btn(step,`Más sueldos<small>+${EUR(step)}/sem · −${EUR(step*WAGE_RATE)}</small>`,step>up)}${btn(-Math.min(step,down),`Más fichajes<small>+${EUR(Math.min(step,down)*WAGE_RATE)} · −${EUR(Math.min(step,down))}/sem</small>`,down<1)}</div></div>`;
   if(compact)return split;
   const start=dayOf(S.Y,7,1),tl=(S.tlog||[]).filter(x=>x.t>=start),bought=tl.filter(x=>x.k==='in').reduce((s,x)=>s+x.fee,0),sold=tl.filter(x=>x.k==='out').reduce((s,x)=>s+x.fee,0),mx=Math.max(c.tv,c.sp,gate,bill,st,1);
-  const fila=(l,v)=>`<div class="fl9"><span>${l}</span><div class="b9 ${v<0?'bad':'good'}"><i style="width:${Math.abs(v)/mx*100}%"></i></div><b>${v<0?'−':'+'}${EUR(Math.abs(v))}</b></div>`,H=(S.finH||[]).slice(-6),hv=Math.max(1,...H.map(x=>x.valor),squadValue(c));
+  const fila=(l,v)=>`<div class="fl9"><span>${l}</span><div class="b9 ${v<0?'bad':'good'}"><i style="width:${Math.abs(v)/mx*100}%"></i></div><b>${v<0?'−':'+'}${EUR(Math.abs(v))}</b></div>`,H=(S.finH||[]).slice(-5),hv=Math.max(1,...H.map(x=>x.valor),squadValue(c));
   const caja=c.caja||0,lg=leagueOf(c.id),left=Math.max(0,Math.round(((lg.sched[lg.sched.length-1]||{t:S.t}).t-S.t)/7));
   return split+`<div class="panel fin"><div class="hd"><h2>Caja del club</h2><span class="sub">${net>=0?'gana':'pierde'} ${EUR(Math.abs(net))} por semana</span></div>
      <div class="fin2"><div><small>Hoy</small><b class="${caja<0?'bad':''}">${EUR(caja)}</b></div><div><small>Al final de la liga</small><b class="${caja+net*left<0?'bad':'good'}">${EUR(caja+net*left)}</b><em>si nada cambia</em></div></div>

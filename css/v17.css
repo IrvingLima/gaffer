@@ -25,3 +25,10 @@
 
 .panel>h3{margin:20px 0 4px}.panel>.hd+h3{margin-top:6px}
 .ver17{text-align:center;color:var(--mute);font-size:13px;margin:18px 0 6px}
+/* mover dinero */
+.plc{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.plc button{min-height:64px;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:inherit;text-align:left;font:inherit}.plc button b,.plc button small{display:block}.plc button b{font-size:14px}.plc button small{color:var(--mute);font-size:12px;line-height:1.3}.plc .on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--s2))}
+.plc.ver{margin-bottom:14px}.plc.ver small,.plc.ver b,.plc.ver em{display:block}.plc.ver small,.plc.ver em{color:var(--mute);font-size:12px;font-style:normal;line-height:1.3}.plc.ver b{font:600 19px/1.4 var(--mono)}
+.pln{display:flex;align-items:center;gap:8px}.pln input{flex:1;min-width:0;font:600 26px var(--mono);height:56px}.pln span{font-size:22px;color:var(--mute)}#pl_r,#lim_r{width:100%;height:44px}.plq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.plq .btn{min-height:44px;padding:0 4px}#pl_ok{margin-top:8px}.sub.warn{color:var(--warn)}
+.pln~h3,.plc~h3,.plq~h3{margin-top:18px}
+.mes17 .kv b{white-space:nowrap}
+.hist9>div{min-width:0}
