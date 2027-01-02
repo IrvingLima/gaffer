@@ -21,7 +21,7 @@ function reachOf(p){
 }
 /* últimos seis meses de contrato: enero-junio en ligas europeas, julio-diciembre en las de año natural */
 const inPreWindow=p=>{const c=S.clubs[p.club],Y=expY(p);return c&&calOf(c.cc)?S.t>=dayOf(Y,7,1)&&S.t<=dayOf(Y,12,31):S.t>=dayOf(Y+1,1,1)&&S.t<dayOf(Y+1,6,30);};
-const canPrecontract=p=>{const c=userClub();return !!(p.club!=null&&p.club!==S.user&&p.where==='first'&&p.ce<=expY(p)&&inPreWindow(p)&&!p.pre&&c.players.length<27);};
+const canPrecontract=p=>{const c=userClub();return !!(c&&p.club!=null&&p.club!==S.user&&p.where==='first'&&p.ce<=expY(p)&&inPreWindow(p)&&!p.pre&&c.players.length<27);};
 const spGroupOf=k=>SPG[k];
 function marketPool(F){
   const q=F.q.trim().toLowerCase(),out=[],c=userClub();

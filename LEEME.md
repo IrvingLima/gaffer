@@ -1,6 +1,15 @@
-# Gaffer — Modo Carrera (v9.5)
+# Gaffer — Modo Carrera (v10.0)
 
 Abre **`index.html`** con doble clic en cualquier navegador (también en móvil). Se guarda solo en tu dispositivo (IndexedDB), **se instala como app (PWA) y abre sin conexión** (tras la primera visita) y no tiene anuncios ni pagos. Hay **6 ranuras por modo** (entrenador y La Jaula) para llevar partidas simultáneas.
+
+## Novedades de la 10.0
+- **Sin bloqueos (`js/v17-estable.js`):** la partida ya no se copia entera tras cada toque, sino cuando dejas de tocar o sales. Si algo falla, la ventana se cierra y el juego sigue; el fallo queda anotado en Ajustes → Informe de fallos. Recupera los toques que se pierden al cerrar el teclado.
+- **Nombre del club:** se guarda tal como lo escribes y conserva escudo (también en la portada), historial, logros y títulos.
+- **Premios (`js/v17-historia.js`), Liga → Premios:** mejor jugador, goleador, asistente, portero, joven y once ideal en todas las ligas; jugador del mes en la tuya; carrera en vivo.
+- **Historial de cada jugador:** pestaña en su ficha con valor de mercado, palmarés, temporadas por club y traspasos.
+- **Club (`js/v17-club.js`):** nuevo Despacho, Staff plegado, movimientos por mes, quién cobra más y pestaña Dueño.
+- **Fin de temporada:** pantalla nueva, que se puede volver a ver en Mi carrera → Historial.
+- Imágenes opcionales en `recursos/premios/`: `mvp`, `goleador`, `asistente`, `guante`, `once` y `mes` (.webp, añadidas a `js/recursos.js`).
 
 ## Novedades de la 9.5 (La Jaula)
 - **Aprende a jugar (`js/lj-escuela.js`):** once lecciones cortas en el campo, sin reloj: correr, regatear, pasar, pedir, tirar, defender y parar. Se abren al empezar, antes de la primera jugada y desde «Cómo se juega».
